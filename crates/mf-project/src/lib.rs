@@ -755,7 +755,13 @@ impl Project {
 /// failure only if this call created it, so a name clash never deletes
 /// another writer's file.
 fn replace_atomically(tmp: &Path, dest: &Path, dir: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let existing = fs::metadata(dest).ok().map(|m| m.permissions());
+    // Only a destination that does not exist counts as new; any other
+    // lookup failure (e.g. permission denied) stops the save untouched.
+    let existing = match fs::metadata(dest) {
+        Ok(meta) => Some(meta.permissions()),
+        Err(e) if e.kind() == ErrorKind::NotFound => None,
+        Err(e) => return Err(e),
+    };
     let mut options = OpenOptions::new();
     options.write(true).create_new(true);
     // Never expose a restricted project through a wider temp file.
