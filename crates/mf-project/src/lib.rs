@@ -264,9 +264,14 @@ impl Default for ExportProfile {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MediaStatus {
+    /// A regular file exists at the resolved path.
     Available,
+    /// Nothing exists at the resolved path.
     Missing,
+    /// Something other than a regular file (e.g. a directory) is there.
     NotAFile,
+    /// The path could not be checked (e.g. permission denied); the file may exist.
+    Inaccessible,
 }
 
 /// The state of one asset's source file on disk.
@@ -340,10 +345,7 @@ impl Project {
             .unwrap_or(0);
         let tmp_path = parent.join(format!(".{file_name}.{}.{nonce}.tmp", std::process::id()));
 
-        if let Err(err) = write_then_rename(&tmp_path, path, parent, serialized.as_bytes()) {
-            let _ = fs::remove_file(&tmp_path);
-            return Err(ProjectError::Io(err));
-        }
+        replace_atomically(&tmp_path, path, parent, serialized.as_bytes())?;
         Ok(())
     }
 
@@ -734,6 +736,16 @@ impl Project {
             })
             .collect()
     }
+}
+
+/// Writes `bytes` to the new file `tmp`, then renames it over `dest`.
+/// Removes `tmp` on failure.
+fn replace_atomically(tmp: &Path, dest: &Path, dir: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let result = write_then_rename(tmp, dest, dir, bytes);
+    if result.is_err() {
+        let _ = fs::remove_file(tmp);
+    }
+    result
 }
 
 fn write_then_rename(tmp: &Path, dest: &Path, dir: &Path, bytes: &[u8]) -> std::io::Result<()> {

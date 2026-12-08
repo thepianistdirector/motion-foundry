@@ -388,3 +388,47 @@ fn rejects_an_empty_license() {
     p.assets[0].license = Some(String::new());
     assert_rejected(&p, "asset 'vid-intro' license must not be empty");
 }
+
+#[test]
+fn replace_never_removes_a_temp_file_it_did_not_create() {
+    let dir = scratch_dir("tmpclash");
+    let tmp = dir.join(".story.mfproj.json.clash.tmp");
+    fs::write(&tmp, b"another save in flight").unwrap();
+    let dest = dir.join("story.mfproj.json");
+    let err = replace_atomically(&tmp, &dest, &dir, b"mine").unwrap_err();
+    assert_eq!(err.kind(), std::io::ErrorKind::AlreadyExists);
+    assert_eq!(fs::read(&tmp).unwrap(), b"another save in flight");
+    assert!(!dest.exists());
+}
+
+#[cfg(unix)]
+#[test]
+fn save_keeps_the_existing_file_permissions() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = scratch_dir("perms");
+    let path = dir.join("story.mfproj.json");
+    story().save_atomic(&path).unwrap();
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
+    story().save_atomic(&path).unwrap();
+    let mode = fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+    assert_eq!(mode, 0o600, "mode was {mode:o}");
+}
+
+#[cfg(unix)]
+#[test]
+fn media_behind_an_unreadable_directory_is_inaccessible_not_missing() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = scratch_dir("noaccess");
+    let media = dir.join("media");
+    fs::create_dir_all(&media).unwrap();
+    fs::write(media.join("clip_a.mp4"), b"x").unwrap();
+    fs::set_permissions(&media, fs::Permissions::from_mode(0o000)).unwrap();
+    let enforced = fs::metadata(media.join("clip_a.mp4")).is_err();
+    let diags = story().check_media(&dir);
+    fs::set_permissions(&media, fs::Permissions::from_mode(0o755)).unwrap();
+    if !enforced {
+        return; // running as root: directory permissions are not enforced
+    }
+    assert_eq!(diags[0].status, MediaStatus::Inaccessible);
+    assert_eq!(diags[2].status, MediaStatus::Inaccessible);
+}
