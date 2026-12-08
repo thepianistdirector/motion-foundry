@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/thepianistdirector/motion-foundry/schemas/project.v1.schema.json",
+  "title": "Motion Foundry Portable Project v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "timebase",
+    "frame_rate",
+    "resolution",
+    "assets",
+    "tracks",
+    "export_profile"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timebase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ticks_per_second"
+      ],
+      "properties": {
+        "ticks_per_second": {
+          "$ref": "#/$defs/u32_positive"
+        }
+      }
+    },
+    "frame_rate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num",
+        "den"
+      ],
+      "properties": {
+        "num": {
+          "$ref": "#/$defs/u32_positive"
+        },
+        "den": {
+          "$ref": "#/$defs/u32_positive"
+        }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/u32_positive"
+        },
+        "height": {
+          "$ref": "#/$defs/u32_positive"
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "path",
+          "duration_ticks"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "video",
+              "audio",
+              "image"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Source path, relative to the project file's directory (recommended) or absolute."
+          },
+          "duration_ticks": {
+            "$ref": "#/$defs/positive_ticks"
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Lowercase hex SHA-256 of the source file; null means absent."
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "SPDX license identifier of the source media; null means absent."
+          }
+        }
+      }
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "clips"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "video",
+              "audio"
+            ]
+          },
+          "muted": {
+            "type": "boolean"
+          },
+          "clips": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "asset_id",
+                "timeline_start_ticks",
+                "source_in_ticks",
+                "source_out_ticks"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "asset_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "timeline_start_ticks": {
+                  "$ref": "#/$defs/ticks"
+                },
+                "source_in_ticks": {
+                  "$ref": "#/$defs/ticks"
+                },
+                "source_out_ticks": {
+                  "$ref": "#/$defs/positive_ticks"
+                },
+                "audio": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "volume": {
+                      "$ref": "#/$defs/gain"
+                    },
+                    "muted": {
+                      "type": "boolean"
+                    },
+                    "fade_in_ticks": {
+                      "$ref": "#/$defs/ticks"
+                    },
+                    "fade_out_ticks": {
+                      "$ref": "#/$defs/ticks"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "titles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "plugin_id",
+          "text",
+          "start_ticks",
+          "duration_ticks"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "plugin_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Id of the sandboxed title plugin that renders and animates this title."
+          },
+          "text": {
+            "type": "string"
+          },
+          "start_ticks": {
+            "$ref": "#/$defs/ticks"
+          },
+          "duration_ticks": {
+            "$ref": "#/$defs/positive_ticks"
+          },
+          "params": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "from_clip_id",
+          "to_clip_id",
+          "duration_ticks"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "crossfade"
+            ]
+          },
+          "from_clip_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to_clip_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "duration_ticks": {
+            "$ref": "#/$defs/positive_ticks",
+            "description": "Centred on the cut: duration/2 (rounded down) before it, the rest after it."
+          }
+        }
+      }
+    },
+    "audio_master": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "volume": {
+          "$ref": "#/$defs/gain"
+        },
+        "muted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "export_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "container",
+        "video_codec",
+        "pixel_format",
+        "audio_codec",
+        "audio_sample_rate_hz"
+      ],
+      "properties": {
+        "container": {
+          "type": "string",
+          "minLength": 1
+        },
+        "video_codec": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pixel_format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audio_codec": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audio_sample_rate_hz": {
+          "$ref": "#/$defs/u32_positive"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ticks": {
+      "description": "Integer ticks against the project timebase; capped at 2^53-1 so values survive JavaScript numbers.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "positive_ticks": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "u32_positive": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "gain": {
+      "description": "Linear gain; 1.0 leaves the signal unchanged.",
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "description": "Portable, inspectable Motion Foundry project. Every timeline position, trim, transition and fade is an integer number of ticks; seconds are never stored as floating point. Rules a JSON Schema cannot express (references between objects, trims within source length, non-overlapping clips, crossfade handles) are enforced by mf-project's Project::validate. Ticks must be written as JSON integers: mf-project also rejects integer-valued floats such as 1800000.0, which JSON Schema's \"integer\" type would accept."
+}

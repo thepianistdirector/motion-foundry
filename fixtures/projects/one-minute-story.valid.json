@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "id": "one-minute-story-v1",
+  "name": "One-Minute Product Demo",
+  "timebase": {
+    "ticks_per_second": 60000
+  },
+  "frame_rate": {
+    "num": 30,
+    "den": 1
+  },
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "assets": [
+    {
+      "id": "vid-intro",
+      "kind": "video",
+      "path": "media/clip_a.mp4",
+      "duration_ticks": 2100000,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "vid-demo",
+      "kind": "video",
+      "path": "media/clip_b.mp4",
+      "duration_ticks": 2100000,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "aud-bed",
+      "kind": "audio",
+      "path": "media/music.wav",
+      "duration_ticks": 3600000,
+      "license": "CC0-1.0"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "video-1",
+      "kind": "video",
+      "muted": false,
+      "clips": [
+        {
+          "id": "clip-1",
+          "asset_id": "vid-intro",
+          "timeline_start_ticks": 0,
+          "source_in_ticks": 0,
+          "source_out_ticks": 1800000,
+          "audio": {
+            "volume": 1.0,
+            "muted": false,
+            "fade_in_ticks": 0,
+            "fade_out_ticks": 0
+          }
+        },
+        {
+          "id": "clip-2",
+          "asset_id": "vid-demo",
+          "timeline_start_ticks": 1800000,
+          "source_in_ticks": 120000,
+          "source_out_ticks": 1920000,
+          "audio": {
+            "volume": 1.0,
+            "muted": false,
+            "fade_in_ticks": 0,
+            "fade_out_ticks": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "audio-1",
+      "kind": "audio",
+      "muted": false,
+      "clips": [
+        {
+          "id": "music-1",
+          "asset_id": "aud-bed",
+          "timeline_start_ticks": 0,
+          "source_in_ticks": 0,
+          "source_out_ticks": 3600000,
+          "audio": {
+            "volume": 0.85,
+            "muted": false,
+            "fade_in_ticks": 60000,
+            "fade_out_ticks": 120000
+          }
+        }
+      ]
+    }
+  ],
+  "titles": [
+    {
+      "id": "title-1",
+      "plugin_id": "builtin.lower-third",
+      "text": "Motion Foundry v0.1",
+      "start_ticks": 120000,
+      "duration_ticks": 240000,
+      "params": {
+        "animation": "slide-up",
+        "placement": "bottom-left"
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "id": "xfade-1",
+      "kind": "crossfade",
+      "from_clip_id": "clip-1",
+      "to_clip_id": "clip-2",
+      "duration_ticks": 60000
+    }
+  ],
+  "audio_master": {
+    "volume": 1.0,
+    "muted": false
+  },
+  "export_profile": {
+    "container": "mp4",
+    "video_codec": "libx264",
+    "pixel_format": "yuv420p",
+    "audio_codec": "aac",
+    "audio_sample_rate_hz": 48000
+  }
+}

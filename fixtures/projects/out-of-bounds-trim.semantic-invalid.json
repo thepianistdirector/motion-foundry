@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "bad-bounds",
+  "name": "Out-of-Bounds Trim Fixture",
+  "timebase": {
+    "ticks_per_second": 60000
+  },
+  "frame_rate": {
+    "num": 30,
+    "den": 1
+  },
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "assets": [
+    {
+      "id": "a1",
+      "kind": "video",
+      "path": "media/short.mp4",
+      "duration_ticks": 60000
+    }
+  ],
+  "tracks": [
+    {
+      "id": "v1",
+      "kind": "video",
+      "clips": [
+        {
+          "id": "c1",
+          "asset_id": "a1",
+          "timeline_start_ticks": 0,
+          "source_in_ticks": 0,
+          "source_out_ticks": 120000
+        }
+      ]
+    }
+  ],
+  "export_profile": {
+    "container": "mp4",
+    "video_codec": "libx264",
+    "pixel_format": "yuv420p",
+    "audio_codec": "aac",
+    "audio_sample_rate_hz": 48000
+  }
+}

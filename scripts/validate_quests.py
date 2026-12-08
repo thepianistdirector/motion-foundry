@@ -10,6 +10,7 @@ from pathlib import Path
 
 VALID_MILESTONES = {"M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9"}
 VALID_DIFFICULTIES = {"starter", "intermediate", "advanced"}
+VALID_STATUSES = {"open", "done"}
 QUEST_ID_RE = re.compile(r"^MF-Q\d{2}$")
 ISSUE_URL_RE = re.compile(
     r"^https://github\.com/thepianistdirector/motion-foundry/issues/\d+$"
@@ -67,6 +68,9 @@ def validate_data(data: object) -> list[str]:
             val = q.get(field)
             if not isinstance(val, str) or not val.strip():
                 errors.append(f"{prefix}: {field} must be a non-empty string")
+
+        if q.get("status") not in VALID_STATUSES:
+            errors.append(f"{prefix}: status must be one of {sorted(VALID_STATUSES)}")
 
         milestone = q.get("milestone")
         if milestone not in VALID_MILESTONES:
