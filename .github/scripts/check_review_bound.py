@@ -8,6 +8,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 
 MARKER = "<!-- review-bound v1 -->"
@@ -60,6 +61,46 @@ def list_all_comments(repo: str, pr_number: int, token: str) -> list[dict]:
     return comments
 
 
+def resolve_pr_numbers_for_head(repo: str, head_sha: str, token: str) -> list[int]:
+    try:
+        associated = gh_request(f"https://api.github.com/repos/{repo}/commits/{head_sha}/pulls", token)
+    except urllib.error.HTTPError:
+        associated = []
+    numbers: list[int] = []
+    if isinstance(associated, list):
+        for pr in associated:
+            if (
+                isinstance(pr, dict)
+                and pr.get("state") == "open"
+                and (pr.get("head") or {}).get("sha") == head_sha
+                and isinstance(pr.get("number"), int)
+            ):
+                numbers.append(pr["number"])
+    if numbers:
+        return sorted(set(numbers))
+
+    # Fallback for fork PRs whose commit is not indexed by /commits/{sha}/pulls.
+    page = 1
+    while True:
+        batch = gh_request(
+            f"https://api.github.com/repos/{repo}/pulls?state=open&per_page=100&page={page}",
+            token,
+        )
+        if not isinstance(batch, list) or not batch:
+            break
+        for pr in batch:
+            if (
+                isinstance(pr, dict)
+                and (pr.get("head") or {}).get("sha") == head_sha
+                and isinstance(pr.get("number"), int)
+            ):
+                numbers.append(pr["number"])
+        if len(batch) < 100:
+            break
+        page += 1
+    return sorted(set(numbers))
+
+
 def resolve_merge_base(repo: str, base_sha: str, head_sha: str, token: str) -> str | None:
     url = f"https://api.github.com/repos/{repo}/compare/{base_sha}...{head_sha}"
     data = gh_request(url, token)
@@ -82,16 +123,7 @@ def post_status(repo: str, sha: str, token: str, state: str, description: str) -
     gh_request(url, token, method="POST", payload=payload)
 
 
-def evaluate() -> int:
-    token = os.environ.get("GITHUB_TOKEN", "")
-    repo = os.environ.get("GITHUB_REPOSITORY", "")
-    pr_number_raw = os.environ.get("PR_NUMBER", "")
-    if not token or not repo or not pr_number_raw:
-        print("Missing GITHUB_TOKEN, GITHUB_REPOSITORY, or PR_NUMBER", file=sys.stderr)
-        return 1
-
-    owner = repo.split("/", 1)[0]
-    pr_number = int(pr_number_raw)
+def evaluate_pr(repo: str, owner: str, pr_number: int, token: str) -> int:
     pr = gh_request(f"https://api.github.com/repos/{repo}/pulls/{pr_number}", token)
     if not isinstance(pr, dict):
         return 1
@@ -170,6 +202,31 @@ def evaluate() -> int:
         msg = f"Need 2 cross-family APPROVEs on {head_sha[:7]} (have {len(approvals_by_family)}: {have})"
         post_status(repo, head_sha, token, "failure", msg)
         print(f"PENDING: {msg}")
+    return 0
+
+
+def evaluate() -> int:
+    token = os.environ.get("GITHUB_TOKEN", "")
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    pr_number_raw = os.environ.get("PR_NUMBER", "").strip()
+    head_sha = os.environ.get("HEAD_SHA", "").strip()
+    if not token or not repo or (not pr_number_raw and not head_sha):
+        print("Missing GITHUB_TOKEN, GITHUB_REPOSITORY, or PR_NUMBER/HEAD_SHA", file=sys.stderr)
+        return 1
+
+    owner = repo.split("/", 1)[0]
+    if pr_number_raw:
+        pr_numbers = [int(pr_number_raw)]
+    else:
+        pr_numbers = resolve_pr_numbers_for_head(repo, head_sha, token)
+        if not pr_numbers:
+            print(f"No open PR found for head SHA {head_sha}; skipping.")
+            return 0
+
+    for pr_number in pr_numbers:
+        rc = evaluate_pr(repo, owner, pr_number, token)
+        if rc != 0:
+            return rc
     return 0
 
 

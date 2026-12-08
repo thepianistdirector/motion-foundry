@@ -40,9 +40,9 @@ Historical task IDs (`MF-01` through `MF-06`) from the initial outline are prese
 
 > **Explicit dependency reordering (owner-ratified 2026-12-08):** The initial outline sequenced desktop preview (`MF-03`) before export (`MF-05`). Because the owner ratified a dual CLI + desktop north star targeting engineering teams and AI agents first `(owner: 2026-12-08-motion-foundry-motion-foundry-north-star-5bfbdc, 2026-12-08-motion-foundry-motion-foundry-audience-7ff0fd)`, headless CLI MP4 export (`M3` / `MF-05`) ships ahead of the Tauri 2 desktop shell (`M4` / `MF-03`), both consuming the identical `mf-render-graph` contract.
 
-### Q1 (Months 1–3): Deterministic Core, Headless CLI & First Playable One-Minute Story (`v0.1`)
+### Q1 (Months 1–3): Deterministic Core & Headless CLI Preview (`v0.1-alpha`)
 
-**What a user or agent can do at the end of Q1:** Author, validate, edit, undo/redo, and headlessly render a complete **one-minute story** (2 video clips + audio track + 1 sandboxed WASM/JS animated title + 1 crossfade + clip/master volume & fades) into a verified playable MP4 in CI, and reopen/recover cleanly when source media moves `(owner: 2026-12-08-motion-foundry-motion-foundry-first-release-9dbbf4)`.
+**What a user or agent can do at the end of Q1:** Author, validate, edit, undo/redo, and headlessly render a **one-minute story** (2 video clips + audio track + 1 sandboxed WASM/JS animated title + 1 crossfade + clip/master volume & fades) into a verified playable MP4 in CI, and reopen/recover cleanly when source media moves. (This is the headless CLI preview; the full ratified `v0.1` release gate closes in Q2 M4 once the desktop timeline and synchronized visual preview match headless export end-to-end.)
 
 #### M1 — Foundation & Portable Project Contract (`MF-01`)
 - **Observable outcomes:**
@@ -65,9 +65,9 @@ Historical task IDs (`MF-01` through `MF-06`) from the initial outline are prese
 
 ---
 
-### Q2 (Months 4–6): Local-First Desktop Studio, 60 fps Synced Preview & Spring Motion (`v0.2`–`v0.3`)
+### Q2 (Months 4–6): Desktop Studio (`v0.1` Release Gate) & Spring Motion (`v0.2`)
 
-**What a user or agent can do at the end of Q2:** Generate a rough cut programmatically with `mf`, open that exact `.mfproj.json` in the native Tauri 2 desktop studio, scrub and play video+audio in sync, sculpt spring/Bezier motion keyframes, auto-duck music under narration, and export the frame-identical MP4.
+**What a user or agent can do at the end of Q2:** Complete the full ratified `v0.1` one-minute story end-to-end `(owner: 2026-12-08-motion-foundry-motion-foundry-first-release-9dbbf4)` — generate a rough cut programmatically with `mf`, open that exact `.mfproj.json` in the native Tauri 2 desktop studio, scrub and play video+audio in sync, export the frame-identical MP4, and recover cleanly when media moves — then advance into `v0.2` with spring/Bezier motion keyframes and studio audio mixing.
 
 #### M4 — Tauri 2 Desktop Shell, Keyboard Timeline & Synchronized Preview (`MF-03`, `MF-06`)
 - **Observable outcomes:**
@@ -91,7 +91,8 @@ Historical task IDs (`MF-01` through `MF-06`) from the initial outline are prese
 #### M6 — Real-Time GPU Compositor & Agent Visual QA
 - **Observable outcomes:**
   - `wgpu`-backed 2D/motion compositor delivering 60 fps 1080p interactive preview across macOS, Linux, and Windows while matching headless software rendering within documented pixel tolerances.
-  - `mf snapshot` and automated video QA lints (`mf lint`) extracting boundary frames and detecting black frames, frozen frames, audio clipping, A/V desync, and unintended silence gaps in machine-readable JSON for AI agents (`MF-Q12`).
+  - `mf snapshot` and automated video QA lints (`mf lint`) extracting boundary frames and detecting unexpected black segments, peak audio clipping, and unintended silence gaps in machine-readable JSON for AI agents (`MF-Q12`).
+  - Follow-up M6 QA lints extending `mf lint` with frozen-frame and A/V desync detection.
 
 #### M7 — Engineering-Native Demo Tracks & WASM/JS Plugin SDK
 - **Observable outcomes:**
