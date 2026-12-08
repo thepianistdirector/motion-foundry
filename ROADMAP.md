@@ -33,7 +33,7 @@ At the end of these three months, a person or an AI assistant can build and rend
 
 **Quarter 1 (December to February): videos from the command line.** At the end, anyone can build a one-minute video with two clips, music, an animated title and a crossfade from a few commands, and render it to MP4 on their own computer or in automated checks. Today none of that is possible.
 
-**Quarter 2 (March to May): the desktop studio.** At the end, you can open the same project in a desktop app on macOS, Linux or Windows, play it with sound in sync, edit on a timeline with keyboard or mouse, add smooth spring and curve animations, mix voice and music with automatic ducking, and export a video identical to what you saw. This is the first full release.
+**Quarter 2 (March to May): the desktop studio.** At the end, you can open the same project in a desktop app on macOS, Linux or Windows, play it with sound in sync, edit on a timeline with keyboard or mouse, add smooth spring and curve animations, mix voice and music with automatic ducking, and export a video identical to what you saw. Version 0.1 is the first full release in Quarter 2. Spring animation and automatic ducking follow in 0.2, and version 1.0 follows in Quarter 4.
 
 **Quarter 3 (June to August): videos made from your software.** At the end, you can turn a code change, a screen or terminal recording and a voice-over into a launch video automatically, with animated code highlights and zooms that follow the cursor, a live preview that keeps up at 60 frames per second, and checks that catch a broken video before anyone watches it. Add-on authors get a kit to build, test and share effects.
 
