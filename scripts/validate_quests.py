@@ -14,6 +14,7 @@ QUEST_ID_RE = re.compile(r"^MF-Q\d{2}$")
 ISSUE_URL_RE = re.compile(
     r"^https://github\.com/thepianistdirector/motion-foundry/issues/\d+$"
 )
+WIN_DRIVE_RE = re.compile(r"^[A-Za-z]:")
 
 
 def validate_data(data: object) -> list[str]:
@@ -40,8 +41,8 @@ def validate_data(data: object) -> list[str]:
         errors.append("quests must be a list")
         return errors
 
-    if not (6 <= len(quests) <= 12):
-        errors.append(f"quests count must be between 6 and 12 (got {len(quests)})")
+    if not quests:
+        errors.append("quests must be a non-empty list")
 
     seen_ids: set[str] = set()
     seen_issues: set[str] = set()
@@ -92,8 +93,15 @@ def validate_data(data: object) -> list[str]:
             errors.append(f"{prefix}: scope_paths must be a non-empty list of repo-relative paths")
         else:
             for sp in scope_paths:
-                if sp.startswith("/") or ".." in Path(sp).parts:
-                    errors.append(f"{prefix}: scope path must be repo-relative without '..': {sp!r}")
+                if (
+                    sp.startswith("/")
+                    or "\\" in sp
+                    or WIN_DRIVE_RE.match(sp)
+                    or ".." in sp.split("/")
+                ):
+                    errors.append(
+                        f"{prefix}: scope path must be slash-separated repo-relative without '..' or drive prefix: {sp!r}"
+                    )
 
         labels = q.get("labels")
         if (

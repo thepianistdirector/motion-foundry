@@ -16,7 +16,7 @@
         "schemas/project.v1.schema.json defines a versioned v1 project object using rational integer timebase fields (no floating-point timeline coordinates).",
         "Valid conformance fixtures cover a 2-clip + audio project with one animated title, one crossfade, and clip/master audio settings.",
         "Invalid fixtures cover unsupported schema version, negative or out-of-range trim bounds, and missing required asset references.",
-        "Automated schema validation test passes for all valid fixtures and rejects every invalid fixture."
+        "Automated fixture validation test runs under Python stdlib unittest (or installs an explicitly documented dev dependency in CI) and passes all valid fixtures while rejecting every invalid fixture."
       ],
       "scope_paths": [
         "schemas/project.v1.schema.json",
@@ -25,7 +25,9 @@
       ],
       "test_command": "python3 -B -m unittest discover -s tests -p \"test_*.py\"",
       "expected_deliverable": "PR adding schemas/project.v1.schema.json, valid/invalid JSON fixtures, and automated validation tests.",
-      "depends_on": [],
+      "depends_on": [
+        "MF-Q02"
+      ],
       "labels": [
         "quest",
         "good first issue"
@@ -34,14 +36,14 @@
     },
     {
       "id": "MF-Q02",
-      "title": "Author ADR-0001 for rational timebase, FFmpeg backend policy, and WASM/JS plugin sandbox",
-      "objective": "Document the ratified architecture decision covering integer rational ticks, FFmpeg/ffprobe discovery vs. sidecar policy, approved MP4 codec profile, and capability-isolated WebAssembly/JS plugin boundaries.",
+      "title": "Draft ADR-0001 for rational timebase, FFmpeg backend policy, and WASM/JS plugin sandbox",
+      "objective": "Draft docs/adr/0001-architecture-and-plugin-sandbox.md for maintainer ratification covering integer rational ticks, FFmpeg/ffprobe discovery vs. sidecar policy, approved MP4 codec profile, and capability-isolated WebAssembly/JS plugin boundaries.",
       "milestone": "M1",
       "difficulty": "starter",
       "acceptance_criteria": [
-        "ADR specifies the exact integer rational timebase representation and frame-boundary rules for 24/25/30/60 fps timelines.",
-        "ADR defines the FFmpeg/ffprobe backend contract, minimum supported version, licensing obligations, and approved v0.1 MP4 profile.",
-        "ADR defines the capability boundary for sandboxed WebAssembly/JS plugins (zero direct filesystem, network, or process access; bounded fuel and memory).",
+        "Draft ADR proposes the exact integer rational timebase representation and frame-boundary rules for 24/25/30/60 fps timelines.",
+        "Draft ADR proposes the FFmpeg/ffprobe backend contract, minimum supported version, licensing obligations, and approved v0.1 MP4 profile.",
+        "Draft ADR proposes the capability boundary for sandboxed WebAssembly/JS plugins (zero direct filesystem, network, or process access; bounded fuel and memory).",
         "Repository hygiene check passes with zero local paths or unresolved placeholders."
       ],
       "scope_paths": [
@@ -206,9 +208,10 @@
         "crates/mf-media/",
         "crates/mf-cli/"
       ],
-      "test_command": "cargo test -p mf-media",
+      "test_command": "cargo test -p mf-media -p mf-cli",
       "expected_deliverable": "PR adding crates/mf-media and `mf probe` / `mf render` CLI commands with cancellation and output-probe tests.",
       "depends_on": [
+        "MF-Q04",
         "MF-Q06"
       ],
       "labels": [
@@ -225,18 +228,17 @@
       "acceptance_criteria": [
         "Generator script creates two synthetic video clips and one audio track into a caller-supplied temp directory using deterministic FFmpeg filters.",
         "Provenance file documents exact FFmpeg filter recipes and CC0 public-domain status.",
-        "End-to-end CLI render test exports the one-minute sample project and verifies resulting MP4 duration, video stream, and audio stream with ffprobe.",
+        "Automated Python test runs the generator into a temp directory and verifies each generated clip's duration, video stream, and audio stream with ffprobe.",
         "No generated media binaries are committed to the repository."
       ],
       "scope_paths": [
         "fixtures/sample-story/",
-        "scripts/"
+        "scripts/generate_sample_media.py",
+        "tests/test_sample_media.py"
       ],
-      "test_command": "cargo test -p mf-cli --test sample_story_export",
-      "expected_deliverable": "PR adding synthetic sample story generator, provenance doc, and E2E render verification test.",
-      "depends_on": [
-        "MF-Q08"
-      ],
+      "test_command": "python3 -B -m unittest tests/test_sample_media.py -v",
+      "expected_deliverable": "PR adding scripts/generate_sample_media.py, CC0 provenance docs in fixtures/sample-story/, and tests/test_sample_media.py.",
+      "depends_on": [],
       "labels": [
         "quest",
         "good first issue"

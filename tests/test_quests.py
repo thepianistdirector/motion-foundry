@@ -42,10 +42,13 @@ class TestTandunaQuests(unittest.TestCase):
             q["issue_url"] = f"https://github.com/thepianistdirector/motion-foundry/issues/{10 + i}"
             quests.append(q)
 
-        # Introduce a cycle and an unsafe scope path.
+        # Introduce a cycle and unsafe scope paths (POSIX traversal, backslash, Windows drive).
         quests[0]["depends_on"] = ["MF-Q02"]
         quests[1]["depends_on"] = ["MF-Q01"]
         quests[2]["scope_paths"] = ["../outside"]
+        quests[3]["scope_paths"] = [r"..\outside"]
+        quests[4]["scope_paths"] = [r"C:\outside"]
+        quests[5]["scope_paths"] = ["D:/outside"]
 
         payload = {
             "schema_version": 1,
@@ -58,7 +61,10 @@ class TestTandunaQuests(unittest.TestCase):
         }
         errors = validate_quests.validate_data(payload)
         self.assertTrue(any("cycle" in e for e in errors), errors)
-        self.assertTrue(any("repo-relative" in e for e in errors), errors)
+        self.assertTrue(any("MF-Q03" in e and "repo-relative" in e for e in errors), errors)
+        self.assertTrue(any("MF-Q04" in e and "repo-relative" in e for e in errors), errors)
+        self.assertTrue(any("MF-Q05" in e and "repo-relative" in e for e in errors), errors)
+        self.assertTrue(any("MF-Q06" in e and "repo-relative" in e for e in errors), errors)
 
 
 if __name__ == "__main__":
