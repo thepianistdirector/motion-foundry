@@ -1,34 +1,29 @@
 ---
 name: motion-foundry-contribution
-description: Implement or review one immutable Motion Foundry contributor task for the offline video, motion, and audio editor, with media correctness, capability isolation, and evidence-bound completion.
+description: Implement or review one bounded Motion Foundry contributor task for the local-first desktop and headless CLI video, motion, and audio studio, with media correctness, sandbox isolation, and evidence-bound completion.
 ---
 
 # Motion Foundry Contribution
 
-Use this skill for one bounded Motion Foundry task that already has an immutable revision and is returning through human-reviewed contribution flow.
+Use this skill for one bounded Motion Foundry quest or GitHub issue returning through PR review.
 
 ## Establish authority
 
-Read the immutable task revision before changing anything. Treat its repository, base revision, model assignment, goal, body, acceptance criteria, dependencies, allowed and prohibited paths, commands, network policy, secret scope, and maximum permissions as the exact work envelope. This skill neither selects a global model nor waives approval. Stop if the checkout cannot be tied to the task base, a dependency is unaccepted, or required work exceeds that envelope.
+Read the linked quest (`tanduna/quests.json`) or GitHub issue, [AGENTS.md](../../AGENTS.md), [ROADMAP.md](../../ROADMAP.md), and [PROGRESS.md](../../PROGRESS.md) before changing anything. Treat the task's scope paths, acceptance criteria, dependencies, and test command as the exact work envelope. Stop and note a blocker if a prerequisite is not yet merged or if required work exceeds that envelope.
 
-Read the accepted architecture and license decision before implementation. Technology named in a plan remains provisional until that decision is accepted. Only the ratified bootstrap task may acquire the approved dependency and development media-backend graph from its restricted sources. Later tasks work offline from locked inputs; they must not download, replace, or silently fall back to another FFmpeg or ffprobe. Run the repository's media-backend verification command before media-dependent work.
-
-Preserve existing changes. Keep the diff inside the task's allowed paths and do not commit generated media tools, caches, exports, credentials, or unrelated formatting.
+Keep the diff inside the task's allowed scope and never commit generated media binaries, caches, rendered exports, credentials, local filesystem paths, or unrelated formatting.
 
 ## Preserve editor invariants
 
-- Use the ratified integer timebase as the authority for source ranges, timeline positions, cuts, titles, transitions, audio envelopes, preview, save, and export. Do not derive project time from display pixels, floating-point playback callbacks, or encoded output.
-- Compile project intent into the normalized render graph. Preview and export adapters consume that contract. Test samples immediately before, at, and after every affected cut, title, transition, fade, seek, or loop boundary. Record any ratified platform tolerance; never widen it to make a failure pass.
-- Use only lawful corpus media. Preserve its provenance, license, generation recipe, expected probe data, and source bytes. Reproduction runs offline with the ratified backend into temporary locations and never rewrites committed fixtures implicitly.
-- Keep WebView code unprivileged. Tauri UI requests narrowly typed operations; Rust owns allowlisted filesystem access, media-process invocation, cancellation, cache boundaries, and atomic writes. Pass paths as arguments without shell interpolation. Packs are inspectable data and assets, never arbitrary code, process, network, or filesystem authority.
-- Cancellation must terminate owned work and leave no artifact marked complete. Save, collect, cache, and export write temporary siblings or task-local temporary data, validate results, and finalize atomically. Source media is never edited or deleted. Missing, changed, corrupt, unsupported, degraded, cancelled, and failed states remain distinct and recoverable.
+- **Integer rational timebase:** Use the ratified integer timebase as the authority for source ranges, timeline positions, cuts, titles, transitions, audio envelopes, preview, save, and export. Never derive project time from display pixels, floating-point playback callbacks, or encoded container guesses.
+- **Normalized render graph:** Compile project intent into one normalized render graph consumed by both preview and headless export adapters. Test samples immediately before, at, and after every affected cut, title, transition, fade, seek, or loop boundary.
+- **Dual surface parity:** Core capabilities must work headlessly via the `mf` CLI and inspectable JSON project files for engineering teams and AI agents, not only through GUI callbacks.
+- **Lawful corpus media:** Use only lawful, documented media (prefer synthetic CC0 test fixtures generated deterministically via FFmpeg into temporary directories). Never commit undocumented third-party media.
+- **Capability isolation (WebView & WASM/JS plugins):** Keep Tauri WebView UI unprivileged; Rust owns allowlisted filesystem access, `ffmpeg`/`ffprobe` process execution (strict argv, zero shell interpolation), cancellation, cache boundaries, and atomic writes. Sandboxed WebAssembly/JS plugins are supported from the start and must execute with strict resource limits and zero direct filesystem, network, or process authority.
+- **Atomic writes & clean cancellation:** Cancellation must terminate owned child processes and leave no partial artifact labeled complete. Save and export write temporary siblings, validate results, and finalize atomically. Source media is never modified or deleted. Missing, moved, corrupt, unsupported, degraded, cancelled, and failed states remain distinct and recoverable.
 
 ## Implement and prove the task
 
-Inspect current source and the nearest instructions, then implement the smallest coherent behavior satisfying the revision. Do not add a dependency, codec, platform claim, command, path, or product feature outside the accepted task; return architecture or license changes to the decision gate.
+Write a failing check or test first, then implement the smallest coherent change that satisfies the acceptance criteria. Do not add unapproved cloud services, paid AI APIs, or undocumented dependencies.
 
-Before relying on a test command, run its discovery or list mode and record that it selects more than zero task-relevant tests. Add or update tests only for behavior that can fail. Cover the successful path plus representative invalid input, unavailable media or backend, cancellation, stale callback or retry, permission denial, and atomic-failure paths relevant to the change. Run every required command from the immutable revision with its declared network and permission limits. A zero-test run, skipped required corpus, weakened assertion, or unverified generated fixture is a failure.
-
-For user-visible changes, exercise the real desktop workflow and inspect accessibility state, focus, console diagnostics, child-process cleanup, and resulting project or media artifact. For packaging or platform work, report only operating systems and architectures actually built and run with the exact candidate. A local build is not signing, notarization, publication, release, user validation, or support for an untested platform.
-
-Close with the exact changed paths, discovered and executed test counts, command results, runtime and corpus evidence, backend and platform versions, failures, unknowns, and remaining approval gates. Return a reviewable contribution; publish, merge, tag, sign, upload, or announce it only when the immutable task and existing user authorization explicitly cover that action.
+Cover the happy path plus invalid input, missing/moved media, bounds violations, cancellation, and atomic-failure paths relevant to the task. Record exact commands run, test counts, observed output, and any remaining limitations in the PR description.

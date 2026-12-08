@@ -1,36 +1,31 @@
 # Agent work guide
 
-This repository welcomes coding-agent assistance within human-reviewed GitHub work. It does not yet contain an implemented product, so an agent must not invent a stack, source path, command, remote action, or completion claim.
+This repository welcomes coding-agent assistance through Tanduna quests and GitHub pull requests. Always check [PROGRESS.md](PROGRESS.md) and the live repository files before assuming what already exists.
 
 ## Minimum task brief
 
-A maintainer-approved Tanduna task revision, linked from its GitHub issue or PR, must provide:
+Each GitHub issue or Tanduna quest (`tanduna/quests.json`) provides:
 
-- **Repository and base:** the connected repository, exact current base commit or resolved branch, and accepted prerequisite work.
-- **Models:** preferred model and effort, explicitly allowed fallback, and the actual execution evidence required.
-- **Skills:** publicly downloadable, commit-pinned skill files selected by the maintainer.
-- **Objective:** the observable result to produce.
-- **Scope:** files or modules the task may change once they exist.
-- **Dependencies:** earlier roadmap tasks or decisions that must already be complete.
-- **Acceptance criteria:** concrete behavior and evidence required.
-- **Validation:** exact commands or manual checks appropriate to the chosen stack.
-- **Boundaries:** prohibited paths, external actions, data, and credentials.
-- **Expected result:** patch, documentation, test evidence, or another reviewable artifact.
+- **Title & Objective:** The observable behavior to deliver.
+- **Dependencies:** Prior quests or crates that must be merged first.
+- **Acceptance criteria:** Concrete checks and behavior required.
+- **Scope paths:** Files or modules the task may modify.
+- **Validation command:** Exact test or verification command(s) to run.
+- **Expected deliverable:** Code, tests, fixtures, schema, or documentation returned via PR.
 
-If a required field is unknown, the agent should surface the gap and continue only with work that does not depend on it.
+If a required field is missing or blocked by an unmerged prerequisite, surface the gap on the issue rather than guessing.
 
 ## Agent workflow
 
-1. Read [AGENTS.md](AGENTS.md), the linked issue, and only the roadmap context needed for the task.
-2. Confirm the task's dependencies and current repository state from source.
-3. Make the smallest coherent change that satisfies the approved scope.
-4. Run the agreed validation. Fix relevant failures before reporting.
-5. Return a concise summary of changed files, checks run, results, limitations, and follow-up work.
-6. Leave commit, push, pull-request creation, merge, release, publication, credentials, and other external changes to the authorized human unless the task explicitly grants that exact action.
+1. Read [AGENTS.md](AGENTS.md), [PROGRESS.md](PROGRESS.md), the linked issue/quest, and [skills/motion-foundry-contribution/SKILL.md](skills/motion-foundry-contribution/SKILL.md).
+2. Confirm dependencies and current base branch state from source.
+3. Write a failing test or verification check first, then make the smallest coherent change that turns it green.
+4. Run the agreed validation commands and fix failures before opening a PR.
+5. Open a PR with the proof template below, including `Built-by: <model-id>` when authored by an agent.
 
 ## Evidence language
 
-Use precise states: **planned**, **implemented**, **checked locally**, **reviewed**, **merged**, and **released** mean different things. A generated file is not a passing build. A local passing test is not a merged contribution. A merged contribution is not a release.
+Use exact states: **planned**, **implemented**, **checked locally**, **reviewed**, **merged**, and **released**. A generated patch is not a passing test; a local check is not green CI; a merged PR is not a binary release.
 
 ## Pull-request handoff template
 
@@ -39,12 +34,11 @@ Use precise states: **planned**, **implemented**, **checked locally**, **reviewe
 
 ## Why
 
-## Validation
-- [ ] Command or check — result
+Built-by: <model-id or human>
+Task: <issue or quest link>
 
-## Agent assistance
-- Tool or agent used:
-- Human verification performed:
+## Validation
+- [ ] `<command>` — <observed output>
 
 ## Known limitations
 ```

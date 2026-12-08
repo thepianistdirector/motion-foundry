@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Evaluate review-bound v1 verdict comments and publish a commit status."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+
+MARKER = "<!-- review-bound v1 -->"
+BUILT_BY_RE = re.compile(r"(?m)^Built-by:\s*(\S+)\s*$")
+JSON_BLOCK_RE = re.compile(r"```json\s*(\{.*?\})\s*```", re.DOTALL)
+
+
+def gh_request(url: str, token: str, method: str = "GET", payload: dict | None = None) -> dict | list:
+    data = None
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": f"Bearer {token}",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "motion-foundry-review-bound",
+    }
+    if payload is not None:
+        data = json.dumps(payload).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
+def load_allowlist(base_ref: str) -> dict[str, str]:
+    try:
+        raw = subprocess.check_output(
+            ["git", "show", f"origin/{base_ref}:.github/review-models.json"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except subprocess.CalledProcessError:
+        return {}
+    parsed = json.loads(raw)
+    models = parsed.get("models", {})
+    return models if isinstance(models, dict) else {}
+
+
+def list_all_comments(repo: str, pr_number: int, token: str) -> list[dict]:
+    comments: list[dict] = []
+    page = 1
+    while True:
+        url = f"https://api.github.com/repos/{repo}/issues/{pr_number}/comments?per_page=100&page={page}"
+        batch = gh_request(url, token)
+        if not isinstance(batch, list) or not batch:
+            break
+        comments.extend(batch)
+        if len(batch) < 100:
+            break
+        page += 1
+    return comments
+
+
+def post_status(repo: str, sha: str, token: str, state: str, description: str) -> None:
+    url = f"https://api.github.com/repos/{repo}/statuses/{sha}"
+    payload = {
+        "state": state,
+        "context": "review-bound",
+        "description": description[:140],
+    }
+    try:
+        gh_request(url, token, method="POST", payload=payload)
+    except urllib.error.HTTPError as exc:
+        print(f"Warning: could not post commit status ({exc.code}): {description}", file=sys.stderr)
+
+
+def evaluate() -> int:
+    token = os.environ.get("GITHUB_TOKEN", "")
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    pr_number_raw = os.environ.get("PR_NUMBER", "")
+    if not token or not repo or not pr_number_raw:
+        print("Missing GITHUB_TOKEN, GITHUB_REPOSITORY, or PR_NUMBER", file=sys.stderr)
+        return 1
+
+    owner = repo.split("/", 1)[0]
+    pr_number = int(pr_number_raw)
+    pr = gh_request(f"https://api.github.com/repos/{repo}/pulls/{pr_number}", token)
+    if not isinstance(pr, dict):
+        return 1
+
+    head_sha = pr["head"]["sha"]
+    base_ref = pr["base"]["ref"]
+    head_repo = pr["head"]["repo"]["full_name"] if pr["head"].get("repo") else ""
+    body = pr.get("body") or ""
+
+    if head_repo != repo:
+        print("External fork PR: review-bound commit status skipped (maintainer review required).")
+        return 0
+
+    allowlist = load_allowlist(base_ref)
+    if not allowlist:
+        post_status(repo, head_sha, token, "failure", "Missing .github/review-models.json on base branch")
+        return 0
+
+    m = BUILT_BY_RE.search(body)
+    if not m:
+        post_status(repo, head_sha, token, "failure", "PR body missing 'Built-by: <model>' line")
+        return 0
+
+    author_model = m.group(1)
+    author_family = allowlist.get(author_model)
+    if not author_family:
+        post_status(repo, head_sha, token, "failure", f"Author model '{author_model}' not in allowlist")
+        return 0
+
+    comments = list_all_comments(repo, pr_number, token)
+    latest_by_family: dict[str, tuple[str, str]] = {}
+
+    for comment in comments:
+        login = (comment.get("user") or {}).get("login", "")
+        if login != owner:
+            continue
+        cbody = (comment.get("body") or "").lstrip()
+        if not cbody.startswith(MARKER):
+            continue
+        match = JSON_BLOCK_RE.search(cbody)
+        if not match:
+            continue
+        try:
+            rec = json.loads(match.group(1))
+        except json.JSONDecodeError:
+            continue
+        if rec.get("head_sha") != head_sha:
+            continue
+        base_sha = rec.get("base_sha")
+        if not isinstance(base_sha, str) or not HEX40_RE.match(base_sha):
+            continue
+        round_num = rec.get("round")
+        if isinstance(round_num, bool) or not isinstance(round_num, int) or round_num < 1:
+            continue
+        if rec.get("author_model") != author_model:
+            continue
+        reviewer_model = rec.get("reviewer_model")
+        reviewer_family = allowlist.get(reviewer_model) if isinstance(reviewer_model, str) else None
+        if not reviewer_family or reviewer_family == author_family:
+            continue
+        verdict = rec.get("verdict")
+        if isinstance(verdict, str):
+            latest_by_family[reviewer_family] = (verdict, reviewer_model)
+
+    approvals_by_family = {
+        fam: model for fam, (verdict, model) in latest_by_family.items() if verdict == "APPROVE"
+    }
+
+    if len(approvals_by_family) >= 2:
+        models = ", ".join(sorted(approvals_by_family.values()))
+        msg = f"Approved for {head_sha[:7]} by {models}"
+        post_status(repo, head_sha, token, "success", msg)
+        print(f"PASS: {msg}")
+    else:
+        have = ", ".join(sorted(approvals_by_family.values())) or "none"
+        msg = f"Need 2 cross-family APPROVEs on {head_sha[:7]} (have {len(approvals_by_family)}: {have})"
+        post_status(repo, head_sha, token, "failure", msg)
+        print(f"PENDING: {msg}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(evaluate())
