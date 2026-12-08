@@ -72,5 +72,89 @@ class TestTandunaQuests(unittest.TestCase):
         self.assertTrue(any("MF-Q06" in e and "status must be one of" in e for e in errors), errors)
 
 
+def _wave_payload() -> dict:
+    """Two waves and three planned quests that satisfy every wave rule."""
+    quest = {
+        "id": "MF-Q01",
+        "title": "Sample quest",
+        "objective": "Do something verifiable.",
+        "milestone": "M1",
+        "difficulty": "starter",
+        "acceptance_criteria": ["Check passes"],
+        "scope_paths": ["crates/mf-project/"],
+        "test_command": "cargo test -p mf-project",
+        "expected_deliverable": "PR with code and tests",
+        "depends_on": [],
+        "labels": ["quest"],
+        "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/20",
+        "status": "open",
+        "wave": "W1",
+        "gauntlet": "S",
+        "instructions": ["Write the failing test first."],
+        "tanduna_task_id": "tsk_" + "a" * 32,
+    }
+    quests = []
+    for i, wave in enumerate(("W1", "W1", "W2"), start=1):
+        q = copy.deepcopy(quest)
+        q["id"] = f"MF-Q0{i}"
+        q["issue_url"] = f"https://github.com/thepianistdirector/motion-foundry/issues/{20 + i}"
+        q["wave"] = wave
+        quests.append(q)
+    quests[2]["depends_on"] = ["MF-Q01"]
+    return {
+        "schema_version": 1,
+        "project": {
+            "slug": "motion-foundry",
+            "repo": "https://github.com/thepianistdirector/motion-foundry",
+            "license": "AGPL-3.0-only",
+        },
+        "waves": [
+            {"id": "W1", "name": "First wave", "outcome": "Something is true.", "window": "Weeks 1-2"},
+            {"id": "W2", "name": "Second wave", "outcome": "More is true.", "window": "Weeks 3-4"},
+        ],
+        "quests": quests,
+    }
+
+
+class TestQuestWaves(unittest.TestCase):
+    def test_valid_wave_payload_passes(self) -> None:
+        self.assertEqual(validate_quests.validate_data(_wave_payload()), [])
+
+    def test_wave_must_be_declared(self) -> None:
+        payload = _wave_payload()
+        payload["quests"][0]["wave"] = "W9"
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("MF-Q01" in e and "unknown wave" in e for e in errors), errors)
+
+    def test_wave_fields_are_required(self) -> None:
+        payload = _wave_payload()
+        del payload["waves"][1]["outcome"]
+        payload["waves"].append(dict(payload["waves"][0]))
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("waves[1]" in e and "outcome" in e for e in errors), errors)
+        self.assertTrue(any("duplicate wave id" in e for e in errors), errors)
+
+    def test_planned_quest_needs_instructions_and_agent_sized_gauntlet(self) -> None:
+        payload = _wave_payload()
+        payload["quests"][0]["gauntlet"] = "L"
+        payload["quests"][1]["instructions"] = []
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("MF-Q01" in e and "gauntlet" in e for e in errors), errors)
+        self.assertTrue(any("MF-Q02" in e and "instructions" in e for e in errors), errors)
+
+    def test_dependency_cannot_point_to_a_later_wave(self) -> None:
+        payload = _wave_payload()
+        payload["quests"][0]["depends_on"] = ["MF-Q03"]
+        payload["quests"][2]["depends_on"] = []
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("MF-Q01" in e and "later wave" in e for e in errors), errors)
+
+    def test_tanduna_task_id_format(self) -> None:
+        payload = _wave_payload()
+        payload["quests"][0]["tanduna_task_id"] = "task-1"
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("MF-Q01" in e and "tanduna_task_id" in e for e in errors), errors)
+
+
 if __name__ == "__main__":
     unittest.main()

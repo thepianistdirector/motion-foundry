@@ -16,6 +16,62 @@ ISSUE_URL_RE = re.compile(
     r"^https://github\.com/thepianistdirector/motion-foundry/issues/\d+$"
 )
 WIN_DRIVE_RE = re.compile(r"^[A-Za-z]:")
+WAVE_ID_RE = re.compile(r"^W\d+$")
+TANDUNA_TASK_ID_RE = re.compile(r"^tsk_[0-9a-f]{32}$")
+AGENT_SIZED_GAUNTLETS = {"S", "M"}
+
+
+def _non_empty_str(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def validate_waves(waves: object, errors: list[str]) -> list[str]:
+    """Validate the optional top-level wave list and return wave ids in order."""
+    if waves is None:
+        return []
+    if not isinstance(waves, list) or not waves:
+        errors.append("waves must be a non-empty list when present")
+        return []
+    order: list[str] = []
+    for idx, wave in enumerate(waves):
+        prefix = f"waves[{idx}]"
+        if not isinstance(wave, dict):
+            errors.append(f"{prefix}: must be an object")
+            continue
+        wid = wave.get("id")
+        if not isinstance(wid, str) or not WAVE_ID_RE.match(wid):
+            errors.append(f"{prefix}: id must match W<number> (got {wid!r})")
+        elif wid in order:
+            errors.append(f"{prefix}: duplicate wave id {wid!r}")
+        else:
+            order.append(wid)
+        for field in ("name", "outcome", "window"):
+            if not _non_empty_str(wave.get(field)):
+                errors.append(f"{prefix}: {field} must be a non-empty string")
+    return order
+
+
+def validate_planning_fields(q: dict, prefix: str, wave_order: list[str], errors: list[str]) -> None:
+    """Fields that turn a quest into a schedulable, agent-sized unit of work."""
+    task_id = q.get("tanduna_task_id")
+    if task_id is not None and (not isinstance(task_id, str) or not TANDUNA_TASK_ID_RE.match(task_id)):
+        errors.append(f"{prefix}: tanduna_task_id must match tsk_<32 hex> (got {task_id!r})")
+
+    wave = q.get("wave")
+    if wave is None:
+        return
+    if wave not in wave_order:
+        errors.append(f"{prefix}: unknown wave {wave!r}")
+    if q.get("status") == "open":
+        if q.get("gauntlet") not in AGENT_SIZED_GAUNTLETS:
+            errors.append(f"{prefix}: gauntlet must be one of {sorted(AGENT_SIZED_GAUNTLETS)} for a planned quest")
+        instructions = q.get("instructions")
+        if (
+            not isinstance(instructions, list)
+            or not instructions
+            or not all(_non_empty_str(i) for i in instructions)
+        ):
+            errors.append(f"{prefix}: instructions must be a non-empty list of strings for a planned quest")
 
 
 def validate_data(data: object) -> list[str]:
@@ -37,6 +93,8 @@ def validate_data(data: object) -> list[str]:
         if project.get("license") != "AGPL-3.0-only":
             errors.append("project.license must be 'AGPL-3.0-only'")
 
+    wave_order = validate_waves(data.get("waves"), errors)
+
     quests = data.get("quests")
     if not isinstance(quests, list):
         errors.append("quests must be a list")
@@ -48,6 +106,7 @@ def validate_data(data: object) -> list[str]:
     seen_ids: set[str] = set()
     seen_issues: set[str] = set()
     deps_map: dict[str, list[str]] = {}
+    wave_of: dict[str, str] = {}
 
     for idx, q in enumerate(quests):
         prefix = f"quests[{idx}]"
@@ -130,6 +189,10 @@ def validate_data(data: object) -> list[str]:
         elif isinstance(qid, str):
             deps_map[qid] = depends_on
 
+        validate_planning_fields(q, prefix, wave_order, errors)
+        if isinstance(qid, str) and q.get("wave") in wave_order:
+            wave_of[qid] = q["wave"]
+
     # Validate dependency references and check for cycles.
     for qid, deps in deps_map.items():
         for dep in deps:
@@ -137,6 +200,12 @@ def validate_data(data: object) -> list[str]:
                 errors.append(f"quest {qid}: cannot depend on itself")
             elif dep not in seen_ids:
                 errors.append(f"quest {qid}: unknown dependency {dep!r}")
+            elif (
+                qid in wave_of
+                and dep in wave_of
+                and wave_order.index(wave_of[dep]) > wave_order.index(wave_of[qid])
+            ):
+                errors.append(f"quest {qid}: depends on {dep!r} from a later wave {wave_of[dep]!r}")
 
     state: dict[str, int] = {}  # 0=unvisited, 1=visiting, 2=done
 
