@@ -40,7 +40,13 @@ impl FrameRate {
 
     /// Rejects a zero numerator or denominator.
     pub fn validate(self) -> Result<(), TimeError> {
-        todo!("implemented in the next commit")
+        if self.num == 0 || self.den == 0 {
+            return Err(TimeError::InvalidFrameRate {
+                num: self.num,
+                den: self.den,
+            });
+        }
+        Ok(())
     }
 }
 
@@ -62,28 +68,47 @@ impl Default for Timebase {
 impl Timebase {
     /// Rejects a zero tick rate.
     pub fn validate(self) -> Result<(), TimeError> {
-        todo!("implemented in the next commit")
+        if self.ticks_per_second == 0 {
+            return Err(TimeError::InvalidTimebase(self.ticks_per_second));
+        }
+        Ok(())
     }
 
     /// Exact ticks per frame, or an error when `fps` does not divide this
     /// timebase into a whole number of ticks.
     pub fn ticks_per_frame(self, fps: FrameRate) -> Result<u64, TimeError> {
-        todo!("implemented in the next commit")
+        self.validate()?;
+        fps.validate()?;
+        // ticks/frame = ticks_per_second * den / num; u32 * u32 always fits u64.
+        let scaled = u64::from(self.ticks_per_second) * u64::from(fps.den);
+        let num = u64::from(fps.num);
+        if scaled % num != 0 {
+            return Err(TimeError::IncompatibleFrameRate {
+                ticks_per_second: self.ticks_per_second,
+                fps,
+            });
+        }
+        Ok(scaled / num)
     }
 
     /// Converts a frame index to ticks.
     pub fn frames_to_ticks(self, frames: u64, fps: FrameRate) -> Result<u64, TimeError> {
-        todo!("implemented in the next commit")
+        let tpf = self.ticks_per_frame(fps)?;
+        frames.checked_mul(tpf).ok_or(TimeError::Overflow)
     }
 
     /// True when `ticks` falls exactly on a frame boundary of `fps`.
     pub fn is_frame_aligned(self, ticks: u64, fps: FrameRate) -> Result<bool, TimeError> {
-        todo!("implemented in the next commit")
+        let tpf = self.ticks_per_frame(fps)?;
+        Ok(ticks % tpf == 0)
     }
 
     /// Converts whole seconds to ticks.
     pub fn seconds_to_ticks(self, seconds: u64) -> Result<u64, TimeError> {
-        todo!("implemented in the next commit")
+        self.validate()?;
+        seconds
+            .checked_mul(u64::from(self.ticks_per_second))
+            .ok_or(TimeError::Overflow)
     }
 }
 
