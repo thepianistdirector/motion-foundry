@@ -142,6 +142,18 @@ class TestQuestWaves(unittest.TestCase):
         self.assertTrue(any("MF-Q01" in e and "gauntlet" in e for e in errors), errors)
         self.assertTrue(any("MF-Q02" in e and "instructions" in e for e in errors), errors)
 
+    def test_non_string_gauntlet_is_an_error_not_a_crash(self) -> None:
+        payload = _wave_payload()
+        payload["quests"][0]["gauntlet"] = ["M"]
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("MF-Q01" in e and "gauntlet" in e for e in errors), errors)
+
+    def test_planned_quest_cannot_depend_on_an_open_unplanned_quest(self) -> None:
+        payload = _wave_payload()
+        del payload["quests"][0]["wave"]
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("MF-Q03" in e and "not planned in any wave" in e for e in errors), errors)
+
     def test_dependency_cannot_point_to_a_later_wave(self) -> None:
         payload = _wave_payload()
         payload["quests"][0]["depends_on"] = ["MF-Q03"]

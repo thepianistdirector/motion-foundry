@@ -63,7 +63,8 @@ def validate_planning_fields(q: dict, prefix: str, wave_order: list[str], errors
     if wave not in wave_order:
         errors.append(f"{prefix}: unknown wave {wave!r}")
     if q.get("status") == "open":
-        if q.get("gauntlet") not in AGENT_SIZED_GAUNTLETS:
+        gauntlet = q.get("gauntlet")
+        if not isinstance(gauntlet, str) or gauntlet not in AGENT_SIZED_GAUNTLETS:
             errors.append(f"{prefix}: gauntlet must be one of {sorted(AGENT_SIZED_GAUNTLETS)} for a planned quest")
         instructions = q.get("instructions")
         if (
@@ -107,6 +108,7 @@ def validate_data(data: object) -> list[str]:
     seen_issues: set[str] = set()
     deps_map: dict[str, list[str]] = {}
     wave_of: dict[str, str] = {}
+    open_ids: set[str] = set()
 
     for idx, q in enumerate(quests):
         prefix = f"quests[{idx}]"
@@ -192,6 +194,8 @@ def validate_data(data: object) -> list[str]:
         validate_planning_fields(q, prefix, wave_order, errors)
         if isinstance(qid, str) and q.get("wave") in wave_order:
             wave_of[qid] = q["wave"]
+        if isinstance(qid, str) and q.get("status") == "open":
+            open_ids.add(qid)
 
     # Validate dependency references and check for cycles.
     for qid, deps in deps_map.items():
@@ -206,6 +210,8 @@ def validate_data(data: object) -> list[str]:
                 and wave_order.index(wave_of[dep]) > wave_order.index(wave_of[qid])
             ):
                 errors.append(f"quest {qid}: depends on {dep!r} from a later wave {wave_of[dep]!r}")
+            elif qid in wave_of and dep in open_ids and dep not in wave_of:
+                errors.append(f"quest {qid}: depends on open quest {dep!r} that is not planned in any wave")
 
     state: dict[str, int] = {}  # 0=unvisited, 1=visiting, 2=done
 
