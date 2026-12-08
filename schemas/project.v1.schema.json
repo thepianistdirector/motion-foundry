@@ -103,13 +103,20 @@
             "$ref": "#/$defs/positive_ticks"
           },
           "sha256": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$"
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Lowercase hex SHA-256 of the source file; null means absent."
           },
           "license": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "minLength": 1,
-            "description": "SPDX license identifier of the source media."
+            "description": "SPDX license identifier of the source media; null means absent."
           }
         }
       }

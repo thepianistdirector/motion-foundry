@@ -11,8 +11,9 @@ pub mod time;
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs::{self, OpenOptions};
-use std::io::Write;
+use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -339,11 +340,17 @@ impl Project {
             .file_name()
             .and_then(|n| n.to_str())
             .unwrap_or("project.json");
-        let nonce = std::time::SystemTime::now()
+        // pid + per-process counter + clock: unique within and across processes.
+        static SAVES: AtomicU64 = AtomicU64::new(0);
+        let seq = SAVES.fetch_add(1, Ordering::Relaxed);
+        let nanos = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_nanos())
             .unwrap_or(0);
-        let tmp_path = parent.join(format!(".{file_name}.{}.{nonce}.tmp", std::process::id()));
+        let tmp_path = parent.join(format!(
+            ".{file_name}.{}.{seq}.{nanos}.tmp",
+            std::process::id()
+        ));
 
         replace_atomically(&tmp_path, path, parent, serialized.as_bytes())?;
         Ok(())
@@ -725,7 +732,12 @@ impl Project {
                 let status = match fs::metadata(&resolved) {
                     Ok(meta) if meta.is_file() => MediaStatus::Available,
                     Ok(_) => MediaStatus::NotAFile,
-                    Err(_) => MediaStatus::Missing,
+                    Err(e)
+                        if matches!(e.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory) =>
+                    {
+                        MediaStatus::Missing
+                    }
+                    Err(_) => MediaStatus::Inaccessible,
                 };
                 MediaDiagnostic {
                     asset_id: asset.id.clone(),
@@ -738,19 +750,40 @@ impl Project {
     }
 }
 
-/// Writes `bytes` to the new file `tmp`, then renames it over `dest`.
-/// Removes `tmp` on failure.
+/// Writes `bytes` to the new file `tmp`, then renames it over `dest`,
+/// keeping `dest`'s permissions when it already exists. `tmp` is removed on
+/// failure only if this call created it, so a name clash never deletes
+/// another writer's file.
 fn replace_atomically(tmp: &Path, dest: &Path, dir: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let result = write_then_rename(tmp, dest, dir, bytes);
+    let existing = fs::metadata(dest).ok().map(|m| m.permissions());
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    // Never expose a restricted project through a wider temp file.
+    #[cfg(unix)]
+    if existing.is_some() {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let file = options.open(tmp)?;
+    let result = write_then_rename(file, tmp, dest, dir, bytes, existing);
     if result.is_err() {
         let _ = fs::remove_file(tmp);
     }
     result
 }
 
-fn write_then_rename(tmp: &Path, dest: &Path, dir: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let mut file = OpenOptions::new().write(true).create_new(true).open(tmp)?;
+fn write_then_rename(
+    mut file: fs::File,
+    tmp: &Path,
+    dest: &Path,
+    dir: &Path,
+    bytes: &[u8],
+    permissions: Option<fs::Permissions>,
+) -> std::io::Result<()> {
     file.write_all(bytes)?;
+    if let Some(permissions) = permissions {
+        file.set_permissions(permissions)?;
+    }
     file.sync_all()?;
     drop(file);
     fs::rename(tmp, dest)?;
