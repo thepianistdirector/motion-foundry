@@ -10,11 +10,11 @@ Motion Foundry is building a free, open video studio for short videos such as pr
 
 ## What changes for you
 
-Making a one-minute video about your software today usually means hours in a paid editing app, dragging clips and animations by hand, and doing it all again when the product changes. Motion Foundry makes a video something you can rebuild. The whole edit lives in a small text file that you keep next to your code, compare between versions and change with a command. When the product changes, you change a line and render again, and the new video comes out exactly the same way every time.
+Making a one-minute video about your software today usually means hours in a paid editing app, dragging clips and animations by hand, and doing it all again when the product changes. Motion Foundry is being built to make a video something you can rebuild. The whole edit will live in a small text file that you keep next to your code, compare between versions and change with a command. When the product changes, you will change a line and render again, and get the same video every time.
 
-The same file opens in a desktop editor, so a person can still fine-tune timing, animation and sound by eye. A script or an AI assistant can make the first cut and a person can finish it, without exporting and re-importing anything.
+The same file will open in a desktop editor, so a person can still fine-tune timing, animation and sound by eye. A script or an AI assistant will make the first cut and a person will finish it, without exporting and re-importing anything.
 
-Effects and animated titles come as small add-ons that run locked away from your files, your network and your other programs, so installing one made by a stranger is safe.
+Effects and animated titles will come as small add-ons that run in a sandbox with no direct access to your files, your network or your other programs.
 
 ![A small robot and an empty chair at a laptop share one glowing project file and the same timeline.](docs/assets/tanduna/scene-shared-project.png)
 

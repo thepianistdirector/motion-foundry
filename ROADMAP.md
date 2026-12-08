@@ -10,18 +10,18 @@ This page has two parts. The first says, in plain words, what you will be able t
 
 ## What changes for you
 
-Making a one-minute video about your software today usually means hours in a paid editing app, dragging clips and animations by hand, and doing it all again when the product changes. Motion Foundry makes a video something you can rebuild. The whole edit lives in a small text file that you keep next to your code, compare between versions and change with a command. When the product changes, you change a line and render again, and the new video comes out exactly the same way every time.
+Making a one-minute video about your software today usually means hours in a paid editing app, dragging clips and animations by hand, and doing it all again when the product changes. Motion Foundry is being built to make a video something you can rebuild. The whole edit will live in a small text file that you keep next to your code, compare between versions and change with a command. When the product changes, you will change a line and render again, and get the same video every time.
 
-The same file opens in a desktop editor, so a person can still fine-tune timing, animation and sound by eye. A script or an AI assistant can make the first cut and a person can finish it, without exporting and re-importing anything.
+The same file will open in a desktop editor, so a person can still fine-tune timing, animation and sound by eye. A script or an AI assistant will make the first cut and a person will finish it, without exporting and re-importing anything.
 
-Effects and animated titles come as small add-ons that run locked away from your files, your network and your other programs, so installing one made by a stranger is safe.
+Effects and animated titles will come as small add-ons that run in a sandbox with no direct access to your files, your network or your other programs.
 
 ## The next 3 months
 
 The quarter runs in six two-week waves, from 8 December 2026 to 1 March 2027.
 
-- **Wave 1 (8 to 21 December): check projects and read media files.** Anyone can check a project and read the facts of any video or audio file from a terminal. The timeline and animation-curve engines become tested libraries, and a new contributor can set up in minutes.
-- **Wave 2 (22 December to 4 January): start a project and arrange clips.** A person or an AI assistant can start a project, add media, and place, trim, split, move and delete clips, add a title, a crossfade and volume changes with `mf` commands, always getting a valid project back.
+- **Wave 1 (8 to 21 December): check projects and read media files.** Anyone can check a project from a terminal. Reading video and audio file facts, the timeline and the animation curves become tested libraries, and a new contributor can set up in minutes.
+- **Wave 2 (22 December to 4 January): start a project and arrange clips.** Anyone can read a media file's facts with `mf probe`, and a person or an AI assistant can start a project, add media, and place, trim, split, move and delete clips, add a title, a crossfade and volume changes with `mf` commands, always getting a valid project back.
 - **Wave 3 (5 to 18 January): safe edits and an exact render plan.** Every edit can be previewed, undone or applied as one batch, and every project compiles into one exact plan of picture and sound that `mf graph` prints.
 - **Wave 4 (19 January to 1 February): animated titles from safe plugins.** Titles are drawn by add-ons that cannot touch your files, the network or other programs. Two title styles and a guide for add-on authors ship.
 - **Wave 5 (2 to 15 February): render a playable MP4.** `mf render` turns a project into a checked MP4 with cuts, crossfades, animated titles and the mixed sound, with size presets, partial renders and loudness control.
@@ -74,9 +74,9 @@ Historical task IDs (`MF-01` through `MF-06`) from the initial outline stay in p
 
 ### Q1 (Months 1–3): Headless core and command-line render (`v0.1-alpha`)
 
-Milestones M1 (portable project contract, `MF-01`), M2 (editing core, render plan and first plugin host, `MF-02`, `MF-04` core) and M3 (FFmpeg adapter and headless one-minute MP4, `MF-05`). The M1 contract (`MF-Q01`..`MF-Q03`) is merged. The quarter is planned as six two-week waves; every quest is in [`tanduna/quests.json`](tanduna/quests.json) and published on [Tanduna](https://tanduna.com/projects/motion-foundry).
+Milestones M1 (portable project contract, `MF-01`), M2 (editing core, render plan and first plugin host, `MF-02`, `MF-04` core) and M3 (FFmpeg adapter and headless one-minute MP4, `MF-05`). The M1 contract (`MF-Q01`..`MF-Q03`) is merged. The quarter is planned as six two-week waves; every quest is in [`tanduna/quests.json`](tanduna/quests.json) and has a GitHub issue. On [Tanduna](https://tanduna.com/projects/motion-foundry), the 4 Wave 1 quests `MF-Q04`, `MF-Q05`, `MF-Q09` and `MF-Q11` are published; the other 53 are submitted as the quarter plan, which is not published yet.
 
-- **Wave 1 · Dec 8–21: check projects and read media files** (8-21 December 2026). Done when: Anyone can check a project and read the facts of any video or audio file from a terminal, the timeline and motion-curve engines exist as tested libraries, and a new contributor can set up in minutes.
+- **Wave 1 · Dec 8–21: check projects and read media files** (8-21 December 2026). Done when: Anyone can check a project from a terminal; reading video and audio file facts, the timeline and the motion curves exist as tested libraries; and a new contributor can set up in minutes.
   - `MF-Q04` Add headless mf validate and mf inspect CLI commands ([#6](https://github.com/thepianistdirector/motion-foundry/issues/6))
   - `MF-Q05` Implement mf-timeline editing operations and deterministic undo/redo ([#7](https://github.com/thepianistdirector/motion-foundry/issues/7))
   - `MF-Q08` Read video and audio file facts with a safe ffprobe adapter (mf-media) ([#10](https://github.com/thepianistdirector/motion-foundry/issues/10))
@@ -89,7 +89,7 @@ Milestones M1 (portable project contract, `MF-01`), M2 (editing core, render pla
   - `MF-Q45` Add example projects that cover every part of the format ([#52](https://github.com/thepianistdirector/motion-foundry/issues/52))
   - `MF-Q46` Explain every mf validate error and how to fix it ([#53](https://github.com/thepianistdirector/motion-foundry/issues/53))
   - `MF-Q47` Check a contributor's machine with one command ([#54](https://github.com/thepianistdirector/motion-foundry/issues/54))
-- **Wave 2 · Dec 22–Jan 4: start a project and arrange clips** (22 December 2026 - 4 January 2027). Done when: A person or an AI agent can start a project, add media, and place, trim, split, move and delete clips, add a title, a crossfade and volume changes with mf commands, always getting a valid project back.
+- **Wave 2 · Dec 22–Jan 4: start a project and arrange clips** (22 December 2026 - 4 January 2027). Done when: Anyone can read a media file's facts with mf probe, and a person or an AI agent can start a project, add media, and place, trim, split, move and delete clips, add a title, a crossfade and volume changes with mf commands, always getting a valid project back.
   - `MF-Q14` Show a media file's facts with mf probe ([#20](https://github.com/thepianistdirector/motion-foundry/issues/20))
   - `MF-Q16` Add a media file to a project with mf import ([#22](https://github.com/thepianistdirector/motion-foundry/issues/22))
   - `MF-Q19` Place clips on the timeline with mf edit add-clip ([#25](https://github.com/thepianistdirector/motion-foundry/issues/25))

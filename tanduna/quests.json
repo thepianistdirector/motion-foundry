@@ -9,13 +9,13 @@
     {
       "id": "W1",
       "name": "Wave 1 · Dec 8–21: check projects and read media files",
-      "outcome": "Anyone can check a project and read the facts of any video or audio file from a terminal, the timeline and motion-curve engines exist as tested libraries, and a new contributor can set up in minutes.",
+      "outcome": "Anyone can check a project from a terminal; reading video and audio file facts, the timeline and the motion curves exist as tested libraries; and a new contributor can set up in minutes.",
       "window": "8-21 December 2026"
     },
     {
       "id": "W2",
       "name": "Wave 2 · Dec 22–Jan 4: start a project and arrange clips",
-      "outcome": "A person or an AI agent can start a project, add media, and place, trim, split, move and delete clips, add a title, a crossfade and volume changes with mf commands, always getting a valid project back.",
+      "outcome": "Anyone can read a media file's facts with mf probe, and a person or an AI agent can start a project, add media, and place, trim, split, move and delete clips, add a title, a crossfade and volume changes with mf commands, always getting a valid project back.",
       "window": "22 December 2026 - 4 January 2027"
     },
     {
