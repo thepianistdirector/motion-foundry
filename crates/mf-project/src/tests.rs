@@ -432,3 +432,40 @@ fn media_behind_an_unreadable_directory_is_inaccessible_not_missing() {
     assert_eq!(diags[0].status, MediaStatus::Inaccessible);
     assert_eq!(diags[2].status, MediaStatus::Inaccessible);
 }
+
+#[cfg(unix)]
+#[test]
+fn save_fails_cleanly_when_the_destination_cannot_be_inspected() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = scratch_dir("uninspectable");
+    let locked = dir.join("locked");
+    fs::create_dir(&locked).unwrap();
+    fs::write(locked.join("real.mfproj.json"), b"original").unwrap();
+    let link = dir.join("story.mfproj.json");
+    std::os::unix::fs::symlink(locked.join("real.mfproj.json"), &link).unwrap();
+    fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
+    let enforced = fs::metadata(&link).is_err();
+    let result = story().save_atomic(&link);
+    let link_survives = fs::symlink_metadata(&link)
+        .map(|m| m.file_type().is_symlink())
+        .unwrap_or(false);
+    let mut names: Vec<_> = fs::read_dir(&dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    fs::set_permissions(&locked, fs::Permissions::from_mode(0o755)).unwrap();
+    if !enforced {
+        return; // running as root: directory permissions are not enforced
+    }
+    assert!(matches!(result, Err(ProjectError::Io(_))), "{result:?}");
+    assert!(link_survives, "the symlink was replaced by a regular file");
+    assert_eq!(
+        names,
+        vec!["locked".to_string(), "story.mfproj.json".to_string()]
+    );
+    assert_eq!(
+        fs::read(locked.join("real.mfproj.json")).unwrap(),
+        b"original"
+    );
+}
