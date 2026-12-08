@@ -55,7 +55,7 @@
       "label": "Q2 · Mar–May 2027",
       "status": "next",
       "theme": "The desktop studio and the first full release",
-      "summary": "The same project opens in a desktop app on macOS, Linux and Windows. You play it with sound in sync, edit on a timeline with keyboard or mouse, add spring and curve animations, mix voice and music with automatic ducking, and export a video identical to the preview. Projects reopen and recover cleanly after a crash. This is the first full release, version 0.1; version 1.0 follows in Q4.",
+      "summary": "The same project opens in a desktop app on macOS, Linux and Windows. You play it with sound in sync, edit on a timeline with keyboard or mouse, add spring and curve animations, mix voice and music with automatic ducking, and export a video identical to the preview. Projects reopen and recover cleanly after a crash. Version 0.1 is the first full release in Q2. Spring animation and automatic ducking follow in 0.2, and version 1.0 follows in Q4.",
       "goals": [
         "Desktop app on macOS, Linux and Windows opens the same project files as the mf command.",
         "Preview plays picture and sound in sync and matches the exported MP4.",
