@@ -13,15 +13,14 @@ Current factual status of Motion Foundry. Updated on every merged PR.
 
 ## In Progress
 
-- **T5:** The first quarter planned in plain words and as quests: a readable 3-month, 12-month, 3-year and 5-year roadmap in `README.md` and `ROADMAP.md`, seven waves (`W1`..`W7`, 8 December 2026 to 8 March 2027) with 40 agent-sized quests in `tanduna/quests.json` (issues #6–#11, #14, #15, #19–#50), a validator for waves and quest sizes, and Codex-made project images in `docs/assets/`.
+- **T5 (PR #51, open):** The first quarter planned in plain words and as quests: a readable 3-month, 12-month, 3-year and 5-year roadmap in `README.md`, `ROADMAP.md` and `tanduna/roadmap.json`; six two-week waves (`W1`..`W6`, 8 December 2026 to 1 March 2027) with 57 agent-sized quests in `tanduna/quests.json` (issues #6–#11, #14, #15, #19–#50, #52–#67); the intended wave grouping with Tanduna task ids in `tanduna/quarter-plan.json`; a validator for waves and quest sizes; and Codex-made project images in `docs/assets/tanduna/` (listed in `images.json`). On Tanduna, the 4 Wave 1 quests `MF-Q04`, `MF-Q05`, `MF-Q09` and `MF-Q11` are published; the other 53 are submitted as the quarter plan, whose review requested changes, so they are not published yet.
 
 ## Next Up
 
-Quests are claimed on their GitHub issue so contributors do not collide. Wave 1 is published on Tanduna; waves 2–7 follow the order in [ROADMAP.md](ROADMAP.md#engineering-milestones-and-quests):
+Quests are claimed on their GitHub issue so contributors do not collide. The waves follow [ROADMAP.md](ROADMAP.md#engineering-milestones-and-quests):
 
-- **W1 · Check a project from the command line:** `MF-Q04` (`mf validate` / `mf inspect`), `MF-Q05` (`mf-timeline`), `MF-Q09` (sample media generator), `MF-Q11` (`mf-motion`).
-- **W2 · Read real media files:** `MF-Q08`, `MF-Q13`..`MF-Q18`.
-- **W3–W7:** editing commands, the render plan, title plugins, `mf render`, and the CI proof of the one-minute story.
+- **W1 · Check projects and read media files (8–21 Dec):** published on Tanduna: `MF-Q04` (`mf validate` / `mf inspect`), `MF-Q05` (`mf-timeline`), `MF-Q09` (sample media generator), `MF-Q11` (`mf-motion`); planned: `MF-Q08`, `MF-Q13`, `MF-Q15`, `MF-Q17`, `MF-Q18`, `MF-Q45`..`MF-Q47`.
+- **W2–W6:** editing commands, safe edits and the render plan, title plugins, `mf render`, and the CI proof of the one-minute story.
 
 ## Not Yet Implemented
 

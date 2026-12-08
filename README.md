@@ -1,10 +1,10 @@
 # Motion Foundry
 
-Motion Foundry is a free, open video studio for short videos such as product demos, release announcements and explainers. You can edit a video by hand in a desktop app, or describe it in a plain text file and let a script or an AI assistant build and render it, and both work on the very same project. Everything runs on your own computer: no account, no upload, no per-minute rendering bill.
+Motion Foundry is building a free, open video studio for short videos such as product demos, release announcements and explainers. The goal: edit a video by hand in a desktop app, or describe it in a plain text file and let a script or an AI assistant build and render it, with both working on the very same project. Everything will run on your own computer: no account, no upload, no per-minute rendering bill.
 
-![Code-like lines flow into a timeline of coloured clips and a sound wave, ending in a finished film frame.](docs/assets/cover.png)
+![Code-like lines flow into a timeline of coloured clips and a sound wave, ending in a finished film frame.](docs/assets/tanduna/cover.png)
 
-*Illustration of the idea, not a screenshot. The desktop studio does not exist yet.*
+*Illustration of the goal, not a screenshot. The desktop studio does not exist yet.*
 
 [Project on Tanduna](https://tanduna.com/projects/motion-foundry) · [Roadmap](ROADMAP.md) · [Progress](PROGRESS.md) · [Contributing](CONTRIBUTING.md)
 
@@ -16,7 +16,7 @@ The same file opens in a desktop editor, so a person can still fine-tune timing,
 
 Effects and animated titles come as small add-ons that run locked away from your files, your network and your other programs, so installing one made by a stranger is safe.
 
-![A small robot and an empty chair at a laptop share one glowing project file and the same timeline.](docs/assets/scene-shared-project.png)
+![A small robot and an empty chair at a laptop share one glowing project file and the same timeline.](docs/assets/tanduna/scene-shared-project.png)
 
 ## Who it is for
 
@@ -33,12 +33,12 @@ The foundation is in place and tested on every change. The project file format i
 
 ## Where it is going
 
-- **Next 3 months:** a person or an AI assistant can build and render a one-minute video entirely from the command line, in seven waves of work (details in [ROADMAP.md](ROADMAP.md#the-next-3-months)).
+- **Next 3 months:** a person or an AI assistant can build and render a one-minute video entirely from the command line, in six two-week waves of work (details in [ROADMAP.md](ROADMAP.md#the-next-3-months)).
 - **12 months:** the desktop studio (Quarter 2), videos made automatically from code changes and recordings (Quarter 3), and version 1.0 with multi-format export, captions, signed downloads and a checked add-on catalogue (Quarter 4).
 - **3 years:** the way open-source projects and software teams make and maintain their videos, and the video tool AI assistants use.
 - **5 years:** video as easy to keep up to date as text, in an open project format other tools share.
 
-![A project file becomes a graph of nodes and then a video frame with sound; a title is drawn inside a locked sandbox.](docs/assets/diagram-render-path.png)
+![A project file becomes a graph of nodes and then a video frame with sound; a title is drawn inside a locked sandbox.](docs/assets/tanduna/diagram-render-path.png)
 
 ## How to run
 

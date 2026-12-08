@@ -1,6 +1,6 @@
 # Project images
 
-These illustrations show what Motion Foundry is for. They are **illustrations, not screenshots**: the desktop studio they show does not exist yet (see [PROGRESS.md](../../PROGRESS.md)).
+These illustrations show what Motion Foundry is for. They are **illustrations, not screenshots**: the desktop studio they show does not exist yet (see [PROGRESS.md](../../../PROGRESS.md)).
 
 | File | Size (px) | Use | Alt text |
 |---|---|---|---|

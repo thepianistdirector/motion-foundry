@@ -2072,6 +2072,7 @@
         "A linear opacity track from 0 to 1 over 30 frames gives exactly 0 at the first frame and 1 at the last, and the documented value in between.",
         "A plain (non-keyframed) parameter is passed through unchanged.",
         "An unsorted keyframe track fails compilation with the parameter's JSON path in the error.",
+        "A spring track reaches exactly its target value at its declared settle frame and stays there.",
         "Per-frame values are byte-identical across runs in the serialized plan."
       ],
       "scope_paths": [
@@ -2081,7 +2082,8 @@
       "test_command": "cargo test -p mf-render-graph",
       "expected_deliverable": "PR adding keyframed title parameters to the render plan.",
       "depends_on": [
-        "MF-Q26"
+        "MF-Q26",
+        "MF-Q11"
       ],
       "network_policy": "restricted",
       "labels": [
@@ -2181,7 +2183,7 @@
       "gauntlet": "S",
       "instructions": [
         "Add --from <time> and --to <time> to mf render, parsed with the shared timecode parser.",
-        "Compile only the needed part of the render plan, including the right side of any crossfade that crosses the range edge.",
+        "In crates/mf-export, keep only the part of the compiled render plan that the range needs, including the right side of any crossfade that crosses the range edge; crates/mf-render-graph does not change.",
         "Reject empty, reversed or out-of-timeline ranges before ffmpeg starts.",
         "Write the failing integration tests first."
       ],
@@ -2200,7 +2202,8 @@
       "test_command": "cargo test -p mf-cli",
       "expected_deliverable": "PR adding partial renders to mf render.",
       "depends_on": [
-        "MF-Q37"
+        "MF-Q37",
+        "MF-Q18"
       ],
       "network_policy": "restricted",
       "labels": [
@@ -2226,7 +2229,7 @@
         "Write the failing integration tests first."
       ],
       "acceptance_criteria": [
-        "Each preset produces the documented width, height and frame rate (checked with mf probe).",
+        "Each preset produces the documented width, height and frame rate (checked with ffprobe through the mf-media adapter).",
         "The square preset pads a 16:9 project with bars of the right height and never distorts the picture (checked on generated test patterns).",
         "An unknown preset lists the valid ones and exits non-zero.",
         "Without --preset the output is unchanged from before (decoded-frame comparison)."

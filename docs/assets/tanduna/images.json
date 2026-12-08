@@ -1,0 +1,6 @@
+[
+  {"file": "cover.png", "altText": "Code-like lines flow into a timeline of coloured clips and a sound wave, ending in a finished film frame.", "cover": true},
+  {"file": "scene-shared-project.png", "altText": "A small robot and an empty chair at a laptop share one glowing project file and the same timeline."},
+  {"file": "diagram-render-path.png", "altText": "A project file becomes a graph of nodes and then a video frame with sound; a title is drawn inside a locked sandbox."},
+  {"file": "mock-desktop-studio.png", "altText": "An illustrative editor window with a preview, four tracks of clips, a playhead and a spring-shaped motion curve."}
+]
