@@ -221,14 +221,14 @@
     },
     {
       "id": "MF-Q09",
-      "title": "Create deterministic synthetic CC0 one-minute sample project generator",
-      "objective": "Provide a reproducible offline generator producing lawful CC0 synthetic clips and audio via FFmpeg plus the v0.1 one-minute sample project so contributors and CI can run end-to-end export proofs without committing large binary media.",
+      "title": "Create deterministic synthetic CC0 sample media generator",
+      "objective": "Provide a reproducible offline generator producing lawful CC0 synthetic video clips and a separate audio track via FFmpeg so contributors and CI can exercise media workflows without committing binary media.",
       "milestone": "M3",
       "difficulty": "starter",
       "acceptance_criteria": [
-        "Generator script creates two synthetic video clips and one audio track into a caller-supplied temp directory using deterministic FFmpeg filters.",
+        "Generator script creates two synthetic video clips and one separate audio track into a caller-supplied temp directory using deterministic FFmpeg filters.",
         "Provenance file documents exact FFmpeg filter recipes and CC0 public-domain status.",
-        "Automated Python test runs the generator into a temp directory and verifies each generated clip's duration, video stream, and audio stream with ffprobe.",
+        "Automated Python test runs the generator into a temp directory and verifies with ffprobe the expected duration for all three assets, a video stream in each video clip, and an audio stream in the separate audio track.",
         "No generated media binaries are committed to the repository."
       ],
       "scope_paths": [
