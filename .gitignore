@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Rust
+target/
+
+# Node / Web
+node_modules/
+dist/
+
+# OS / Editor / Local captures
+.DS_Store
+.visual-progress/
+.env
+.env.*

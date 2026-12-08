@@ -1,72 +1,52 @@
 # Motion Foundry
 
-> Edit short videos, animate the story, mix sound, and export from an open studio.
+> Edit short videos, animate the story, mix sound, and export from an open local-first studio — visually in a desktop app or programmatically via a headless CLI.
 
-**Status:** Planning repository. No application has been implemented yet. There are no releases, usage claims, funding claims, or completed roadmap items.
+Motion Foundry is an AGPL-3.0 open-source video, motion-graphics, and audio studio built for engineering teams, AI agents, and creators who want to automate product demos and edit short videos from an inspectable, portable project format without cloud lock-in. It combines a local-first desktop editor (Tauri 2, React/TypeScript, Rust, FFmpeg) with a first-class headless CLI engine (`mf`) backed by a single integer-timebase project schema, a normalized render graph shared by preview and export, and sandboxed WebAssembly/JS plugins for titles, transitions, and effects.
 
-Motion Foundry is an open creative studio for people who want to cut short videos, shape motion graphics, and mix sound without surrendering their projects to a closed service. It begins with a dependable timeline and export path, then grows through a focused ecosystem of community-made title, transition, effect, and project-template packs that remain inspectable, remixable, and portable.
+**Status:** Active foundation phase (contributor-ready). Documentation, governance, roadmap, and automated CI checks are live; core Rust crates (`mf-project`, `mf-cli`, `mf-timeline`, `mf-render-graph`, `mf-media`) and the Tauri 2 desktop shell are being built sequentially from [ROADMAP.md](ROADMAP.md). There are no binary releases yet.
 
-[Project on Tanduna](https://tanduna.com/projects/motion-foundry) · [Current roadmap and publication status](https://tanduna.com/projects/motion-foundry/roadmap)
+[Project on Tanduna](https://tanduna.com/projects/motion-foundry) · [Roadmap](ROADMAP.md) · [Progress](PROGRESS.md) · [Contributing](CONTRIBUTING.md)
 
 ![AI-generated concept reference for Motion Foundry](https://tanduna.com/project-references/motion-foundry-concept.png)
 
-*AI-generated reference for what we want to build. This is not a screenshot of working software.*
+*Concept reference for the desktop studio target. Not a screenshot of shipping software.*
 
-## Why build this
+## First release goal (v0.1)
 
-We want a creator to own the project and its source media, and to understand what an edit will export. The first useful result is a dependable path from a few clips to a finished minute of video. A large effects catalog matters less than timing, audio sync, recovery and export that agree with the preview.
+Deliver an end-to-end **one-minute story** workflow exercisable both programmatically via the headless CLI and visually in the desktop studio:
 
-## First useful result
+1. Import two video clips and an audio track into an inspectable, versioned JSON project.
+2. Arrange, trim, split, and undo/redo edits on a frame-exact integer timebase.
+3. Preview picture and sound in sync (reporting dropped or missing frames honestly).
+4. Add one animated title (via the sandboxed WebAssembly/JS plugin contract), one crossfade transition, and clip/master audio volume and fade controls.
+5. Export a playable MP4 matching the preview timing, and reopen or recover the project cleanly without corrupting edits when media moves.
 
-Import two video clips and audio, arrange and trim them, preview picture and sound in sync, add one animated title and one crossfade, adjust audio and export a playable MP4 using an explicitly approved codec profile. Reopening and recovering the project are part of that same workflow.
+## Architecture at a glance
 
-## Proposed technical starting point
+- **Headless core & CLI (`Rust`)**: `mf-project` (versioned JSON Schema v1 + rational integer timebase), `mf-timeline` (editing operations + undo/redo), `mf-render-graph` (normalized preview/export graph), `mf-plugin` (sandboxed WebAssembly/JS plugin host with zero filesystem/network/process authority), `mf-media` (narrow `ffmpeg`/`ffprobe` adapter with cancellation and atomic outputs), and `mf-cli` (`mf validate`, `mf inspect`, `mf probe`, `mf render`).
+- **Desktop studio (`Tauri 2 + React + TypeScript + Vite`)**: Unprivileged WebView editor calling typed Rust commands for timeline editing, synchronized preview, and export.
+- **Explicit year-1 boundaries**: Local-first only — no cloud backend, no live multiplayer collaboration, and no paid AI video/audio generation APIs.
 
-Provisional desktop-first stack: a Tauri 2 shell; a React and TypeScript editor UI built with Vite; Rust crates for filesystem authority, media probing, export orchestration, cancellation, and atomic writes; an FFmpeg/ffprobe command-line adapter behind a narrow local interface; JSON Schema plus cross-language conformance fixtures as the portable project contract; WebView video/canvas and Web Audio adapters for interactive preview; and a normalized render graph shared conceptually by preview and export adapters. This gives contributors a familiar UI stack, keeps privileged file and process access in Rust, avoids uploading private media, and lets the project test preview/export parity. The main tradeoff is that WebView decoding differs by operating system while FFmpeg distribution, codec configuration, patents, and LGPL/GPL obligations vary by build. MF-001 must choose whether Motion Foundry discovers a user-installed FFmpeg or ships verified sidecars per platform, freeze versions and licenses, define supported operating systems and codecs, and reject any dependency or sample asset whose source and redistribution terms are unclear.
+## How to run
 
-Wave 1 must ratify the architecture, exact versions, supported platforms, licenses and verification commands. No product dependencies are installed in this repository yet.
+Right now, the repository contains documentation, contribution specs, and repository verification scripts while the Rust workspace is being bootstrapped:
 
-## Expanded development plan
+```bash
+python3 scripts/check_repo_hygiene.py
+```
 
-The new plan contains **10 waves and 40 tasks**. It is undergoing Tanduna's written-plan review and maintainer approval, including explicit repository/base bindings, model choices, tests and downloadable skills. It is not an implementation or release claim.
+Once the Rust workspace and CLI bootstrap PR lands, build and test commands (`cargo test --workspace`, `cargo run -p mf-cli -- --help`) will be documented here and verified in CI.
 
-| Wave | Outcome area | Tasks |
-| --- | --- | --- |
-| 1 | Ratify and bootstrap | 4 |
-| 2 | Ingest and preserve media | 4 |
-| 3 | Make the cut | 4 |
-| 4 | Preview in sync | 4 |
-| 5 | Shape motion and sound | 4 |
-| 6 | Finish a playable story | 4 |
-| 7 | Protect the edit | 4 |
-| 8 | Make the studio usable | 4 |
-| 9 | Measure and harden | 4 |
-| 10 | Open the foundry | 4 |
+## How to contribute
 
-Start with the foundation. Later work requires its prerequisites to be merged and accepted, and an execution revision pinned to the actual integrated base. A planning snapshot of today's documentation-only commit cannot prove that a future feature is ready to implement.
+You can contribute through **[Tanduna](https://tanduna.com/projects/motion-foundry)** or directly with a **GitHub pull request**:
 
-[ROADMAP.md](ROADMAP.md) preserves the original six-task outline as historical context. Use the expanded Tanduna plan and its current approval status for new work. Earlier rejected or replaced task versions remain history.
-
-## Contribute through a reviewable task
-
-1. Read the current Tanduna task and [CONTRIBUTING.md](CONTRIBUTING.md). Discuss open decisions before implementation. A GitHub issue can link the approved task and record any needed scope clarification.
-2. Check its repository, exact base commit or resolved branch, dependencies, preferred model and explicitly allowed fallback, writable paths, required skill version, acceptance criteria and testing steps. Missing or provisional execution fields must be resolved before starting dependent work.
-3. Use only a permitted model and effort. Record the actual tool/model evidence available; distinguish a requested model or self-declaration from a runtime-observed model. A result from an unapproved model is not an accepted contribution.
-4. Make one bounded change, run the agreed checks and report passed, failed and untested behavior. A zero-test filtered command does not satisfy a testing requirement.
-5. Return the work through a GitHub pull request with the task link and evidence. Lucas reviews and merges contributor PRs; choosing a task does not start an agent, merge code or publish a release automatically.
-
-Code, design, documentation, testing and lawful assets can all be useful contributions. Do not invent users, test results, completed features or performance evidence.
-
-## Public contribution skill
-
-Read or download [motion-foundry-contribution](skills/motion-foundry-contribution/SKILL.md). The complete skill is a single public `SKILL.md` file and does not require private prompts or credentials. Use the commit-pinned download URL recorded in your task; the branch link below shows the latest document and is not an immutable execution binding.
-
-[Download the current skill](https://raw.githubusercontent.com/thepianistdirector/motion-foundry/main/skills/motion-foundry-contribution/SKILL.md)
-
-The skill explains project-specific invariants and evidence requirements. The task revision remains authoritative for the actual model, base, scope, permissions and checks. See [AGENT-WORK.md](AGENT-WORK.md) and [AGENTS.md](AGENTS.md) for the contribution boundaries.
+1. Browse open contributor quests in [GitHub Issues labeled `quest`](https://github.com/thepianistdirector/motion-foundry/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (start with `good first issue` for small, self-contained tasks) or claim a quest on [tanduna.com](https://tanduna.com/projects/motion-foundry).
+2. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the contribution skill at [skills/motion-foundry-contribution/SKILL.md](skills/motion-foundry-contribution/SKILL.md).
+3. Comment on the issue to confirm scope, work on a focused branch with tests covering failure paths, and open a GitHub PR with the exact checks run and observed output.
+4. Maintainers review and merge PRs after automated CI checks pass.
 
 ## License
 
-Repository documentation and future source code are licensed under AGPL-3.0-only. Sample media, fonts, effects, and community packs must record their origin and compatible license explicitly before inclusion.
-
-See [LICENSE](LICENSE) for the full GNU Affero General Public License version 3 text. SPDX identifier: `AGPL-3.0-only`.
+All repository documentation and source code are licensed under `AGPL-3.0-only`. Third-party code, fonts, plugins, and sample media require explicit provenance and compatible license documentation before inclusion. See [LICENSE](LICENSE).

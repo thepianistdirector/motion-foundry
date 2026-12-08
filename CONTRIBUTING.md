@@ -1,32 +1,31 @@
 # Contributing to Motion Foundry
 
-Motion Foundry is at the planning stage. Contributions are welcome, but the first useful work is to turn the expanded Tanduna plan into approved, bounded task revisions and linked GitHub issues. Do not infer a technology stack, command, file path, or completed feature from the plan.
+Motion Foundry welcomes code, design, documentation, testing, plugin, and lawful sample-media contributions. You can contribute through **[Tanduna](https://tanduna.com/projects/motion-foundry)** or directly with a **GitHub pull request**.
 
 ## Contribution flow
 
-1. Read the [current Tanduna plan](https://tanduna.com/projects/motion-foundry/roadmap), check task approval and dependencies, and read the [required contribution skill](skills/motion-foundry-contribution/SKILL.md). [ROADMAP.md](ROADMAP.md) preserves the historical outline.
-2. Open or join a GitHub issue. State the problem, proposed scope, acceptance criteria, and any unresolved product decision.
-3. Wait for a maintainer to confirm the implementation approach and validation before writing a substantial change.
-4. Create a focused branch and keep unrelated work out of the pull request.
-5. Run the agreed checks and record the exact results.
-6. Open a pull request that links the issue, explains the behavior changed, lists validation evidence, and names known limitations.
-7. A human maintainer reviews, requests changes, or accepts the contribution. Nothing merges automatically.
+1. **Pick a bounded task:** Browse open issues labeled [`quest`](https://github.com/thepianistdirector/motion-foundry/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (look for `good first issue` if you are new) or pick a quest on [tanduna.com](https://tanduna.com/projects/motion-foundry). Check [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md) for dependencies and current status.
+2. **Confirm scope:** Comment on the issue if anything is unclear or if your approach touches architecture, dependencies, or schemas.
+3. **Create a focused branch:** Keep one task per PR and keep unrelated changes out of the diff.
+4. **Write tests first:** Add a failing test or check before implementing the fix or feature, and cover error, bounds, and cancellation paths where relevant.
+5. **Run repository checks:** Run every check relevant to your change (starting with `python3 scripts/check_repo_hygiene.py`, plus crate/CLI tests once landed) and record the exact commands and observed output.
+6. **Open a pull request:** Link the issue or quest ID, explain the problem and solution plainly, include validation output, and list known limitations.
+7. **Review & merge:** Maintainers review PRs (with automated CI and cross-family AI review checks) before merging.
 
 ## Working with coding agents
 
-Coding agents may help with design, implementation, tests, documentation, and review. The human contributor remains responsible for the scope and the submitted result. Use [AGENT-WORK.md](AGENT-WORK.md) to give an agent a bounded task.
+Coding agents are welcome for design, implementation, testing, documentation, and review. Follow [AGENTS.md](AGENTS.md), [AGENT-WORK.md](AGENT-WORK.md), and [skills/motion-foundry-contribution/SKILL.md](skills/motion-foundry-contribution/SKILL.md).
 
-In the pull request, distinguish what the agent generated from what you personally verified. Report commands that actually ran and outcomes actually observed. Never claim a test, build, review, release, or remote GitHub action that did not occur. Do not include credentials, local machine paths, private prompts, or unrelated repository data.
+In every PR, distinguish generated output from verified behavior, report only commands that actually ran, and never include credentials, private prompts, or local filesystem paths.
 
 ## Quality expectations
 
-- Satisfy the issue's acceptance criteria with the smallest coherent change.
-- Add focused validation for behavior that can fail.
-- Preserve portable project data and explicit failure states.
-- Update documentation when user-visible behavior or a stable contract changes.
-- Keep accessibility and keyboard use in scope for user-facing work.
-- Do not add a production dependency without a maintainer-approved reason and review of its maintenance, license, and runtime impact.
+- Satisfy acceptance criteria with the smallest coherent change.
+- Preserve the rational integer timebase, normalized render graph parity, unprivileged WebView boundary, and capability-isolated WebAssembly/JS plugin sandbox.
+- Preserve portable project data and explicit, recoverable failure states.
+- Keep keyboard accessibility and reduced-motion support in scope for desktop UI work.
+- Document license and provenance before adding any third-party dependency, plugin, font, or sample asset.
 
 ## Licensing contributions
 
-By submitting a contribution, you agree that it may be distributed under `AGPL-3.0-only`, the repository license. Do not submit third-party code or assets unless their provenance and license are documented and compatible with this repository.
+By submitting a contribution, you agree that it may be distributed under `AGPL-3.0-only`, the repository license. Do not submit third-party code or media unless their origin and compatible license are explicitly documented.

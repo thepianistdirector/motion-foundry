@@ -1,120 +1,75 @@
-> Historical initial outline. The expanded 10-wave, 40-task plan is being reviewed on [Tanduna](https://tanduna.com/projects/motion-foundry/roadmap). These original task identities are retained for history; they are not a claim of approved or completed work.
+# Motion Foundry Roadmap
 
-# Motion Foundry roadmap
+This roadmap captures the ratified direction, release goals, and ordered milestones for Motion Foundry. Every milestone lists observable outcomes. Tasks move to complete only after tests and CI pass on merged code; see [PROGRESS.md](PROGRESS.md) for current implementation state.
 
-This is a proposed plan for a project starting from zero. Every item below is unimplemented. The order expresses dependencies, not dates or delivery promises. No token or developer-time estimates are configured.
+## 12-Month North Star
 
-## Before implementation
+Build an open, local-first video, motion-graphics, and audio studio that pairs two first-class surfaces over one shared engine `(owner: 2026-12-08-motion-foundry-motion-foundry-north-star-5bfbdc)`:
 
-- Confirm the first implementation approach and repository structure in a GitHub issue.
-- Convert the selected task into a bounded issue with affected paths, validation commands, and review evidence.
-- Preserve the dependency order unless a maintainer records a reason to change it.
-- Keep task state honest: documentation alone does not complete an implementation task.
+1. **Headless CLI & portable project engine (`mf`)**: An inspectable, versioned JSON project schema, rational integer timebase, normalized render graph, and deterministic FFmpeg export pipeline so edits can be authored, diffed, tested, and rendered from code or automation.
+2. **Local-first desktop studio (`Tauri 2 + Rust + React/TypeScript`)**: A fast, keyboard-usable timeline, synchronized preview, and visual motion/audio editor backed by the exact same Rust core and render graph.
+3. **Sandboxed WebAssembly/JS plugin ecosystem**: Inspectable, portable title, transition, effect, and template packs executing in a capability-isolated sandbox with zero direct filesystem, network, or process authority `(owner: 2026-12-08-motion-foundry-motion-foundry-out-of-scope-9e7218)`.
 
-## Wave 1: Make the cut
+## Primary Users & Contributors
 
-**Outcome:** Imported media can be arranged and edited on a responsive, keyboard-usable timeline.
+Engineering teams and AI agents automating product demos and short videos from code with an inspectable, deterministic project format — alongside open-source Rust, TypeScript, and media-tooling contributors building the desktop editor and plugin ecosystem `(owner: 2026-12-08-motion-foundry-motion-foundry-audience-7ff0fd)`.
 
-### MF-01 — Define the portable media project
+## First Release (`v0.1`) Proof Criteria
 
-**Status:** Planned; implementation has not started.  
-**Dependencies:** No preceding task in this draft plan; repository setup and maintainer scoping still come first.  
-**Goal:** Create the project model for imported assets, tracks, clips, timing, titles, transitions, audio settings, and export intent without embedding source media into every edit operation.
+The `v0.1` release must prove one **end-to-end one-minute story** `(owner: 2026-12-08-motion-foundry-motion-foundry-first-release-9dbbf4)`:
 
-**Acceptance criteria**
+- Import two video clips and an audio track into a versioned portable project file.
+- Arrange, trim, split, reorder, and undo/redo edits without referencing out-of-bounds source media.
+- Preview picture and sound in sync while surfacing dropped or missing frames explicitly.
+- Apply one animated title (via the sandboxed plugin contract), one crossfade transition (validating clip handle lengths), and clip/master volume, mute, and fade controls.
+- Export a playable MP4 using the same timing and render graph as preview, with explicit progress states, clean cancellation, and atomic output finalization.
+- Reopen and recover the project reliably, reporting moved or missing media per asset without corrupting the rest of the edit.
 
-- [ ] A saved project reopens with the same asset references, track order, clip timing, and settings.
-- [ ] Missing or moved media is reported per asset and does not corrupt the remaining edit.
-- [ ] Project times use one documented unit and preserve frame boundaries for the first export profile.
-- [ ] The format includes a version and can be inspected without launching the editor.
+## Year-1 Scope Boundaries
 
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
+- **In scope from day one:** Headless CLI + portable JSON schema, deterministic FFmpeg/ffprobe adapter, Tauri 2 + React/TS desktop shell, and **sandboxed WebAssembly/JS plugins** with strict capability isolation `(owner: 2026-12-08-motion-foundry-motion-foundry-out-of-scope-9e7218)`.
+- **Explicitly out of scope in year 1:** Cloud hosting, live multiplayer collaboration, user accounts, and paid AI video/audio generation APIs `(owner: 2026-12-08-motion-foundry-motion-foundry-out-of-scope-9e7218)`.
 
-### MF-02 — Build the first editing timeline
+## Milestones
 
-**Status:** Planned; implementation has not started.  
-**Dependencies:** MF-01  
-**Goal:** Implement import, trim, split, reorder, delete, snapping, playhead movement, and undo/redo for the milestone track limits.
+Historical task IDs (`MF-01` through `MF-06`) from the initial planning outline are preserved in parentheses so prior references remain traceable.
 
-**Acceptance criteria**
+> **Explicit dependency reordering (owner-ratified 2026-12-08):** The initial outline sequenced desktop preview (`MF-03`) before export (`MF-05`). Because the owner ratified a dual CLI + desktop north star targeting engineering teams and AI agents first `(owner: 2026-12-08-motion-foundry-motion-foundry-north-star-5bfbdc, 2026-12-08-motion-foundry-motion-foundry-audience-7ff0fd)`, headless CLI MP4 export (`M3` / `MF-05`) now ships immediately after the normalized render graph (`M2`), and the Tauri 2 desktop shell with synchronized visual preview (`M4` / `MF-03`) builds on the same render graph next. Preview/export parity remains a required invariant across `M3` and `M4`.
 
-- [ ] A creator can assemble the milestone sequence with pointer or keyboard.
-- [ ] Trim and split never reference media outside the source asset bounds.
-- [ ] Undo and redo restore the exact prior edit state across every supported timeline operation.
-- [ ] Zoom and horizontal navigation keep short and long clips editable on narrow and desktop layouts.
+### M1: Foundation & Portable Project Contract (`MF-01`)
 
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
+**Observable outcome:** A versioned, inspectable project format with an integer rational timebase and a headless CLI that validates projects and diagnoses missing media without launching a GUI.
 
-## Wave 2: Make it move and sound right
+- Ratify architecture ADR (Rust workspace, integer timebase, FFmpeg/ffprobe discovery/sidecar policy, sandboxed WASM/JS plugin capability model).
+- Ship `mf-project` crate + `schemas/project.v1.schema.json` + cross-language conformance fixtures.
+- Implement atomic project save/reopen and non-destructive per-asset missing-media reporting.
+- Ship `mf validate` and `mf inspect` CLI commands with human and JSON outputs for engineering teams and AI agents.
 
-**Outcome:** The edit previews with synchronized playback, an animated title, a transition, and understandable audio controls.
+### M2: Editing Core & Normalized Render Graph (`MF-02`, `MF-04` core)
 
-### MF-03 — Create synchronized preview playback
+**Observable outcome:** Projects can be edited programmatically and deterministically with full undo/redo, compiled into a normalized render graph, and extended through sandboxed WebAssembly/JS title/effect plugins.
 
-**Status:** Planned; implementation has not started.  
-**Dependencies:** MF-01, MF-02  
-**Goal:** Render the base clip timeline into a local preview with synchronized picture and source audio while keeping dropped or unavailable frames visible.
+- Ship `mf-timeline` crate: import, trim, split, reorder, delete, snapping, strict source-bounds invariants, and exact undo/redo command stack.
+- Ship `mf-render-graph` crate: compile project timeline into a normalized, frame-exact graph shared by preview and export, covering cuts, animated titles, crossfade handle validation, and clip/master audio volume, mute, and fades.
+- Ship `mf-plugin` host contract: sandboxed WebAssembly/JS execution with memory/fuel limits and zero filesystem, network, or process access, plus two sample title/effect packs proving the core requires no edits to add a second pack.
 
-**Acceptance criteria**
+### M3: Deterministic Media Adapter & Headless MP4 Export (`MF-05`)
 
-- [ ] Play, pause, seek, and loop use the same project timing model as export.
-- [ ] The playhead, picture cuts, and source audio stay aligned across every base clip boundary.
-- [ ] Preview slowdown or a missing frame is visible and never presented as a successful real-time preview.
-- [ ] Reduced-motion mode keeps editing usable while limiting nonessential interface animation.
+**Observable outcome:** `mf probe` and `mf render` produce a verified, playable one-minute MP4 from lawful synthetic/sample media with structured progress, clean cancellation, and atomic file finalization.
 
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
+- Ship `mf-media` crate wrapping `ffprobe` and `ffmpeg` via strict argv invocation (never shell interpolation).
+- Implement queued, rendering, muxing, completed, cancelled, and failed progress states; guarantee cancellation leaves no partial file labeled complete.
+- Prove end-to-end export of a 1-minute sample project (2 video clips + audio + animated title + crossfade + volume fade) in CI and verify output duration, video stream, and audio stream with `ffprobe`.
 
-### MF-04 — Add the first title, transition, and audio tools
+### M4: Desktop Studio, Synchronized Preview & Contributor Sample Gallery (`MF-03`, `MF-06`)
 
-**Status:** Planned; implementation has not started.  
-**Dependencies:** MF-03  
-**Goal:** Ship one inspectable animated-title pack, one transition, and bounded clip/master audio controls through a documented pack contract.
+**Observable outcome:** Contributors and creators can open the same sample project in the Tauri 2 desktop studio, edit on a keyboard-accessible timeline, preview picture and audio in sync, and export the exact same MP4.
 
-**Acceptance criteria**
+- Bootstrap Tauri 2 + React + TypeScript + Vite desktop shell with unprivileged WebView IPC to Rust commands.
+- Implement keyboard-accessible timeline UI (zoom, scroll, playhead, trim, split, undo/redo) and reduced-motion support.
+- Implement synchronized video/audio preview driven by `mf-render-graph`, surfacing any dropped frame or preview slowdown visibly.
+- Publish the lawful one-minute sample project, end-to-end tutorial, and plugin authoring guide distinguishing bundled vs. community packs honestly.
 
-- [ ] The title exposes text, duration, placement, and a small set of documented style controls.
-- [ ] The transition cannot extend beyond adjacent clip handles and explains when media is insufficient.
-- [ ] Clip volume, master volume, mute, and fades produce visible values and audible preview changes.
-- [ ] Titles, transitions, and audio-control changes stay synchronized in preview and use the project timing model consumed by export.
-- [ ] A second sample pack can be added without editing the timeline core.
+## Completion Evidence
 
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
-
-## Wave 3: Finish and share
-
-**Outcome:** The complete sample project exports reliably and teaches contributors how to add compatible packs.
-
-### MF-05 — Export the one-minute story
-
-**Status:** Planned; implementation has not started.  
-**Dependencies:** MF-03, MF-04  
-**Goal:** Render the milestone project through one documented MP4 profile with progress, cancellation, failure details, and a playable output check.
-
-**Acceptance criteria**
-
-- [ ] Export uses the same timing, title, transition, and audio settings shown by the preview model.
-- [ ] Progress distinguishes queued, rendering, muxing, completed, cancelled, and failed states.
-- [ ] Cancellation leaves no output labeled complete and a retry starts from a clear state.
-- [ ] The sample output opens in an ordinary player with the expected duration, picture, and audio streams.
-
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
-
-### MF-06 — Publish the contributor-ready sample workflow
-
-**Status:** Planned; implementation has not started.  
-**Dependencies:** MF-01, MF-02, MF-03, MF-04, MF-05  
-**Goal:** Provide a lawful sample project, an end-to-end editing tutorial, pack-author documentation, and a gallery that identifies bundled versus community content.
-
-**Acceptance criteria**
-
-- [ ] A new contributor can reproduce the milestone from the documented sample assets and steps.
-- [ ] Every sample asset records its origin and permitted use.
-- [ ] Pack documentation defines compatibility, editable parameters, preview behavior, and graceful failure.
-- [ ] The gallery never implies review, endorsement, popularity, or compatibility that has not been checked.
-
-Before work starts, a maintainer must turn this plan into a scoped GitHub issue with the chosen implementation approach, affected paths, and validation commands. Estimates are not configured.
-
-
-## Completion evidence
-
-A task can be marked complete only after its acceptance criteria are demonstrated in the repository, the relevant checks pass, and a human maintainer accepts the pull request. A generated patch, agent report, or local claim is not completion evidence by itself.
+A milestone or quest is marked complete only after its acceptance criteria are proven in merged code with passing automated tests and CI checks. Plans and local drafts are not completion evidence.
