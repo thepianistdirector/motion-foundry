@@ -122,6 +122,72 @@ class TestCheckReviewBound(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError):
                 rb.post_status("owner/repo", HEAD_SHA, "tok", "failure", "revoked")
 
+    def test_workflow_run_resolves_fork_pr_by_head_sha(self) -> None:
+        pr = {
+            "number": 42,
+            "state": "open",
+            "head": {"sha": HEAD_SHA, "repo": {"full_name": "contributor/repo"}},
+            "base": {"ref": "main", "sha": BASE_SHA},
+            "body": "Built-by: gemini-4-neon\n",
+        }
+        comments = [
+            make_comment("claude-opus-5-5", MERGE_BASE_SHA),
+            make_comment("gpt-6.2-astra", MERGE_BASE_SHA),
+        ]
+        posted: list[dict] = []
+
+        def fake_gh(url: str, token: str, method: str = "GET", payload: dict | None = None):
+            if url.endswith(f"/commits/{HEAD_SHA}/pulls"):
+                return []
+            if "/pulls?state=open" in url:
+                return [pr]
+            if url.endswith("/pulls/42"):
+                return pr
+            if "/compare/" in url:
+                return {"merge_base_commit": {"sha": MERGE_BASE_SHA}}
+            if "/issues/42/comments" in url:
+                return comments
+            if f"/statuses/{HEAD_SHA}" in url and method == "POST":
+                assert payload is not None
+                posted.append(payload)
+                return {"state": payload["state"]}
+            raise AssertionError(f"Unexpected request: {method} {url}")
+
+        env = {
+            "GITHUB_TOKEN": "test-token",
+            "GITHUB_REPOSITORY": "owner/repo",
+            "PR_NUMBER": "",
+            "HEAD_SHA": HEAD_SHA,
+        }
+        with (
+            mock.patch.dict(os.environ, env, clear=False),
+            mock.patch.object(rb, "load_allowlist", return_value=ALLOWLIST),
+            mock.patch.object(rb, "gh_request", side_effect=fake_gh),
+        ):
+            rc = rb.evaluate()
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(posted), 1)
+        self.assertEqual(posted[0]["state"], "success")
+
+    def test_resolve_target_pr_numbers_for_head_sha_and_issue_comment(self) -> None:
+        pr = {
+            "number": 42,
+            "state": "open",
+            "head": {"sha": HEAD_SHA, "repo": {"full_name": "contributor/repo"}},
+            "base": {"ref": "main", "sha": BASE_SHA},
+        }
+
+        def fake_gh(url: str, token: str, method: str = "GET", payload: dict | None = None):
+            if url.endswith(f"/commits/{HEAD_SHA}/pulls"):
+                return []
+            if "/pulls?state=open" in url:
+                return [pr]
+            raise AssertionError(f"Unexpected request: {method} {url}")
+
+        with mock.patch.object(rb, "gh_request", side_effect=fake_gh):
+            self.assertEqual(rb.resolve_target_pr_numbers("owner/repo", "", HEAD_SHA, "tok"), [42])
+            self.assertEqual(rb.resolve_target_pr_numbers("owner/repo", "16", "", "tok"), [16])
+
 
 if __name__ == "__main__":
     unittest.main()

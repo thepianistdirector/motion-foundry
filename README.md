@@ -1,52 +1,53 @@
 # Motion Foundry
 
-> Edit short videos, animate the story, mix sound, and export from an open local-first studio — visually in a desktop app or programmatically via a headless CLI.
+> Turn studio-grade video, motion graphics, and sound mixing into git-native, code-and-GUI-interchangeable, local-first open infrastructure.
 
-Motion Foundry is an AGPL-3.0 open-source video, motion-graphics, and audio studio built for engineering teams, AI agents, and creators who want to automate product demos and edit short videos from an inspectable, portable project format without cloud lock-in. It combines a local-first desktop editor (Tauri 2, React/TypeScript, Rust, FFmpeg) with a first-class headless CLI engine (`mf`) backed by a single integer-timebase project schema, a normalized render graph shared by preview and export, and sandboxed WebAssembly/JS plugins for titles, transitions, and effects.
+Today, video is the last major software artifact trapped in closed binary GUI silos. Engineering teams version, diff, review, and automate code, docs, and deployments on every pull request — yet shipping a 60-second launch video or product walkthrough still means dragging keyframes by hand in proprietary tools or paying cloud rendering services. **Motion Foundry** changes that: it pairs a blazing-fast, local-first desktop studio (`Tauri 2 + Rust + React/TypeScript`) with a first-class headless CLI engine (`mf`) over one inspectable, integer-timebase JSON project contract and a sandboxed WebAssembly/JS motion-plugin ecosystem. An AI agent or CI pipeline can assemble and render a release film straight from code, recordings, and templates — and a human editor can open the exact same `.mfproj.json` visually to refine spring curves, typography, and audio mixes with frame-exact preview/export parity and zero cloud lock-in.
 
-**Status:** Active foundation phase (contributor-ready). Documentation, governance, roadmap, and automated CI checks are live; core Rust crates (`mf-project`, `mf-cli`, `mf-timeline`, `mf-render-graph`, `mf-media`) and the Tauri 2 desktop shell are being built sequentially from [ROADMAP.md](ROADMAP.md). There are no binary releases yet.
+**Status:** Active foundation phase (contributor-ready for Tanduna launch). Governance, ambitious 12-month Q1–Q4 roadmap, 12 scoped contributor quests, and automated CI checks are live; the Rust workspace (`mf-project`, `mf-cli`, `mf-timeline`, `mf-render-graph`, `mf-plugin`, `mf-media`) and Tauri 2 desktop studio are being built sequentially from [ROADMAP.md](ROADMAP.md). There are no binary releases yet.
 
-[Project on Tanduna](https://tanduna.com/projects/motion-foundry) · [Roadmap](ROADMAP.md) · [Progress](PROGRESS.md) · [Contributing](CONTRIBUTING.md)
+[Project on Tanduna](https://tanduna.com/projects/motion-foundry) · [12-Month Roadmap](ROADMAP.md) · [Progress](PROGRESS.md) · [Contributing](CONTRIBUTING.md)
 
 ![AI-generated concept reference for Motion Foundry](https://tanduna.com/project-references/motion-foundry-concept.png)
 
 *Concept reference for the desktop studio target. Not a screenshot of shipping software.*
 
-## First release goal (v0.1)
+## What Motion Foundry changes
 
-Deliver an end-to-end **one-minute story** workflow exercisable both programmatically via the headless CLI and visually in the desktop studio:
+- **Git-native video for engineering teams & AI agents:** Projects are inspectable UTF-8 JSON on an exact integer rational timebase (`60,000` ticks/sec). Diff edits in pull requests, run automated frame/audio QA lints in CI, and render deterministically from `mf render`.
+- **Seamless AI-to-human handoff:** Let an agent generate the rough cut of a product demo from a PR diff and screen capture, then open the identical project in the native desktop studio to fine-tune timing, spring motion, and sound without exporting intermediate lossy files.
+- **Open, zero-trust WebAssembly/JS motion ecosystem:** Build and remix animated titles, kinetic typography, code-diff animations, transitions, and effects as capability-isolated WASM/JS packages with zero direct filesystem, network, or subprocess authority.
+- **100% local-first & free of lock-in (`AGPL-3.0-only`):** No cloud accounts, no mandatory cloud rendering bills, no paid AI APIs, and no proprietary project formats.
 
-1. Import two video clips and an audio track into an inspectable, versioned JSON project.
-2. Arrange, trim, split, and undo/redo edits on a frame-exact integer timebase.
-3. Preview picture and sound in sync (reporting dropped or missing frames honestly).
-4. Add one animated title (via the sandboxed WebAssembly/JS plugin contract), one crossfade transition, and clip/master audio volume and fade controls.
-5. Export a playable MP4 matching the preview timing, and reopen or recover the project cleanly without corrupting edits when media moves.
+## 12-Month Arc at a Glance
 
-## Architecture at a glance
+See [ROADMAP.md](ROADMAP.md) for the full quarterly breakdown, observable outcomes, and what must be true to hit every milestone:
 
-- **Headless core & CLI (`Rust`)**: `mf-project` (versioned JSON Schema v1 + rational integer timebase), `mf-timeline` (editing operations + undo/redo), `mf-render-graph` (normalized preview/export graph), `mf-plugin` (sandboxed WebAssembly/JS plugin host with zero filesystem/network/process authority), `mf-media` (narrow `ffmpeg`/`ffprobe` adapter with cancellation and atomic outputs), and `mf-cli` (`mf validate`, `mf inspect`, `mf probe`, `mf render`).
-- **Desktop studio (`Tauri 2 + React + TypeScript + Vite`)**: Unprivileged WebView editor calling typed Rust commands for timeline editing, synchronized preview, and export.
-- **Explicit year-1 boundaries**: Local-first only — no cloud backend, no live multiplayer collaboration, and no paid AI video/audio generation APIs.
+- **Q1 (`v0.1-alpha` — Deterministic Core & Headless CLI Preview):** Ratified ADR, `mf-project` schema & rational timebase, `mf` CLI (`validate`, `inspect`, `probe`, `render`), `mf-timeline` undo/redo, `mf-render-graph`, first sandboxed WASM/JS title packs (`mf-plugin`), and CI-verified headless 1-minute MP4 export.
+- **Q2 (`v0.1` Release Gate → `v0.2` — Desktop Studio, 60 fps Synced Preview & Spring Motion):** Tauri 2 + React/TS desktop studio completing the full `v0.1` one-minute story (keyboard-first timeline, synchronized preview surfacing dropped frames honestly, matching MP4 export, clean reopen/recovery), followed by Bezier/spring keyframe animation (`mf-motion`) and multi-track audio mixing with auto-ducking and LUFS metering.
+- **Q3 (`v0.4`–`v0.6` — GPU Compositor, Engineering-Native Tracks & Agent QA):** Real-time `wgpu` compositor with deterministic CI fallback, code-diff & terminal/Playwright recording tracks, hot-reloading WASM/JS Plugin SDK, and `mf snapshot` + automated black-frame/clipping/silence QA lints for AI agents.
+- **Q4 (`v1.0` — Open Studio 1.0):** Hardware-accelerated decode/encode (with deterministic parity mode), multi-aspect reframing (16:9 / 9:16 / 1:1 from one project), nested compositions, offline caption tracks, signed macOS/Linux/Windows installers, and an open verifiable community pack catalog.
 
 ## How to run
 
-Right now, the repository contains documentation, contribution specs, and repository verification scripts while the Rust workspace is being bootstrapped:
+While the Rust workspace bootstrap PR is in flight, run the repository verification suite locally (heavy builds and full test suites run in GitHub Actions CI on `ubuntu-latest`):
 
 ```bash
-python3 scripts/check_repo_hygiene.py
+python3 -B scripts/check_repo_hygiene.py
+python3 -B scripts/validate_quests.py tanduna/quests.json
+python3 -B -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-Once the Rust workspace and CLI bootstrap PR lands, build and test commands (`cargo test --workspace`, `cargo run -p mf-cli -- --help`) will be documented here and verified in CI.
+Once the Rust workspace (`mf-project`, `mf-cli`) lands on `main`, `cargo test --workspace` and `cargo run -p mf-cli -- --help` will be documented here and verified on every PR in CI.
 
 ## How to contribute
 
 You can contribute through **[Tanduna](https://tanduna.com/projects/motion-foundry)** or directly with a **GitHub pull request**:
 
-1. Browse open contributor quests in [GitHub Issues labeled `quest`](https://github.com/thepianistdirector/motion-foundry/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (start with `good first issue` for small, self-contained tasks) or claim a quest on [tanduna.com](https://tanduna.com/projects/motion-foundry).
-2. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the contribution skill at [skills/motion-foundry-contribution/SKILL.md](skills/motion-foundry-contribution/SKILL.md).
-3. Comment on the issue to confirm scope, work on a focused branch with tests covering failure paths, and open a GitHub PR with the exact checks run and observed output.
-4. Maintainers review and merge PRs after automated CI checks pass.
+1. Browse open contributor quests in [`tanduna/quests.json`](tanduna/quests.json) or [GitHub Issues labeled `quest`](https://github.com/thepianistdirector/motion-foundry/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (start with `good first issue` for self-contained starter quests) or claim a quest on [tanduna.com](https://tanduna.com/projects/motion-foundry).
+2. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and [skills/motion-foundry-contribution/SKILL.md](skills/motion-foundry-contribution/SKILL.md).
+3. Claim the task by commenting on its GitHub issue, write a failing test first, keep the diff within the quest's scope paths, and open a PR with exact observed check results.
 
 ## License
 
-All repository documentation and source code are licensed under `AGPL-3.0-only`. Third-party code, fonts, plugins, and sample media require explicit provenance and compatible license documentation before inclusion. See [LICENSE](LICENSE).
+All repository documentation and source code are licensed under `AGPL-3.0-only`. Third-party code, plugins, fonts, and sample media require explicit provenance and compatible license documentation before inclusion. See [LICENSE](LICENSE).
