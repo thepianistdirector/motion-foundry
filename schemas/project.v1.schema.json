@@ -334,5 +334,5 @@
       "minimum": 0
     }
   },
-  "description": "Portable, inspectable Motion Foundry project. Every timeline position, trim, transition and fade is an integer number of ticks; seconds are never stored as floating point. Rules a JSON Schema cannot express (references between objects, trims within source length, non-overlapping clips, crossfade handles) are enforced by mf-project's Project::validate."
+  "description": "Portable, inspectable Motion Foundry project. Every timeline position, trim, transition and fade is an integer number of ticks; seconds are never stored as floating point. Rules a JSON Schema cannot express (references between objects, trims within source length, non-overlapping clips, crossfade handles) are enforced by mf-project's Project::validate. Ticks must be written as JSON integers: mf-project also rejects integer-valued floats such as 1800000.0, which JSON Schema's \"integer\" type would accept."
 }

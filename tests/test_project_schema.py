@@ -78,7 +78,7 @@ class ProjectSchemaTests(unittest.TestCase):
         self.assertIn("audio_master", story)
         self.assertTrue(any(c["audio"]["fade_in_ticks"] > 0 for t in story["tracks"] for c in t["clips"]))
 
-    def test_no_timeline_field_accepts_floating_point(self) -> None:
+    def test_tick_fields_are_integer_typed_and_js_safe(self) -> None:
         schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
         for name in ("ticks", "positive_ticks"):
             self.assertEqual(schema["$defs"][name]["type"], "integer")

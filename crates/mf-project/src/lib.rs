@@ -75,7 +75,8 @@ pub struct Asset {
     pub path: String,
     /// Usable length of the source in project ticks.
     pub duration_ticks: u64,
-    /// Optional lowercase hex SHA-256 of the source file.
+    /// Optional lowercase hex SHA-256 of the source file. `null` reads as
+    /// absent and is omitted on save.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sha256: Option<String>,
     /// Optional SPDX license identifier of the source media.
@@ -311,7 +312,9 @@ impl Project {
 
     /// Validates, then atomically replaces `path` with the canonical JSON:
     /// write a new temporary sibling, flush it to disk, rename it over the
-    /// destination. On any failure the existing file is left untouched.
+    /// destination. A failure before the rename leaves the existing file
+    /// untouched; if only the final directory sync fails, the error is
+    /// returned but the new content may already be in place.
     pub fn save_atomic(&self, path: impl AsRef<Path>) -> Result<(), ProjectError> {
         self.validate()?;
         let path = path.as_ref();
@@ -417,6 +420,13 @@ impl Project {
                 asset.duration_ticks,
                 errors,
             );
+            if asset
+                .license
+                .as_deref()
+                .is_some_and(|l| l.trim().is_empty())
+            {
+                errors.push(format!("asset '{}' license must not be empty", asset.id));
+            }
             if let Some(digest) = &asset.sha256 {
                 let ok = digest.len() == 64
                     && digest
@@ -563,6 +573,10 @@ impl Project {
         let mut ids = HashSet::new();
         let mut outgoing = HashSet::new();
         let mut incoming = HashSet::new();
+        // Ticks of each clip used by the transition out of it (before its
+        // cut) and by the transition into it (after its cut).
+        let mut used_at_tail: HashMap<&str, u64> = HashMap::new();
+        let mut used_at_head: HashMap<&str, u64> = HashMap::new();
         for tr in &self.transitions {
             let tid = tr.id.as_str();
             if tid.trim().is_empty() {
@@ -654,6 +668,21 @@ impl Project {
             if before > from.clip.duration_ticks() || after > to.clip.duration_ticks() {
                 errors.push(format!(
                     "transition '{tid}' is longer than the clips it joins"
+                ));
+            }
+            used_at_tail.insert(from.clip.id.as_str(), before);
+            used_at_head.insert(to.clip.id.as_str(), after);
+        }
+        let mut shared: Vec<_> = used_at_head
+            .iter()
+            .filter_map(|(id, head)| used_at_tail.get(id).map(|tail| (*id, *head, *tail)))
+            .collect();
+        shared.sort_unstable();
+        for (id, head, tail) in shared {
+            let duration = clips[id].clip.duration_ticks();
+            if !matches!(head.checked_add(tail), Some(used) if used <= duration) {
+                errors.push(format!(
+                    "clip '{id}' is too short for its two transitions ({head} + {tail} ticks > {duration})"
                 ));
             }
         }

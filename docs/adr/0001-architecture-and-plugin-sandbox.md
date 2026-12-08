@@ -1,8 +1,8 @@
 # ADR-0001: Core Architecture, Rational Timebase, FFmpeg Policy, and WASM/JS Plugin Sandbox
 
-- **Status:** Accepted
+- **Status:** Accepted by the project director (technical choices below are open to owner review)
 - **Date:** 2026-12-08
-- **Owner decisions:** `2026-12-08-motion-foundry-motion-foundry-north-star-5bfbdc`, `2026-12-08-motion-foundry-motion-foundry-audience-7ff0fd`, `2026-12-08-motion-foundry-motion-foundry-first-release-9dbbf4`, `2026-12-08-motion-foundry-motion-foundry-out-of-scope-9e7218`
+- **Owner direction decisions it implements:** `2026-12-08-motion-foundry-motion-foundry-north-star-5bfbdc`, `2026-12-08-motion-foundry-motion-foundry-audience-7ff0fd`, `2026-12-08-motion-foundry-motion-foundry-first-release-9dbbf4`, `2026-12-08-motion-foundry-motion-foundry-out-of-scope-9e7218`
 
 ## Context
 
