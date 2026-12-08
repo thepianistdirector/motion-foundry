@@ -4,11 +4,11 @@ Current factual status of Motion Foundry. Updated on every merged PR.
 
 ## Implemented
 
-- Repository governance, AGPL-3.0-only license, ratified direction ([ROADMAP.md](ROADMAP.md)), contributor docs ([CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md)), and automated hygiene/review-bound CI workflows (landed in T1).
+- Initial planning documentation and `AGPL-3.0-only` license on `main` (prior to T1).
 
 ## In Progress
 
-- **T1:** Contributor-ready docs, owner-ratified direction, license leading-whitespace cleanup, and CI/review-bound workflows.
+- **T1 (PR #2):** Contributor-ready docs, owner-ratified direction, license leading-whitespace cleanup, and CI/review-bound workflows.
 
 ## Next Up
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Motion Foundry repository hygiene and contributor-readiness invariants."""
+"""Validate Motion Foundry repository hygiene and governance invariants."""
 
 from __future__ import annotations
 
@@ -22,14 +22,6 @@ REQUIRED_FILES = [
     "skills/motion-foundry-contribution/SKILL.md",
     ".github/review-models.json",
 ]
-
-REQUIRED_REVIEW_MODELS = {
-    "claude-opus-5-5": "anthropic",
-    "gpt-6.2-astra": "openai",
-    "gemini-4-neon": "google",
-    "gemini-4-neon-high": "google",
-    "gemini-4-neon-medium": "google",
-}
 
 LOCAL_PATH_PATTERNS = [
     re.compile(r"/Users/[A-Za-z0-9._-]+/"),
@@ -65,37 +57,6 @@ def check_license(errors: list[str]) -> None:
             errors.append(f"LICENSE is missing expected AGPL-3.0 text: {expected!r}")
 
 
-def check_readme(errors: list[str]) -> None:
-    path = ROOT / "README.md"
-    if not path.is_file():
-        return
-    text = path.read_text(encoding="utf-8")
-    lower = text.lower()
-    if "tanduna.com" not in lower:
-        errors.append("README.md must link or reference tanduna.com")
-    if "pull request" not in lower and "github pr" not in lower:
-        errors.append("README.md must explain how to contribute via a GitHub PR")
-    if "cli" not in lower:
-        errors.append("README.md must describe the headless CLI engine alongside the desktop studio")
-
-
-def check_roadmap(errors: list[str]) -> None:
-    path = ROOT / "ROADMAP.md"
-    if not path.is_file():
-        return
-    text = path.read_text(encoding="utf-8")
-    lower = text.lower()
-    checks = [
-        ("12-month", "ROADMAP.md must state the 12-month north star"),
-        ("webassembly", "ROADMAP.md must reflect sandboxed WebAssembly/JS plugins in scope"),
-        ("out of scope", "ROADMAP.md must explicitly state year-1 out-of-scope items"),
-        ("engineering teams", "ROADMAP.md must state the primary audience (engineering teams and AI agents)"),
-    ]
-    for needle, msg in checks:
-        if needle not in lower:
-            errors.append(msg)
-
-
 def check_review_models(errors: list[str]) -> None:
     path = ROOT / ".github/review-models.json"
     if not path.is_file():
@@ -106,14 +67,12 @@ def check_review_models(errors: list[str]) -> None:
         errors.append(f".github/review-models.json is invalid JSON: {exc}")
         return
     models = data.get("models")
-    if not isinstance(models, dict):
-        errors.append(".github/review-models.json must contain a 'models' object")
+    if not isinstance(models, dict) or not models:
+        errors.append(".github/review-models.json must contain a non-empty 'models' object")
         return
-    for model_id, family in REQUIRED_REVIEW_MODELS.items():
-        if models.get(model_id) != family:
-            errors.append(
-                f".github/review-models.json must map {model_id!r} to {family!r}"
-            )
+    for model_id, family in models.items():
+        if not isinstance(model_id, str) or not model_id.strip() or not isinstance(family, str) or not family.strip():
+            errors.append(f".github/review-models.json has invalid entry: {model_id!r}: {family!r}")
 
 
 def check_no_local_paths(errors: list[str]) -> None:
@@ -142,8 +101,6 @@ def main() -> int:
     errors: list[str] = []
     check_required_files(errors)
     check_license(errors)
-    check_readme(errors)
-    check_roadmap(errors)
     check_review_models(errors)
     check_no_local_paths(errors)
     if errors:

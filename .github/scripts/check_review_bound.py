@@ -8,7 +8,6 @@ import os
 import re
 import subprocess
 import sys
-import urllib.error
 import urllib.request
 
 MARKER = "<!-- review-bound v1 -->"
@@ -30,9 +29,6 @@ def gh_request(url: str, token: str, method: str = "GET", payload: dict | None =
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read().decode("utf-8"))
-
-
-HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
 def load_allowlist(base_ref: str) -> dict[str, str]:
@@ -64,6 +60,18 @@ def list_all_comments(repo: str, pr_number: int, token: str) -> list[dict]:
     return comments
 
 
+def resolve_merge_base(repo: str, base_sha: str, head_sha: str, token: str) -> str | None:
+    url = f"https://api.github.com/repos/{repo}/compare/{base_sha}...{head_sha}"
+    data = gh_request(url, token)
+    if not isinstance(data, dict):
+        return None
+    commit = data.get("merge_base_commit")
+    if not isinstance(commit, dict):
+        return None
+    sha = commit.get("sha")
+    return sha if isinstance(sha, str) and sha else None
+
+
 def post_status(repo: str, sha: str, token: str, state: str, description: str) -> None:
     url = f"https://api.github.com/repos/{repo}/statuses/{sha}"
     payload = {
@@ -71,10 +79,7 @@ def post_status(repo: str, sha: str, token: str, state: str, description: str) -
         "context": "review-bound",
         "description": description[:140],
     }
-    try:
-        gh_request(url, token, method="POST", payload=payload)
-    except urllib.error.HTTPError as exc:
-        print(f"Warning: could not post commit status ({exc.code}): {description}", file=sys.stderr)
+    gh_request(url, token, method="POST", payload=payload)
 
 
 def evaluate() -> int:
@@ -93,12 +98,8 @@ def evaluate() -> int:
 
     head_sha = pr["head"]["sha"]
     base_ref = pr["base"]["ref"]
-    head_repo = pr["head"]["repo"]["full_name"] if pr["head"].get("repo") else ""
+    base_sha = pr["base"]["sha"]
     body = pr.get("body") or ""
-
-    if head_repo != repo:
-        print("External fork PR: review-bound commit status skipped (maintainer review required).")
-        return 0
 
     allowlist = load_allowlist(base_ref)
     if not allowlist:
@@ -114,6 +115,11 @@ def evaluate() -> int:
     author_family = allowlist.get(author_model)
     if not author_family:
         post_status(repo, head_sha, token, "failure", f"Author model '{author_model}' not in allowlist")
+        return 0
+
+    merge_base_sha = resolve_merge_base(repo, base_sha, head_sha, token)
+    if not merge_base_sha:
+        post_status(repo, head_sha, token, "failure", "Could not resolve PR merge-base commit")
         return 0
 
     comments = list_all_comments(repo, pr_number, token)
@@ -135,8 +141,7 @@ def evaluate() -> int:
             continue
         if rec.get("head_sha") != head_sha:
             continue
-        base_sha = rec.get("base_sha")
-        if not isinstance(base_sha, str) or not HEX40_RE.match(base_sha):
+        if rec.get("base_sha") != merge_base_sha:
             continue
         round_num = rec.get("round")
         if isinstance(round_num, bool) or not isinstance(round_num, int) or round_num < 1:

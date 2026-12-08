@@ -34,6 +34,8 @@ The `v0.1` release must prove one **end-to-end one-minute story** `(owner: 2026-
 
 Historical task IDs (`MF-01` through `MF-06`) from the initial planning outline are preserved in parentheses so prior references remain traceable.
 
+> **Explicit dependency reordering (owner-ratified 2026-12-08):** The initial outline sequenced desktop preview (`MF-03`) before export (`MF-05`). Because the owner ratified a dual CLI + desktop north star targeting engineering teams and AI agents first `(owner: 2026-12-08-motion-foundry-motion-foundry-north-star-5bfbdc, 2026-12-08-motion-foundry-motion-foundry-audience-7ff0fd)`, headless CLI MP4 export (`M3` / `MF-05`) now ships immediately after the normalized render graph (`M2`), and the Tauri 2 desktop shell with synchronized visual preview (`M4` / `MF-03`) builds on the same render graph next. Preview/export parity remains a required invariant across `M3` and `M4`.
+
 ### M1: Foundation & Portable Project Contract (`MF-01`)
 
 **Observable outcome:** A versioned, inspectable project format with an integer rational timebase and a headless CLI that validates projects and diagnoses missing media without launching a GUI.
