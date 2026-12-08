@@ -12,7 +12,7 @@ fn fixtures_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/projects")
 }
 
-/// A fresh, empty directory under the target dir (no extra dependency).
+/// A fresh, empty directory under the OS temp dir (no extra dependency).
 fn scratch_dir(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("mf-project-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
@@ -64,9 +64,16 @@ fn every_fixture_matches_its_name() {
         let outcome = Project::load_from_path(&path).and_then(|p| p.validate());
         if name.ends_with(".valid.json") {
             assert!(outcome.is_ok(), "{name} should be valid: {outcome:?}");
-        } else if name.ends_with(".schema-invalid.json") || name.ends_with(".semantic-invalid.json")
-        {
+        } else if name.ends_with(".schema-invalid.json") {
             assert!(outcome.is_err(), "{name} should be rejected");
+        } else if name.ends_with(".semantic-invalid.json") {
+            // Must parse (schema and serde agree) and fail only in validate().
+            let project = Project::load_from_path(&path)
+                .unwrap_or_else(|e| panic!("{name} must parse, got {e}"));
+            assert!(
+                matches!(project.validate(), Err(ProjectError::Validation(_))),
+                "{name} should fail validation"
+            );
         } else {
             panic!("fixture {name} must end in .valid.json, .schema-invalid.json or .semantic-invalid.json");
         }
@@ -338,4 +345,46 @@ fn track_kinds_accept_the_right_media() {
     assert!(TrackKind::Audio.accepts(MediaKind::Audio));
     assert!(TrackKind::Audio.accepts(MediaKind::Video));
     assert!(!TrackKind::Audio.accepts(MediaKind::Image));
+}
+
+#[test]
+fn a_clip_cannot_be_shared_by_overlapping_transitions() {
+    // A -> B -> C where B (60,000 ticks) is the incoming side of T1 and the
+    // outgoing side of T2; each 100,000-tick crossfade takes 50,000 ticks of
+    // B, so all three clips would play at once for 40,000 ticks.
+    let mut p = story();
+    let track = &mut p.tracks[0];
+    track.clips[1].source_out_ticks = track.clips[1].source_in_ticks + 60_000;
+    let c_start = track.clips[1].timeline_end_ticks().unwrap();
+    track.clips.push(Clip {
+        id: "clip-3".to_string(),
+        asset_id: "vid-intro".to_string(),
+        timeline_start_ticks: c_start,
+        source_in_ticks: 100_000,
+        source_out_ticks: 400_000,
+        audio: ClipAudio::default(),
+    });
+    p.tracks[1].clips[0].source_out_ticks = 400_000;
+    p.tracks[1].clips[0].audio.fade_out_ticks = 0;
+    p.transitions[0].duration_ticks = 100_000;
+    p.transitions.push(Transition {
+        id: "xfade-2".to_string(),
+        kind: TransitionKind::Crossfade,
+        from_clip_id: "clip-2".to_string(),
+        to_clip_id: "clip-3".to_string(),
+        duration_ticks: 100_000,
+    });
+    assert_rejected(&p, "clip 'clip-2' is too short for its two transitions");
+
+    // Shorter crossfades that fit inside B are fine.
+    p.transitions[0].duration_ticks = 60_000;
+    p.transitions[1].duration_ticks = 60_000;
+    assert_eq!(errors_of(&p), Vec::<String>::new());
+}
+
+#[test]
+fn rejects_an_empty_license() {
+    let mut p = story();
+    p.assets[0].license = Some(String::new());
+    assert_rejected(&p, "asset 'vid-intro' license must not be empty");
 }
