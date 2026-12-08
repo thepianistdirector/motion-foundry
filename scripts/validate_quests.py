@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Validate tanduna/quests.json schema, paths, and dependency DAG."""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+VALID_MILESTONES = {"M1", "M2", "M3", "M4"}
+VALID_DIFFICULTIES = {"starter", "intermediate", "advanced"}
+QUEST_ID_RE = re.compile(r"^MF-Q\d{2}$")
+ISSUE_URL_RE = re.compile(
+    r"^https://github\.com/thepianistdirector/motion-foundry/issues/\d+$"
+)
+WIN_DRIVE_RE = re.compile(r"^[A-Za-z]:")
+
+
+def validate_data(data: object) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(data, dict):
+        return ["Top-level JSON must be an object"]
+
+    if data.get("schema_version") != 1:
+        errors.append("schema_version must be integer 1")
+
+    project = data.get("project")
+    if not isinstance(project, dict):
+        errors.append("project must be an object")
+    else:
+        if project.get("slug") != "motion-foundry":
+            errors.append("project.slug must be 'motion-foundry'")
+        if project.get("repo") != "https://github.com/thepianistdirector/motion-foundry":
+            errors.append("project.repo must point to https://github.com/thepianistdirector/motion-foundry")
+        if project.get("license") != "AGPL-3.0-only":
+            errors.append("project.license must be 'AGPL-3.0-only'")
+
+    quests = data.get("quests")
+    if not isinstance(quests, list):
+        errors.append("quests must be a list")
+        return errors
+
+    if not quests:
+        errors.append("quests must be a non-empty list")
+
+    seen_ids: set[str] = set()
+    seen_issues: set[str] = set()
+    deps_map: dict[str, list[str]] = {}
+
+    for idx, q in enumerate(quests):
+        prefix = f"quests[{idx}]"
+        if not isinstance(q, dict):
+            errors.append(f"{prefix}: must be an object")
+            continue
+
+        qid = q.get("id")
+        if not isinstance(qid, str) or not QUEST_ID_RE.match(qid):
+            errors.append(f"{prefix}: id must match MF-Q## (got {qid!r})")
+        elif qid in seen_ids:
+            errors.append(f"{prefix}: duplicate quest id {qid!r}")
+        else:
+            seen_ids.add(qid)
+            prefix = f"quest {qid}"
+
+        for field in ("title", "objective", "test_command", "expected_deliverable"):
+            val = q.get(field)
+            if not isinstance(val, str) or not val.strip():
+                errors.append(f"{prefix}: {field} must be a non-empty string")
+
+        milestone = q.get("milestone")
+        if milestone not in VALID_MILESTONES:
+            errors.append(f"{prefix}: milestone must be one of {sorted(VALID_MILESTONES)}")
+
+        difficulty = q.get("difficulty")
+        if difficulty not in VALID_DIFFICULTIES:
+            errors.append(f"{prefix}: difficulty must be one of {sorted(VALID_DIFFICULTIES)}")
+
+        criteria = q.get("acceptance_criteria")
+        if (
+            not isinstance(criteria, list)
+            or not criteria
+            or not all(isinstance(c, str) and c.strip() for c in criteria)
+        ):
+            errors.append(f"{prefix}: acceptance_criteria must be a non-empty list of strings")
+
+        scope_paths = q.get("scope_paths")
+        if (
+            not isinstance(scope_paths, list)
+            or not scope_paths
+            or not all(isinstance(p, str) and p.strip() for p in scope_paths)
+        ):
+            errors.append(f"{prefix}: scope_paths must be a non-empty list of repo-relative paths")
+        else:
+            for sp in scope_paths:
+                if (
+                    sp.startswith("/")
+                    or "\\" in sp
+                    or WIN_DRIVE_RE.match(sp)
+                    or ".." in sp.split("/")
+                ):
+                    errors.append(
+                        f"{prefix}: scope path must be slash-separated repo-relative without '..' or drive prefix: {sp!r}"
+                    )
+
+        labels = q.get("labels")
+        if (
+            not isinstance(labels, list)
+            or not labels
+            or not all(isinstance(lb, str) and lb.strip() for lb in labels)
+            or "quest" not in labels
+        ):
+            errors.append(f"{prefix}: labels must be a list including 'quest'")
+
+        issue_url = q.get("issue_url")
+        if not isinstance(issue_url, str) or not ISSUE_URL_RE.match(issue_url):
+            errors.append(f"{prefix}: issue_url must be a valid motion-foundry GitHub issue URL")
+        elif issue_url in seen_issues:
+            errors.append(f"{prefix}: duplicate issue_url {issue_url!r}")
+        else:
+            seen_issues.add(issue_url)
+
+        depends_on = q.get("depends_on")
+        if not isinstance(depends_on, list) or not all(isinstance(d, str) for d in depends_on):
+            errors.append(f"{prefix}: depends_on must be a list of quest IDs")
+        elif isinstance(qid, str):
+            deps_map[qid] = depends_on
+
+    # Validate dependency references and check for cycles.
+    for qid, deps in deps_map.items():
+        for dep in deps:
+            if dep == qid:
+                errors.append(f"quest {qid}: cannot depend on itself")
+            elif dep not in seen_ids:
+                errors.append(f"quest {qid}: unknown dependency {dep!r}")
+
+    state: dict[str, int] = {}  # 0=unvisited, 1=visiting, 2=done
+
+    def has_cycle(node: str) -> bool:
+        state[node] = 1
+        for dep in deps_map.get(node, []):
+            if dep not in deps_map:
+                continue
+            st = state.get(dep, 0)
+            if st == 1 or (st == 0 and has_cycle(dep)):
+                return True
+        state[node] = 2
+        return False
+
+    for qid in deps_map:
+        if state.get(qid, 0) == 0 and has_cycle(qid):
+            errors.append(f"quest dependency cycle detected involving {qid}")
+            break
+
+    return errors
+
+
+def validate_file(path: Path) -> list[str]:
+    if not path.is_file():
+        return [f"Quest file does not exist: {path}"]
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"Invalid JSON in {path}: {exc}"]
+    return validate_data(data)
+
+
+def main(argv: list[str]) -> int:
+    target = Path(argv[1]) if len(argv) > 1 else Path(__file__).resolve().parent.parent / "tanduna/quests.json"
+    errors = validate_file(target)
+    if errors:
+        for err in errors:
+            print(f"FAIL: {err}", file=sys.stderr)
+        return 1
+    data = json.loads(target.read_text(encoding="utf-8"))
+    print(f"OK: {len(data['quests'])} valid Tanduna quests in {target}.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

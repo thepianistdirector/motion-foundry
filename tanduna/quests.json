@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "project": {
+    "slug": "motion-foundry",
+    "repo": "https://github.com/thepianistdirector/motion-foundry",
+    "license": "AGPL-3.0-only"
+  },
+  "quests": [
+    {
+      "id": "MF-Q01",
+      "title": "Define portable project JSON Schema v1 and conformance fixtures",
+      "objective": "Publish schemas/project.v1.schema.json and valid/invalid conformance fixtures covering assets, tracks, clips, rational integer timebase, titles, transitions, audio settings, and export profiles.",
+      "milestone": "M1",
+      "difficulty": "starter",
+      "acceptance_criteria": [
+        "schemas/project.v1.schema.json defines a versioned v1 project object using rational integer timebase fields (no floating-point timeline coordinates).",
+        "Valid conformance fixtures cover a 2-clip + audio project with one animated title, one crossfade, and clip/master audio settings.",
+        "Invalid fixtures cover unsupported schema version, negative or out-of-range trim bounds, and missing required asset references.",
+        "Automated fixture validation test runs under Python stdlib unittest (or installs an explicitly documented dev dependency in CI) and passes all valid fixtures while rejecting every invalid fixture."
+      ],
+      "scope_paths": [
+        "schemas/project.v1.schema.json",
+        "fixtures/projects/",
+        "tests/"
+      ],
+      "test_command": "python3 -B -m unittest discover -s tests -p \"test_*.py\"",
+      "expected_deliverable": "PR adding schemas/project.v1.schema.json, valid/invalid JSON fixtures, and automated validation tests.",
+      "depends_on": [
+        "MF-Q02"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/3"
+    },
+    {
+      "id": "MF-Q02",
+      "title": "Draft ADR-0001 for rational timebase, FFmpeg backend policy, and WASM/JS plugin sandbox",
+      "objective": "Draft docs/adr/0001-architecture-and-plugin-sandbox.md for maintainer ratification covering integer rational ticks, FFmpeg/ffprobe discovery vs. sidecar policy, approved MP4 codec profile, and capability-isolated WebAssembly/JS plugin boundaries.",
+      "milestone": "M1",
+      "difficulty": "starter",
+      "acceptance_criteria": [
+        "Draft ADR proposes the exact integer rational timebase representation and frame-boundary rules for 24/25/30/60 fps timelines.",
+        "Draft ADR proposes the FFmpeg/ffprobe backend contract, minimum supported version, licensing obligations, and approved v0.1 MP4 profile.",
+        "Draft ADR proposes the capability boundary for sandboxed WebAssembly/JS plugins (zero direct filesystem, network, or process access; bounded fuel and memory).",
+        "Repository hygiene check passes with zero local paths or unresolved placeholders."
+      ],
+      "scope_paths": [
+        "docs/adr/0001-architecture-and-plugin-sandbox.md"
+      ],
+      "test_command": "python3 -B scripts/check_repo_hygiene.py",
+      "expected_deliverable": "PR adding docs/adr/0001-architecture-and-plugin-sandbox.md aligned with ROADMAP.md and AGENTS.md.",
+      "depends_on": [],
+      "labels": [
+        "quest",
+        "good first issue",
+        "documentation"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/4"
+    },
+    {
+      "id": "MF-Q03",
+      "title": "Implement mf-project Rust crate with rational timebase and atomic save/reopen",
+      "objective": "Create the mf-project Rust crate implementing versioned portable project serialization, integer rational timebase arithmetic, per-asset missing-media diagnostics without edit corruption, and atomic file writes.",
+      "milestone": "M1",
+      "difficulty": "intermediate",
+      "acceptance_criteria": [
+        "Saved projects reopen with identical asset references, track order, clip timing, titles, transitions, audio settings, and export intent.",
+        "Missing or moved source files are reported per asset in diagnostics without mutating or losing the remaining edit.",
+        "Timebase arithmetic uses exact integer rational ticks and preserves frame boundaries for the v0.1 export profile.",
+        "Save writes to a temporary sibling file, validates serialized output, and renames atomically without touching existing files on failure."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "crates/mf-project/"
+      ],
+      "test_command": "cargo test -p mf-project",
+      "expected_deliverable": "PR adding Cargo workspace + crates/mf-project with round-trip, missing-media, timebase, and atomic-save unit tests.",
+      "depends_on": [
+        "MF-Q01",
+        "MF-Q02"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/5"
+    },
+    {
+      "id": "MF-Q04",
+      "title": "Add headless mf validate and mf inspect CLI commands",
+      "objective": "Ship machine-readable (--json) and human-readable CLI commands so engineering teams and AI agents can validate project files, detect missing assets, and inspect tracks, clips, and duration.",
+      "milestone": "M1",
+      "difficulty": "starter",
+      "acceptance_criteria": [
+        "`mf validate <project.json>` returns exit code 0 for valid projects and non-zero with structured diagnostics for malformed JSON or schema/bounds errors.",
+        "`mf validate --check-media <project.json>` reports each missing or moved asset path without failing to parse the rest of the edit.",
+        "`mf inspect --json <project.json>` prints deterministic JSON summarizing schema version, timebase, duration, tracks, clips, and assets.",
+        "Integration tests cover valid, malformed, and missing-media fixture projects."
+      ],
+      "scope_paths": [
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf validate and mf inspect subcommands with CLI integration tests.",
+      "depends_on": [
+        "MF-Q03"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/6"
+    },
+    {
+      "id": "MF-Q05",
+      "title": "Implement mf-timeline editing operations and deterministic undo/redo",
+      "objective": "Implement import, trim, split, reorder, delete, and snapping timeline operations with strict source-asset bounds enforcement and an exact undo/redo command stack.",
+      "milestone": "M2",
+      "difficulty": "intermediate",
+      "acceptance_criteria": [
+        "Trim and split reject any range outside the referenced source asset's duration bounds.",
+        "Undo followed by redo restores byte-identical serialized project state across every supported timeline operation.",
+        "Reordering and deleting clips preserve track integrity and never leave dangling transition references.",
+        "Unit and boundary tests cover zero-length trims, split at clip boundaries, and multi-step undo/redo sequences."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "crates/mf-timeline/"
+      ],
+      "test_command": "cargo test -p mf-timeline",
+      "expected_deliverable": "PR adding crates/mf-timeline with command execution, bounds validation, and undo/redo unit tests.",
+      "depends_on": [
+        "MF-Q03"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/7"
+    },
+    {
+      "id": "MF-Q06",
+      "title": "Build mf-render-graph compiler for cuts, crossfade handles, and audio mix",
+      "objective": "Compile portable project timelines into a normalized, deterministic render graph shared by preview and export, enforcing crossfade handle lengths and clip/master volume, mute, and fade envelopes.",
+      "milestone": "M2",
+      "difficulty": "intermediate",
+      "acceptance_criteria": [
+        "Compiler translates tracks, clips, titles, crossfades, and audio controls into a canonical frame-exact render graph.",
+        "Crossfades exceeding adjacent clip handle lengths fail validation with a clear actionable diagnostic naming the short handle.",
+        "Clip volume, master volume, mute, and fade-in/fade-out envelopes evaluate deterministically at samples before, at, and after every cut and fade boundary.",
+        "Compiling the same project twice produces identical canonical render graph output."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "crates/mf-render-graph/"
+      ],
+      "test_command": "cargo test -p mf-render-graph",
+      "expected_deliverable": "PR adding crates/mf-render-graph with boundary-sample, handle-validation, and determinism tests.",
+      "depends_on": [
+        "MF-Q05"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/8"
+    },
+    {
+      "id": "MF-Q07",
+      "title": "Implement capability-isolated WebAssembly/JS plugin host (mf-plugin) and two sample title packs",
+      "objective": "Build the sandboxed WebAssembly/JS plugin host contract with zero direct filesystem, network, or process access and ship two sample animated-title packs proving new packs require zero core timeline edits.",
+      "milestone": "M2",
+      "difficulty": "advanced",
+      "acceptance_criteria": [
+        "Plugin manifest declares id, version, compatible engine range, editable parameters, and license/provenance metadata.",
+        "Sandboxed host enforces memory/execution limits and exposes no filesystem, network, or subprocess capabilities.",
+        "First sample animated-title pack exposes text, duration, placement, and documented style parameters.",
+        "Adding a second sample pack passes integration tests without modifying mf-timeline or mf-render-graph core code."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "crates/mf-plugin/",
+        "packs/"
+      ],
+      "test_command": "cargo test -p mf-plugin",
+      "expected_deliverable": "PR adding crates/mf-plugin sandbox runtime, plugin schema, and two sample packs with tests.",
+      "depends_on": [
+        "MF-Q06"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/9"
+    },
+    {
+      "id": "MF-Q08",
+      "title": "Implement mf-media narrow ffprobe/ffmpeg adapter with cancellation and atomic export",
+      "objective": "Wrap ffprobe and ffmpeg behind a narrow Rust adapter using strict argv passing (zero shell interpolation), explicit progress states, clean child-process cancellation, and atomic MP4 output finalization.",
+      "milestone": "M3",
+      "difficulty": "intermediate",
+      "acceptance_criteria": [
+        "Media probing and export invoke ffprobe/ffmpeg with explicit argv arrays and never pass paths through a shell.",
+        "Export state machine emits distinct queued, rendering, muxing, completed, cancelled, and failed states.",
+        "Cancelling an active export terminates the child ffmpeg process and leaves no partial file at the final output path.",
+        "Completed exports write to a temp sibling, validate output stream presence with ffprobe, and atomically rename to the target MP4 path."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "crates/mf-media/",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-media -p mf-cli",
+      "expected_deliverable": "PR adding crates/mf-media and `mf probe` / `mf render` CLI commands with cancellation and output-probe tests.",
+      "depends_on": [
+        "MF-Q04",
+        "MF-Q06"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/10"
+    },
+    {
+      "id": "MF-Q09",
+      "title": "Create deterministic synthetic CC0 sample media generator",
+      "objective": "Provide a reproducible offline generator producing lawful CC0 synthetic video clips and a separate audio track via FFmpeg so contributors and CI can exercise media workflows without committing binary media.",
+      "milestone": "M3",
+      "difficulty": "starter",
+      "acceptance_criteria": [
+        "Generator script creates two synthetic video clips and one separate audio track into a caller-supplied temp directory using deterministic FFmpeg filters.",
+        "Provenance file documents exact FFmpeg filter recipes and CC0 public-domain status.",
+        "Automated Python test runs the generator into a temp directory and verifies with ffprobe the expected duration for all three assets, a video stream in each video clip, and an audio stream in the separate audio track.",
+        "No generated media binaries are committed to the repository."
+      ],
+      "scope_paths": [
+        "fixtures/sample-story/",
+        "scripts/generate_sample_media.py",
+        "tests/test_sample_media.py"
+      ],
+      "test_command": "python3 -B -m unittest tests/test_sample_media.py -v",
+      "expected_deliverable": "PR adding scripts/generate_sample_media.py, CC0 provenance docs in fixtures/sample-story/, and tests/test_sample_media.py.",
+      "depends_on": [],
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/11"
+    },
+    {
+      "id": "MF-Q10",
+      "title": "Bootstrap Tauri 2 + React/TypeScript desktop shell with keyboard timeline and synced preview",
+      "objective": "Create the unprivileged Tauri 2 + React/TypeScript/Vite desktop editor wired to the Rust core with keyboard-accessible timeline editing, reduced-motion support, and synchronized preview that surfaces dropped frames honestly.",
+      "milestone": "M4",
+      "difficulty": "advanced",
+      "acceptance_criteria": [
+        "Tauri WebView remains unprivileged and performs all file, probe, and export actions through typed Rust IPC commands.",
+        "Creator can assemble, trim, split, zoom, scroll, and undo/redo the sample sequence via keyboard or pointer.",
+        "Synchronized preview uses mf-render-graph timing and visibly indicates any dropped frame or preview slowdown.",
+        "Reduced-motion mode keeps timeline and preview workflows usable while disabling nonessential UI animations."
+      ],
+      "scope_paths": [
+        "apps/desktop/"
+      ],
+      "test_command": "npm --prefix apps/desktop test",
+      "expected_deliverable": "PR bootstrapping apps/desktop Tauri 2 + React/TS studio with UI and accessibility tests.",
+      "depends_on": [
+        "MF-Q05",
+        "MF-Q07",
+        "MF-Q08"
+      ],
+      "labels": [
+        "quest",
+        "accessibility"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/12"
+    }
+  ]
+}
