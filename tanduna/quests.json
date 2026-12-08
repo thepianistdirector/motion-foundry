@@ -242,7 +242,8 @@
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/8",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_cac3abab7689e22f24f8a9f12b3bd036"
     },
     {
       "id": "MF-Q07",
@@ -278,7 +279,8 @@
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/9",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_2ab5719429d30e00ee798e54c08d6489"
     },
     {
       "id": "MF-Q08",
@@ -313,7 +315,8 @@
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/10",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_e6a74ab7f71801f4f0d0d734472d11f7"
     },
     {
       "id": "MF-Q09",
@@ -380,7 +383,9 @@
       ],
       "test_command": "npm --prefix apps/desktop ci && npm --prefix apps/desktop test",
       "expected_deliverable": "PR adding the read-only desktop window with UI, accessibility and permission tests.",
-      "depends_on": [],
+      "depends_on": [
+        "MF-Q04"
+      ],
       "network_policy": "restricted",
       "labels": [
         "quest",
@@ -467,7 +472,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/15",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_e33b0477564acf9400c38602f39c59cb"
     },
     {
       "id": "MF-Q13",
@@ -504,7 +510,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/19",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_f2364abb1f26b4e5abbf82b9d28f1171"
     },
     {
       "id": "MF-Q14",
@@ -543,7 +550,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/20",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_f2a0ec381fcd41a4cd9e238d2f6c6302"
     },
     {
       "id": "MF-Q15",
@@ -581,7 +589,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/21",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_69c0ce32f967e2a0ecc8514840990c40"
     },
     {
       "id": "MF-Q16",
@@ -620,7 +629,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/22",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_5f173f307e8aed8608dbd02471e91768"
     },
     {
       "id": "MF-Q17",
@@ -660,7 +670,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/23",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_f72085992bda3b3649f893df6bcab747"
     },
     {
       "id": "MF-Q18",
@@ -698,7 +709,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/24",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_189780af63a7ad2e531a812f194e3e34"
     },
     {
       "id": "MF-Q19",
@@ -738,7 +750,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/25",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_83a464868f143d41c138ec9d5b23bd8e"
     },
     {
       "id": "MF-Q20",
@@ -776,7 +789,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/26",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_a9fbc2fee50e8aaa9081cbd1a8e467fa"
     },
     {
       "id": "MF-Q21",
@@ -814,7 +828,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/27",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_d59cbdd4937b5ce738809e3bd3844637"
     },
     {
       "id": "MF-Q22",
@@ -831,7 +846,7 @@
         "Write the failing integration tests first."
       ],
       "acceptance_criteria": [
-        "Adding the title and the crossfade to the W3 sample edit reproduces the titles and transitions of fixtures/projects/one-minute-story.valid.json.",
+        "Adding the title and the crossfade to the sample edit built with mf edit add-clip reproduces the titles and transitions of fixtures/projects/one-minute-story.valid.json.",
         "A crossfade longer than the available handles fails and names the clip whose handle is too short.",
         "A crossfade between clips that are not adjacent on the same video track is rejected.",
         "Every saved result passes mf validate."
@@ -852,7 +867,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/28",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_7b38adda14a078a928c984c8247a333c"
     },
     {
       "id": "MF-Q23",
@@ -890,7 +906,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/29",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_826ef3aefc740239d97e31fb17aaa293"
     },
     {
       "id": "MF-Q24",
@@ -931,7 +948,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/30",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_3f560e7874bde67aeedbcfceb0175dbb"
     },
     {
       "id": "MF-Q25",
@@ -967,7 +985,8 @@
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/31",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_3c6146c9a126aece8de8ad2e86dc2d3d"
     },
     {
       "id": "MF-Q26",
@@ -1004,7 +1023,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/32",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_d412c567c05a167497a7ea9e86d801ed"
     },
     {
       "id": "MF-Q27",
@@ -1045,7 +1065,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/33",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_caad8f9f790f11a3b10420499ab0d992"
     },
     {
       "id": "MF-Q28",
@@ -1084,7 +1105,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/34",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_b175a41c48a3ebb504ffb876485ae547"
     },
     {
       "id": "MF-Q29",
@@ -1121,7 +1143,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/35",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_9f47277cd930623c0ac92943b7d5811a"
     },
     {
       "id": "MF-Q30",
@@ -1158,7 +1181,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/36",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_b17d82dd917f2ee67f9208eef2cf7b80"
     },
     {
       "id": "MF-Q31",
@@ -1197,7 +1221,8 @@
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/37",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_73dd3a3fa06f02cb0194b18872b97fef"
     },
     {
       "id": "MF-Q32",
@@ -1235,7 +1260,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/38",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_2be334b6ec3f448f5b3698adc9003637"
     },
     {
       "id": "MF-Q33",
@@ -1274,7 +1300,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/39",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_18109a10350fccd14eed5ff39e718d87"
     },
     {
       "id": "MF-Q34",
@@ -1310,7 +1337,8 @@
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/40",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_9d6083afecb446da393d1a15b7844497"
     },
     {
       "id": "MF-Q35",
@@ -1348,7 +1376,8 @@
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/41",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_64687f65fd0171e7cca0e074e8761ef0"
     },
     {
       "id": "MF-Q36",
@@ -1386,7 +1415,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/42",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_cfe95f675cc2ebc05aa9d5570e527c6e"
     },
     {
       "id": "MF-Q37",
@@ -1426,7 +1456,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/43",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_ce87eef7dc3f1ab3940593f4e77d52a9"
     },
     {
       "id": "MF-Q38",
@@ -1465,7 +1496,8 @@
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/44",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_96bb2c73fd88efea1c481f688d4c0e80"
     },
     {
       "id": "MF-Q39",
@@ -1503,7 +1535,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/45",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_1a4a88b8bf6b64bd54007ff0f468dfd3"
     },
     {
       "id": "MF-Q40",
@@ -1545,7 +1578,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/46",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_1fb97ebbe6dbb9d36b404a220fa6e363"
     },
     {
       "id": "MF-Q41",
@@ -1582,7 +1616,8 @@
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/47",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_e157d85498f1024c7b5210eb922a95af"
     },
     {
       "id": "MF-Q42",
@@ -1621,7 +1656,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/48",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_24e8c19a070e243f9b999e32238396b8"
     },
     {
       "id": "MF-Q43",
@@ -1659,7 +1695,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/49",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_326fe59f3d8e6652b92717c46b10dce0"
     },
     {
       "id": "MF-Q44",
@@ -1700,7 +1737,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/50",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_73c91717e52756523d4eb66eaac35f3d"
     },
     {
       "id": "MF-Q45",
@@ -1736,7 +1774,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/52",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_5a8ba4a63e4526ad9d0e3b921b3dcded"
     },
     {
       "id": "MF-Q46",
@@ -1766,14 +1805,17 @@
       ],
       "test_command": "cargo test -p mf-cli",
       "expected_deliverable": "PR adding the diagnostics reference and its completeness test.",
-      "depends_on": [],
+      "depends_on": [
+        "MF-Q04"
+      ],
       "network_policy": "restricted",
       "labels": [
         "quest",
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/53",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_76385ca094a0ec8b346c512156ea0318"
     },
     {
       "id": "MF-Q47",
@@ -1809,7 +1851,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/54",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_a4cf4c898dcd88c672575ee6a681b4fd"
     },
     {
       "id": "MF-Q48",
@@ -1839,6 +1882,7 @@
       "test_command": "cargo test -p mf-cli",
       "expected_deliverable": "PR adding mf inspect --timeline with golden-output tests.",
       "depends_on": [
+        "MF-Q04",
         "MF-Q18"
       ],
       "network_policy": "restricted",
@@ -1847,7 +1891,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/55",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_c34c05e7fe5aa46ee8ce225d9535ee59"
     },
     {
       "id": "MF-Q49",
@@ -1886,7 +1931,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/56",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_a8ea24a64e1dec2931404471a444f185"
     },
     {
       "id": "MF-Q50",
@@ -1926,7 +1972,8 @@
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/57",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_39237a1e73cbc055593fc0bf4e73851e"
     },
     {
       "id": "MF-Q51",
@@ -1965,7 +2012,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/58",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_0d168aa99ae9d46ce17df2d3ef6073f4"
     },
     {
       "id": "MF-Q52",
@@ -2003,7 +2051,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/59",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_53cb39f8e5e2b77466383741827e18d1"
     },
     {
       "id": "MF-Q53",
@@ -2039,7 +2088,8 @@
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/60",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_d16041b49ee68ec8f4553db507bbcf4b"
     },
     {
       "id": "MF-Q54",
@@ -2080,7 +2130,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/61",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_26eb3c559237bb0ec83382f314ffaff7"
     },
     {
       "id": "MF-Q55",
@@ -2117,7 +2168,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/62",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_5d4b5f2e7d8f09ed1b16c78a63c91bf6"
     },
     {
       "id": "MF-Q56",
@@ -2156,7 +2208,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/63",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_cfdaa1db9ad5ade7b25dfacbdf4ea3a7"
     },
     {
       "id": "MF-Q57",
@@ -2196,7 +2249,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/64",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_72be940f6b7687166ba72948a142e496"
     },
     {
       "id": "MF-Q58",
@@ -2236,7 +2290,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/65",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_fd1366d7f2d61c2f7f157094b9eef3d5"
     },
     {
       "id": "MF-Q59",
@@ -2274,7 +2329,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/66",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_f92fd9298aebbc7f8401825025ea75cb"
     },
     {
       "id": "MF-Q60",
@@ -2314,7 +2370,8 @@
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/67",
-      "status": "open"
+      "status": "open",
+      "tanduna_task_id": "tsk_b9cc3bd22ce3f9e36bb59b396aecff40"
     }
   ]
 }
