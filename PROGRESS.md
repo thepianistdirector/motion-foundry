@@ -4,15 +4,14 @@ Current factual status of Motion Foundry. Updated on every merged PR.
 
 ## Implemented
 
-- Initial planning documentation and `AGPL-3.0-only` license on `main` (prior to T1).
+- **T1 (PR #2, merged `31ba018`):** Contributor-ready docs (`README.md`, `ROADMAP.md`, `AGENTS.md`, `CONTRIBUTING.md`, `AGENT-WORK.md`, `skills/motion-foundry-contribution/SKILL.md`), owner-ratified direction, `LICENSE` leading-whitespace cleanup (`AGPL-3.0`), `PROGRESS.md`, `BLOCKERS.md`, hygiene checks, and `review-bound` CI workflows.
 
 ## In Progress
 
-- **T1 (PR #2):** Contributor-ready docs, owner-ratified direction, license leading-whitespace cleanup, and CI/review-bound workflows.
+- **T2:** Publish Tanduna contributor quests (`tanduna/quests.json`), quest schema/DAG validator tests, and matching GitHub issues #3–#12 (`quest` and `good first issue` labels).
 
 ## Next Up
 
-- **T2:** Publish Tanduna contributor quests (`tanduna/quests.json`), quest schema/DAG validator tests, and matching GitHub issues (`quest` / `good first issue`).
 - **T3:** Ratify ADR-0001 and bootstrap Rust Cargo workspace (`mf-project`, `mf-cli`) with Rust CI.
 - **T4:** Implement portable project schema v1, integer rational timebase, missing-media diagnostics, and atomic save/reopen.
 - **T5–T8:** Headless CLI (`validate`, `inspect`), timeline editing engine + undo/redo, normalized render graph, and FFmpeg/ffprobe headless MP4 export proof.
