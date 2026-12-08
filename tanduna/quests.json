@@ -272,6 +272,59 @@
         "accessibility"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/12"
+    },
+    {
+      "id": "MF-Q11",
+      "title": "Implement deterministic keyframe and spring-physics curve evaluator (mf-motion)",
+      "objective": "Build the mf-motion Rust crate evaluating linear, cubic Bezier, and damped spring animation curves over integer rational ticks for transform, opacity, crop, audio gain, and plugin parameters.",
+      "milestone": "M5",
+      "difficulty": "intermediate",
+      "acceptance_criteria": [
+        "Keyframe tracks evaluate deterministically from integer rational ticks with identical results across repeated runs.",
+        "Supports hold, linear, cubic Bezier, and damped spring interpolation with explicit settling bounds.",
+        "Rejects unsorted or duplicate-timestamp keyframes and non-finite parameter values with structured errors.",
+        "Unit tests verify exact values before the first keyframe, at each keyframe boundary, mid-segment, and after the final keyframe."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "crates/mf-motion/"
+      ],
+      "test_command": "cargo test -p mf-motion",
+      "expected_deliverable": "PR adding crates/mf-motion with deterministic keyframe/spring evaluation and boundary tests.",
+      "depends_on": [
+        "MF-Q03"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/14"
+    },
+    {
+      "id": "MF-Q12",
+      "title": "Add mf snapshot and automated video QA lints for AI agents",
+      "objective": "Extend mf-cli with `mf snapshot` (extracting exact PNG frames before, at, and after cuts/titles) and `mf lint --json` detecting black frames, audio clipping, and unintended silence gaps so AI agents can self-verify renders.",
+      "milestone": "M6",
+      "difficulty": "intermediate",
+      "acceptance_criteria": [
+        "`mf snapshot <project.json> --at <ticks> --out <dir>` extracts exact frames via the narrow ffmpeg adapter without shell interpolation.",
+        "`mf lint --json <video.mp4>` reports structured JSON findings for unexpected black segments, peak audio clipping, and silence gaps using ffprobe/ffmpeg analysis filters.",
+        "Exit code is 0 when no errors are found and non-zero when a configured QA threshold is violated.",
+        "Integration tests cover clean synthetic media (pass) and intentionally black/silent/clipped synthetic fixtures (fail)."
+      ],
+      "scope_paths": [
+        "crates/mf-media/",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-media -p mf-cli",
+      "expected_deliverable": "PR adding mf snapshot and mf lint subcommands with synthetic pass/fail integration tests.",
+      "depends_on": [
+        "MF-Q08",
+        "MF-Q09"
+      ],
+      "labels": [
+        "quest"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/15"
     }
   ]
 }

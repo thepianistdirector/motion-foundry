@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-VALID_MILESTONES = {"M1", "M2", "M3", "M4"}
+VALID_MILESTONES = {"M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9"}
 VALID_DIFFICULTIES = {"starter", "intermediate", "advanced"}
 QUEST_ID_RE = re.compile(r"^MF-Q\d{2}$")
 ISSUE_URL_RE = re.compile(
