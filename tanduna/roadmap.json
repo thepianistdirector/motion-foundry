@@ -1,5 +1,5 @@
 {
-  "vision": "Motion Foundry is building a free, open, local-first video studio for short videos such as product demos, release announcements and explainers. A video lives in one small, readable project file kept next to the code. A person edits it by eye in a desktop app; a script or an AI assistant edits the same file from the command line and renders it. Both get exactly the same picture and sound, every time. Everything runs on your own computer: no account, no upload, no per-minute rendering bill. Animated titles and effects come as small add-ons that run locked away from your files, your network and your other programs, so installing one made by a stranger is safe. When the product changes, you change a line and render again.",
+  "vision": "Motion Foundry is building a free, open, local-first video studio for short videos such as product demos, release announcements and explainers. The goal: a video lives in one small, readable project file kept next to the code. A person edits it by eye in a desktop app; a script or an AI assistant edits the same file with the mf command-line tool and renders it. Both get exactly the same picture and sound, every time. Everything runs on your own computer: no account, no upload, no per-minute rendering bill. Animated titles and effects come as small add-ons that run in a sandbox with no direct access to your files, your network or your other programs. When the product changes, you change a line and render again. Today the project format and its library exist; the command-line tool, rendering and the desktop app are built in the quarters below.",
   "horizons": [
     {
       "label": "5 years",
@@ -55,7 +55,7 @@
       "label": "Q2 · Mar–May 2027",
       "status": "next",
       "theme": "The desktop studio and the first full release",
-      "summary": "The same project opens in a desktop app on macOS, Linux and Windows. You play it with sound in sync, edit on a timeline with keyboard or mouse, add spring and curve animations, mix voice and music with automatic ducking, and export a video identical to the preview. Projects reopen and recover cleanly after a crash. This is version 0.1, the first full release.",
+      "summary": "The same project opens in a desktop app on macOS, Linux and Windows. You play it with sound in sync, edit on a timeline with keyboard or mouse, add spring and curve animations, mix voice and music with automatic ducking, and export a video identical to the preview. Projects reopen and recover cleanly after a crash. This is the first full release, version 0.1; version 1.0 follows in Q4.",
       "goals": [
         "Desktop app on macOS, Linux and Windows opens the same project files as the mf command.",
         "Preview plays picture and sound in sync and matches the exported MP4.",
