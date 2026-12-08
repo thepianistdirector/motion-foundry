@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/mf-project",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+repository = "https://github.com/thepianistdirector/motion-foundry"
