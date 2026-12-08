@@ -205,7 +205,15 @@ def evaluate_pr(repo: str, owner: str, pr_number: int, token: str) -> int:
     return 0
 
 
-def evaluate() -> int:
+def resolve_target_pr_numbers(repo: str, pr_number_raw: str, head_sha: str, token: str) -> list[int]:
+    if pr_number_raw:
+        return [int(pr_number_raw)]
+    if head_sha:
+        return resolve_pr_numbers_for_head(repo, head_sha, token)
+    return []
+
+
+def evaluate(resolve_only: bool = False) -> int:
     token = os.environ.get("GITHUB_TOKEN", "")
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     pr_number_raw = os.environ.get("PR_NUMBER", "").strip()
@@ -214,14 +222,15 @@ def evaluate() -> int:
         print("Missing GITHUB_TOKEN, GITHUB_REPOSITORY, or PR_NUMBER/HEAD_SHA", file=sys.stderr)
         return 1
 
+    pr_numbers = resolve_target_pr_numbers(repo, pr_number_raw, head_sha, token)
+    if resolve_only:
+        print(json.dumps(pr_numbers))
+        return 0
+
     owner = repo.split("/", 1)[0]
-    if pr_number_raw:
-        pr_numbers = [int(pr_number_raw)]
-    else:
-        pr_numbers = resolve_pr_numbers_for_head(repo, head_sha, token)
-        if not pr_numbers:
-            print(f"No open PR found for head SHA {head_sha}; skipping.")
-            return 0
+    if not pr_numbers:
+        print(f"No open PR found for head SHA {head_sha}; skipping.")
+        return 0
 
     for pr_number in pr_numbers:
         rc = evaluate_pr(repo, owner, pr_number, token)
@@ -231,4 +240,4 @@ def evaluate() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(evaluate())
+    raise SystemExit(evaluate(resolve_only="--resolve-only" in sys.argv[1:]))

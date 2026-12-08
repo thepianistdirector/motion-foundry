@@ -169,6 +169,25 @@ class TestCheckReviewBound(unittest.TestCase):
         self.assertEqual(len(posted), 1)
         self.assertEqual(posted[0]["state"], "success")
 
+    def test_resolve_target_pr_numbers_for_head_sha_and_issue_comment(self) -> None:
+        pr = {
+            "number": 42,
+            "state": "open",
+            "head": {"sha": HEAD_SHA, "repo": {"full_name": "contributor/repo"}},
+            "base": {"ref": "main", "sha": BASE_SHA},
+        }
+
+        def fake_gh(url: str, token: str, method: str = "GET", payload: dict | None = None):
+            if url.endswith(f"/commits/{HEAD_SHA}/pulls"):
+                return []
+            if "/pulls?state=open" in url:
+                return [pr]
+            raise AssertionError(f"Unexpected request: {method} {url}")
+
+        with mock.patch.object(rb, "gh_request", side_effect=fake_gh):
+            self.assertEqual(rb.resolve_target_pr_numbers("owner/repo", "", HEAD_SHA, "tok"), [42])
+            self.assertEqual(rb.resolve_target_pr_numbers("owner/repo", "16", "", "tok"), [16])
+
 
 if __name__ == "__main__":
     unittest.main()
