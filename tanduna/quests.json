@@ -5,6 +5,44 @@
     "repo": "https://github.com/thepianistdirector/motion-foundry",
     "license": "AGPL-3.0-only"
   },
+  "waves": [
+    {
+      "id": "W1",
+      "name": "Wave 1 · Dec 8–21: check projects and read media files",
+      "outcome": "Anyone can check a project from a terminal; reading video and audio file facts, the timeline and the motion curves exist as tested libraries; and a new contributor can set up in minutes.",
+      "window": "8-21 December 2026"
+    },
+    {
+      "id": "W2",
+      "name": "Wave 2 · Dec 22–Jan 4: start a project and arrange clips",
+      "outcome": "Anyone can read a media file's facts with mf probe, and a person or an AI agent can start a project, add media, and place, trim, split, move and delete clips, add a title, a crossfade and volume changes with mf commands, always getting a valid project back.",
+      "window": "22 December 2026 - 4 January 2027"
+    },
+    {
+      "id": "W3",
+      "name": "Wave 3 · Jan 5–18: safe edits and an exact render plan",
+      "outcome": "Every edit can be previewed, undone or applied as one batch, and every project compiles into one exact plan of picture and sound that mf graph prints.",
+      "window": "5-18 January 2027"
+    },
+    {
+      "id": "W4",
+      "name": "Wave 4 · Jan 19–Feb 1: animated titles from safe plugins",
+      "outcome": "Animated titles are drawn by sandboxed plugins with no access to files, the network or other programs; two title styles and a plugin author's guide ship.",
+      "window": "19 January - 1 February 2027"
+    },
+    {
+      "id": "W5",
+      "name": "Wave 5 · Feb 2–15: render a playable MP4",
+      "outcome": "mf render turns a project into a checked, playable MP4 with cuts, crossfades, animated titles and the audio mix, with size presets, partial renders and loudness control.",
+      "window": "2-15 February 2027"
+    },
+    {
+      "id": "W6",
+      "name": "Wave 6 · Feb 16–Mar 1: proven in CI and ready to try",
+      "outcome": "CI renders the one-minute story and three more videos on every change, renders are repeatable and checked, test builds can be downloaded, a tutorial gets newcomers to a first video, and a first desktop window opens projects.",
+      "window": "16 February - 1 March 2027"
+    }
+  ],
   "quests": [
     {
       "id": "MF-Q01",
@@ -95,11 +133,20 @@
       "objective": "Ship machine-readable (--json) and human-readable CLI commands so engineering teams and AI agents can validate project files, detect missing assets, and inspect tracks, clips, and duration.",
       "milestone": "M1",
       "difficulty": "starter",
+      "wave": "W1",
+      "gauntlet": "M",
+      "instructions": [
+        "Create the crates/mf-cli crate with a binary named mf and register it in the workspace Cargo.toml.",
+        "Implement mf validate [--check-media] [--json] and mf inspect [--json] on top of mf_project::Project.",
+        "Put new test fixtures under crates/mf-cli/tests/fixtures/ and reuse fixtures/projects/ read-only.",
+        "Write the failing integration tests first, then the commands."
+      ],
       "acceptance_criteria": [
         "`mf validate <project.json>` returns exit code 0 for valid projects and non-zero with structured diagnostics for malformed JSON or schema/bounds errors.",
+        "`mf validate --json <project.json>` prints one deterministic JSON object with a `valid` boolean and a `diagnostics` array (each item has `code`, `path` and `message`); without `--json` it prints one human-readable line per diagnostic.",
         "`mf validate --check-media <project.json>` reports each missing or moved asset path without failing to parse the rest of the edit.",
-        "`mf inspect --json <project.json>` prints deterministic JSON summarizing schema version, timebase, duration, tracks, clips, and assets.",
-        "Integration tests cover valid, malformed, and missing-media fixture projects."
+        "`mf inspect --json <project.json>` prints deterministic JSON summarizing schema version, timebase, duration, tracks, clips, and assets; `mf inspect` without `--json` prints the same fields as a human-readable summary.",
+        "Integration tests cover valid, malformed, and missing-media fixture projects, in both output modes."
       ],
       "scope_paths": [
         "Cargo.toml",
@@ -111,13 +158,14 @@
       "depends_on": [
         "MF-Q03"
       ],
+      "network_policy": "restricted",
       "labels": [
         "quest",
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/6",
       "status": "open",
-      "tanduna_task_id": "tsk_8dfd27a9d1658b2257ccc6c5764cb2e2"
+      "tanduna_task_id": "tsk_50fd1b07be9046ad47a686e0fcecbc58"
     },
     {
       "id": "MF-Q05",
@@ -125,11 +173,21 @@
       "objective": "Implement import, trim, split, reorder, delete, and snapping timeline operations with strict source-asset bounds enforcement and an exact undo/redo command stack.",
       "milestone": "M2",
       "difficulty": "intermediate",
+      "wave": "W1",
+      "gauntlet": "M",
+      "instructions": [
+        "Create the crates/mf-timeline crate and register it in the workspace Cargo.toml.",
+        "Model each edit as a command with apply and revert so undo and redo are exact.",
+        "Keep every edited project valid under mf_project::Project::validate.",
+        "Write the failing unit and boundary tests first."
+      ],
       "acceptance_criteria": [
-        "Trim and split reject any range outside the referenced source asset's duration bounds.",
+        "Import adds a clip for an existing asset at a given timeline position and rejects unknown assets, track-kind mismatches and overlaps.",
+        "Trim and split reject any range outside the referenced source asset's duration bounds and reject zero-length results (`source_out_ticks` must stay greater than `source_in_ticks`).",
+        "Snapping moves a clip edge to the nearest clip edge, playhead or frame boundary within a caller-supplied tolerance in ticks, and leaves it unchanged when nothing lies within the tolerance.",
         "Undo followed by redo restores byte-identical serialized project state across every supported timeline operation.",
         "Reordering and deleting clips preserve track integrity and never leave dangling transition references.",
-        "Unit and boundary tests cover zero-length trims, split at clip boundaries, and multi-step undo/redo sequences."
+        "Every operation leaves the project passing `Project::validate`; unit and boundary tests cover zero-length trims, split at clip boundaries, snapping at the tolerance edge, and multi-step undo/redo sequences."
       ],
       "scope_paths": [
         "Cargo.toml",
@@ -141,24 +199,33 @@
       "depends_on": [
         "MF-Q03"
       ],
+      "network_policy": "restricted",
       "labels": [
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/7",
       "status": "open",
-      "tanduna_task_id": "tsk_a6a3a260492290b36775ac04f98925ec"
+      "tanduna_task_id": "tsk_2268731ef7c39d24b1d2dbb923ed5791"
     },
     {
       "id": "MF-Q06",
-      "title": "Build mf-render-graph compiler for cuts, crossfade handles, and audio mix",
-      "objective": "Compile portable project timelines into a normalized, deterministic render graph shared by preview and export, enforcing crossfade handle lengths and clip/master volume, mute, and fade envelopes.",
+      "title": "Compile a project into an exact video render plan (mf-render-graph)",
+      "objective": "What you see in preview is exactly what you get in the exported video, because both read one exact plan of every frame. This quest compiles a project's video tracks, cuts and crossfades into that plan, the shared contract every renderer will read.",
       "milestone": "M2",
       "difficulty": "intermediate",
+      "wave": "W3",
+      "gauntlet": "M",
+      "instructions": [
+        "Create the crates/mf-render-graph crate and register it in the workspace Cargo.toml.",
+        "Compile video tracks into an ordered list of segments: single-clip spans and crossfade spans with exact source frame ranges in ticks.",
+        "Serialize the plan as canonical, sorted, pretty JSON with a version field.",
+        "Write the failing tests first, including crossfades at the start and end of clips."
+      ],
       "acceptance_criteria": [
-        "Compiler translates tracks, clips, titles, crossfades, and audio controls into a canonical frame-exact render graph.",
-        "Crossfades exceeding adjacent clip handle lengths fail validation with a clear actionable diagnostic naming the short handle.",
-        "Clip volume, master volume, mute, and fade-in/fade-out envelopes evaluate deterministically at samples before, at, and after every cut and fade boundary.",
-        "Compiling the same project twice produces identical canonical render graph output."
+        "Compiling fixtures/projects/one-minute-story.valid.json produces segments that cover the timeline with no gap or overlap, frame by frame.",
+        "Each crossfade span lists both source ranges, and their lengths match the crossfade's before-cut and after-cut parts exactly.",
+        "Compiling the same project twice produces byte-identical JSON.",
+        "A project that fails Project::validate is refused before compiling, with the validation errors passed through."
       ],
       "scope_paths": [
         "Cargo.toml",
@@ -166,77 +233,90 @@
         "crates/mf-render-graph/"
       ],
       "test_command": "cargo test -p mf-render-graph",
-      "expected_deliverable": "PR adding crates/mf-render-graph with boundary-sample, handle-validation, and determinism tests.",
+      "expected_deliverable": "PR adding crates/mf-render-graph with video segment compilation and tests.",
       "depends_on": [
         "MF-Q05"
       ],
+      "network_policy": "restricted",
       "labels": [
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/8",
       "status": "open",
-      "tanduna_task_id": "tsk_1948652866175a1e0a4b8ed202c5037c"
+      "tanduna_task_id": "tsk_cac3abab7689e22f24f8a9f12b3bd036"
     },
     {
       "id": "MF-Q07",
-      "title": "Implement capability-isolated WebAssembly/JS plugin host (mf-plugin) and two sample title packs",
-      "objective": "Build the sandboxed WebAssembly/JS plugin host contract with zero direct filesystem, network, or process access and ship two sample animated-title packs proving new packs require zero core timeline edits.",
+      "title": "Run WebAssembly plugins in a locked sandbox (mf-plugin host)",
+      "objective": "Community effects are only safe to install if they cannot touch your files, network or other programs. This quest builds the plugin host: it runs a WebAssembly module with no system access at all, with limits on memory and running time, and asks it to draw one frame.",
       "milestone": "M2",
-      "difficulty": "advanced",
+      "difficulty": "intermediate",
+      "wave": "W4",
+      "gauntlet": "M",
+      "instructions": [
+        "Create the crates/mf-plugin crate with wasmtime and register it in the workspace Cargo.toml.",
+        "Instantiate modules with no WASI and no host imports except a documented minimal set (for example a log call).",
+        "Enforce a fuel limit per frame and a maximum linear memory size.",
+        "Define the frame ABI: the host passes width, height, frame index, frame count and parameters as JSON; the plugin returns an RGBA8 buffer. Document it in crates/mf-plugin/ABI.md.",
+        "Test with small modules written in WebAssembly text format under crates/mf-plugin/tests/wat/."
+      ],
       "acceptance_criteria": [
-        "Plugin manifest declares id, version, compatible engine range, editable parameters, and license/provenance metadata.",
-        "Sandboxed host enforces memory/execution limits and exposes no filesystem, network, or subprocess capabilities.",
-        "First sample animated-title pack exposes text, duration, placement, and documented style parameters.",
-        "Adding a second sample pack passes integration tests without modifying mf-timeline or mf-render-graph core code."
+        "A test module that fills a frame with one colour returns the exact expected RGBA bytes.",
+        "A module importing any WASI or unknown function fails to load with an error naming the import.",
+        "An endless loop stops at the fuel limit and memory growth past the cap is refused, both as structured errors.",
+        "Rendering the same frame twice returns byte-identical output."
       ],
       "scope_paths": [
         "Cargo.toml",
         "Cargo.lock",
-        "crates/mf-plugin/",
-        "packs/"
+        "crates/mf-plugin/"
       ],
       "test_command": "cargo test -p mf-plugin",
-      "expected_deliverable": "PR adding crates/mf-plugin sandbox runtime, plugin schema, and two sample packs with tests.",
-      "depends_on": [
-        "MF-Q06"
-      ],
+      "expected_deliverable": "PR adding crates/mf-plugin with the sandboxed frame ABI and tests.",
+      "depends_on": [],
+      "network_policy": "restricted",
       "labels": [
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/9",
       "status": "open",
-      "tanduna_task_id": "tsk_12a7e4e26fffe092c7ff95a239b34036"
+      "tanduna_task_id": "tsk_2ab5719429d30e00ee798e54c08d6489"
     },
     {
       "id": "MF-Q08",
-      "title": "Implement mf-media narrow ffprobe/ffmpeg adapter with cancellation and atomic export",
-      "objective": "Wrap ffprobe and ffmpeg behind a narrow Rust adapter using strict argv passing (zero shell interpolation), explicit progress states, clean child-process cancellation, and atomic MP4 output finalization.",
+      "title": "Read video and audio file facts with a safe ffprobe adapter (mf-media)",
+      "objective": "Your video and audio files are read correctly, with their exact length, frame rate and size, so clips land on the timeline where you expect. This quest adds the one place in the engine that asks ffprobe for them, passing arguments as a list so a file name can never run a command. Every later import and render step builds on it.",
       "milestone": "M3",
       "difficulty": "intermediate",
+      "wave": "W1",
+      "gauntlet": "M",
+      "instructions": [
+        "Create the crates/mf-media crate and register it in the workspace Cargo.toml.",
+        "Run ffprobe with an explicit argument list (std::process::Command, never a shell) and parse its JSON output.",
+        "Return a typed MediaInfo: container, duration in 60,000-per-second ticks, and per-stream kind, codec, width, height, frame rate and sample rate.",
+        "Generate the media your tests need with ffmpeg lavfi sources into a temporary directory; skip those tests with a clear message when ffmpeg or ffprobe is missing."
+      ],
       "acceptance_criteria": [
-        "Media probing and export invoke ffprobe/ffmpeg with explicit argv arrays and never pass paths through a shell.",
-        "Export state machine emits distinct queued, rendering, muxing, completed, cancelled, and failed states.",
-        "Cancelling an active export terminates the child ffmpeg process and leaves no partial file at the final output path.",
-        "Completed exports write to a temp sibling, validate output stream presence with ffprobe, and atomically rename to the target MP4 path."
+        "probe(path) returns MediaInfo with duration in ticks within one frame of the true duration for a generated 2-second 30 fps clip and within 1 ms for a generated 2-second WAV.",
+        "A file name containing spaces, quotes, semicolons or a leading dash is probed correctly and never interpreted by a shell.",
+        "A missing file, a non-media file and a missing ffprobe binary each return a distinct structured error, never a panic.",
+        "Unit tests parse recorded ffprobe JSON samples checked in under crates/mf-media/tests/data/ so the parser is tested even without ffprobe."
       ],
       "scope_paths": [
         "Cargo.toml",
         "Cargo.lock",
-        "crates/mf-media/",
-        "crates/mf-cli/"
+        "crates/mf-media/"
       ],
-      "test_command": "cargo test -p mf-media -p mf-cli",
-      "expected_deliverable": "PR adding crates/mf-media and `mf probe` / `mf render` CLI commands with cancellation and output-probe tests.",
-      "depends_on": [
-        "MF-Q04",
-        "MF-Q06"
-      ],
+      "test_command": "cargo test -p mf-media",
+      "expected_deliverable": "PR adding crates/mf-media with a typed ffprobe adapter and tests.",
+      "depends_on": [],
+      "network_policy": "restricted",
       "labels": [
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/10",
       "status": "open",
-      "tanduna_task_id": "tsk_bf76fe034b267586da4f869629d4fe9b"
+      "tanduna_task_id": "tsk_e6a74ab7f71801f4f0d0d734472d11f7"
     },
     {
       "id": "MF-Q09",
@@ -244,10 +324,19 @@
       "objective": "Provide a reproducible offline generator producing lawful CC0 synthetic video clips and a separate audio track via FFmpeg so contributors and CI can exercise media workflows without committing binary media.",
       "milestone": "M3",
       "difficulty": "starter",
+      "wave": "W1",
+      "gauntlet": "S",
+      "instructions": [
+        "Write scripts/generate_sample_media.py taking an output directory argument.",
+        "Use only FFmpeg lavfi test sources so the output never depends on random input or the network.",
+        "Document each FFmpeg command and the CC0-1.0 dedication in fixtures/sample-story/PROVENANCE.md.",
+        "Skip the test with an explicit reason when ffmpeg or ffprobe is not installed."
+      ],
       "acceptance_criteria": [
-        "Generator script creates two synthetic video clips and one separate audio track into a caller-supplied temp directory using deterministic FFmpeg filters.",
-        "Provenance file documents exact FFmpeg filter recipes and CC0 public-domain status.",
-        "Automated Python test runs the generator into a temp directory and verifies with ffprobe the expected duration for all three assets, a video stream in each video clip, and an audio stream in the separate audio track.",
+        "`python3 scripts/generate_sample_media.py <out_dir>` writes `media/clip_a.mp4` and `media/clip_b.mp4` (one H.264 video stream each, 35.000 s) and `media/music.wav` (one PCM audio stream, 60.000 s) into the caller-supplied directory, using only deterministic FFmpeg lavfi sources (no random input, no network).",
+        "A provenance file in `fixtures/sample-story/` documents the exact FFmpeg command for each of the three files and states their CC0-1.0 public-domain dedication.",
+        "`tests/test_sample_media.py` runs the generator into a temporary directory and checks with ffprobe each file's name, stream type, codec and duration (within one frame for video and 1 ms for audio of the targets above).",
+        "When `ffmpeg` or `ffprobe` is not on PATH, the test is skipped with an explicit reason instead of failing; the PR description records a run with both present.",
         "No generated media binaries are committed to the repository."
       ],
       "scope_paths": [
@@ -258,38 +347,46 @@
       "test_command": "python3 -B -m unittest tests/test_sample_media.py -v",
       "expected_deliverable": "PR adding scripts/generate_sample_media.py, CC0 provenance docs in fixtures/sample-story/, and tests/test_sample_media.py.",
       "depends_on": [],
+      "network_policy": "none",
       "labels": [
         "quest",
         "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/11",
       "status": "open",
-      "tanduna_task_id": "tsk_2adfce19bee121b3ed41117c3c80d882"
+      "tanduna_task_id": "tsk_d735d3e3b00bd650eaaf59f781492766"
     },
     {
       "id": "MF-Q10",
-      "title": "Bootstrap Tauri 2 + React/TypeScript desktop shell with keyboard timeline and synced preview",
-      "objective": "Create the unprivileged Tauri 2 + React/TypeScript/Vite desktop editor wired to the Rust core with keyboard-accessible timeline editing, reduced-motion support, and synchronized preview that surfaces dropped frames honestly.",
+      "title": "Open a project in a first desktop window (read-only)",
+      "objective": "Creators who do not use a terminal can open a Motion Foundry project and see its timeline in a desktop window. This quest starts the desktop app with a read-only view, keeping the WebView unprivileged: every file read goes through typed Rust commands.",
       "milestone": "M4",
-      "difficulty": "advanced",
+      "difficulty": "intermediate",
+      "wave": "W6",
+      "gauntlet": "M",
+      "instructions": [
+        "Create apps/desktop with React, TypeScript and Vite, and a Tauri 2 shell in apps/desktop/src-tauri; add src-tauri to the workspace exclude list in Cargo.toml so the main Rust CI job needs no WebKit libraries.",
+        "Open a project through one Rust IPC command that loads it with mf_project and returns the same summary as mf inspect --json; the WebView never reads files itself.",
+        "Show tracks and clips as a read-only timeline strip: arrow keys move between clips, the focused clip's details are announced to screen readers, and prefers-reduced-motion disables animation.",
+        "Add Vitest and Testing Library tests and a CI job on ubuntu-latest that runs npm ci, the type check and the tests."
+      ],
       "acceptance_criteria": [
-        "Tauri WebView remains unprivileged and performs all file, probe, and export actions through typed Rust IPC commands.",
-        "Creator can assemble, trim, split, zoom, scroll, and undo/redo the sample sequence via keyboard or pointer.",
-        "Synchronized preview uses mf-render-graph timing and visibly indicates any dropped frame or preview slowdown.",
-        "Reduced-motion mode keeps timeline and preview workflows usable while disabling nonessential UI animations."
+        "npm --prefix apps/desktop test covers rendering the one-minute story summary, keyboard movement between clips and reduced motion.",
+        "The Tauri capability files grant the WebView no filesystem, shell, HTTP or process permissions; a test reads them and fails if any is added.",
+        "cargo test --locked for the workspace is unchanged and does not build the desktop crate.",
+        "The window has no control that changes the project."
       ],
       "scope_paths": [
+        "apps/desktop/",
         "Cargo.toml",
-        "Cargo.lock",
-        "apps/desktop/"
+        ".github/workflows/ci.yml"
       ],
-      "test_command": "npm --prefix apps/desktop test",
-      "expected_deliverable": "PR bootstrapping apps/desktop Tauri 2 + React/TS studio with UI and accessibility tests.",
+      "test_command": "npm --prefix apps/desktop ci && npm --prefix apps/desktop test",
+      "expected_deliverable": "PR adding the read-only desktop window with UI, accessibility and permission tests.",
       "depends_on": [
-        "MF-Q05",
-        "MF-Q07",
-        "MF-Q08"
+        "MF-Q04"
       ],
+      "network_policy": "restricted",
       "labels": [
         "quest",
         "accessibility"
@@ -304,11 +401,20 @@
       "objective": "Build the mf-motion Rust crate evaluating linear, cubic Bezier, and damped spring animation curves over integer rational ticks for transform, opacity, crop, audio gain, and plugin parameters.",
       "milestone": "M5",
       "difficulty": "intermediate",
+      "wave": "W1",
+      "gauntlet": "M",
+      "instructions": [
+        "Create the crates/mf-motion crate and register it in the workspace Cargo.toml.",
+        "Evaluate keyframes from integer ticks on scalar f64 channels.",
+        "Return structured errors for unsorted, duplicate or non-finite keyframes.",
+        "Write the failing boundary tests first."
+      ],
       "acceptance_criteria": [
-        "Keyframe tracks evaluate deterministically from integer rational ticks with identical results across repeated runs.",
-        "Supports hold, linear, cubic Bezier, and damped spring interpolation with explicit settling bounds.",
-        "Rejects unsorted or duplicate-timestamp keyframes and non-finite parameter values with structured errors.",
-        "Unit tests verify exact values before the first keyframe, at each keyframe boundary, mid-segment, and after the final keyframe."
+        "Keyframe tracks evaluate from integer ticks to `f64` values, bit-identical across repeated runs on the same platform.",
+        "Supports hold, linear, cubic Bezier and damped spring interpolation; each spring segment declares a settle time in ticks after which it returns its target value exactly.",
+        "Rejects unsorted or duplicate-timestamp keyframes, non-finite parameter values and cubic Bezier control points with x outside [0, 1], with structured errors.",
+        "Unit tests check values before the first keyframe, at each keyframe, mid-segment and after the final keyframe: exact equality for hold segments and at keyframes, absolute tolerance 1e-9 for linear, cubic Bezier and spring mid-segment values.",
+        "The evaluator works on scalar `f64` channels so transform, opacity, crop, audio gain and plugin parameters share it; tests include an opacity channel and an audio-gain channel."
       ],
       "scope_paths": [
         "Cargo.toml",
@@ -320,42 +426,1955 @@
       "depends_on": [
         "MF-Q03"
       ],
+      "network_policy": "restricted",
       "labels": [
         "quest"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/14",
       "status": "open",
-      "tanduna_task_id": "tsk_e2b932e288a5b8d35bed59b2e3a8ebcd"
+      "tanduna_task_id": "tsk_dd5686d9183f44e8b789e963df3181d5"
     },
     {
       "id": "MF-Q12",
-      "title": "Add mf snapshot and automated video QA lints for AI agents",
-      "objective": "Extend mf-cli with `mf snapshot` (extracting exact PNG frames before, at, and after cuts/titles) and `mf lint --json` detecting black frames, audio clipping, and unintended silence gaps so AI agents can self-verify renders.",
-      "milestone": "M6",
-      "difficulty": "intermediate",
+      "title": "Grab exact frames from a render with mf snapshot",
+      "objective": "You can check a cut by saving the exact frames around it as images, without scrubbing through a video. mf snapshot saves the exact frames before, at and after any moment as PNG files, so people and agents can inspect boundaries without scrubbing through a video.",
+      "milestone": "M3",
+      "difficulty": "starter",
+      "wave": "W6",
+      "gauntlet": "S",
+      "instructions": [
+        "Add mf snapshot <video or project> --at <time> [--around N] --out <dir> to crates/mf-cli.",
+        "For a project, render only the needed frames through mf-export; for a video, extract them with ffmpeg through the job runner.",
+        "Name files by frame index so the order is unambiguous.",
+        "Write the failing integration tests first with per-frame colour sources."
+      ],
       "acceptance_criteria": [
-        "`mf snapshot <project.json> --at <ticks> --out <dir>` extracts exact frames via the narrow ffmpeg adapter without shell interpolation.",
-        "`mf lint --json <video.mp4>` reports structured JSON findings for unexpected black segments, peak audio clipping, and silence gaps using ffprobe/ffmpeg analysis filters.",
-        "Exit code is 0 when no errors are found and non-zero when a configured QA threshold is violated.",
-        "Integration tests cover clean synthetic media (pass) and intentionally black/silent/clipped synthetic fixtures (fail)."
+        "Snapshots at a cut return the last frame of the outgoing clip and the first frame of the incoming clip, identified by their test colours.",
+        "--around 2 returns five frames centred on the requested frame.",
+        "Times are parsed with the shared timecode parser (MF-Q18); times not on a frame boundary are rejected with the nearest valid frames.",
+        "No shell command strings are built."
       ],
       "scope_paths": [
+        "Cargo.toml",
         "Cargo.lock",
-        "crates/mf-media/",
-        "crates/mf-cli/"
+        "crates/mf-cli/",
+        "crates/mf-export/"
       ],
-      "test_command": "cargo test -p mf-media -p mf-cli",
-      "expected_deliverable": "PR adding mf snapshot and mf lint subcommands with synthetic pass/fail integration tests.",
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf snapshot with integration tests.",
       "depends_on": [
-        "MF-Q08",
-        "MF-Q09"
+        "MF-Q37",
+        "MF-Q18"
       ],
+      "network_policy": "restricted",
       "labels": [
-        "quest"
+        "quest",
+        "good first issue"
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/15",
       "status": "open",
-      "tanduna_task_id": "tsk_85c49ecaa3688ece7b7991e64db4a1b0"
+      "tanduna_task_id": "tsk_e33b0477564acf9400c38602f39c59cb"
+    },
+    {
+      "id": "MF-Q13",
+      "title": "Find ffmpeg and ffprobe and refuse versions that are too old",
+      "objective": "You get a clear message, not a silently wrong video, when FFmpeg is missing or too old on your machine. This quest makes Motion Foundry find the right binaries, report their versions and stop with a clear message when they are below the minimum named in ADR-0001.",
+      "milestone": "M3",
+      "difficulty": "starter",
+      "wave": "W1",
+      "gauntlet": "S",
+      "instructions": [
+        "Add a discovery module to crates/mf-media that checks the MF_FFMPEG and MF_FFPROBE environment variables first, then PATH.",
+        "Parse the version line of ffmpeg -version and ffprobe -version.",
+        "Compare against the minimum version stated in docs/adr/0001-architecture-and-plugin-sandbox.md and return a structured error naming the found and required versions.",
+        "Test the version parser with recorded version strings, including distribution builds such as n7.1 and 7.1.1-1ubuntu1."
+      ],
+      "acceptance_criteria": [
+        "Discovery prefers MF_FFMPEG / MF_FFPROBE over PATH, and tests prove it with a fake executable in a temporary directory.",
+        "Version strings from at least five real builds (release, git snapshot, Debian, Homebrew, static build) parse to the right major and minor version.",
+        "A version below the ADR-0001 minimum returns an error that names both versions; a missing binary returns a different error that says how to install it.",
+        "No test needs network access."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "crates/mf-media/"
+      ],
+      "test_command": "cargo test -p mf-media",
+      "expected_deliverable": "PR adding ffmpeg/ffprobe discovery and minimum-version checks to crates/mf-media.",
+      "depends_on": [
+        "MF-Q08"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/19",
+      "status": "open",
+      "tanduna_task_id": "tsk_f2364abb1f26b4e5abbf82b9d28f1171"
+    },
+    {
+      "id": "MF-Q14",
+      "title": "Show a media file's facts with mf probe",
+      "objective": "Before adding a clip, a person or an agent wants to see what a file contains. mf probe prints the duration, streams, frame rate and size of any local file in plain text or JSON, so scripts never have to call ffprobe themselves.",
+      "milestone": "M1",
+      "difficulty": "starter",
+      "wave": "W2",
+      "gauntlet": "S",
+      "instructions": [
+        "Add an mf probe <file> [--json] subcommand to crates/mf-cli using the mf-media adapter.",
+        "Print durations both in ticks and as a readable timecode in the plain-text output.",
+        "Use the same structured error codes as mf validate for missing files and missing ffprobe.",
+        "Write the failing integration test first."
+      ],
+      "acceptance_criteria": [
+        "mf probe --json on a generated clip prints deterministic JSON with duration_ticks, streams[].kind, codec, width, height, frame rate (as a numerator/denominator pair) and sample rate.",
+        "Running mf probe --json twice on the same file prints byte-identical output.",
+        "A missing file exits non-zero with a JSON diagnostic when --json is given.",
+        "Integration tests skip with a clear message when ffmpeg or ffprobe is unavailable."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf probe with plain and JSON output and integration tests.",
+      "depends_on": [
+        "MF-Q04",
+        "MF-Q08"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/20",
+      "status": "open",
+      "tanduna_task_id": "tsk_f2a0ec381fcd41a4cd9e238d2f6c6302"
+    },
+    {
+      "id": "MF-Q15",
+      "title": "Start a new project with mf new",
+      "objective": "You can start a new video project with one command instead of writing a file by hand. mf new creates an empty, valid project with a chosen frame rate, picture size and audio sample rate, so the first step of every video is one command.",
+      "milestone": "M1",
+      "difficulty": "starter",
+      "wave": "W1",
+      "gauntlet": "S",
+      "instructions": [
+        "Add mf new <path> [--fps 30|30000/1001|60|...] [--size 1920x1080] [--sample-rate 48000] [--name ...] to crates/mf-cli.",
+        "Build the project with mf_project types and save it with Project::save_atomic.",
+        "Refuse to overwrite an existing file unless --force is given.",
+        "Write the failing integration tests first."
+      ],
+      "acceptance_criteria": [
+        "mf new creates a project that passes mf validate and reopens byte-identically.",
+        "Unsupported frame rates (for example 24000/1001 at the 60,000 ticks/s timebase) are rejected with a message listing the supported rates.",
+        "An existing file is left untouched without --force, and the command exits non-zero.",
+        "Defaults (30 fps, 1920x1080, 48 kHz) are documented in mf new --help."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf new with integration tests.",
+      "depends_on": [
+        "MF-Q04"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/21",
+      "status": "open",
+      "tanduna_task_id": "tsk_69c0ce32f967e2a0ecc8514840990c40"
+    },
+    {
+      "id": "MF-Q16",
+      "title": "Add a media file to a project with mf import",
+      "objective": "You can add a video or audio file to a project with one command, and its real length and license are recorded for you. mf import probes a file, records its real duration and kind, requires a license so every asset's rights are known, and saves the project safely.",
+      "milestone": "M1",
+      "difficulty": "starter",
+      "wave": "W2",
+      "gauntlet": "S",
+      "instructions": [
+        "Add mf import <project> <media> --license <SPDX or text> [--id <asset id>] [--sha256] to crates/mf-cli.",
+        "Use mf probe's adapter for duration and kind; store the path relative to the project file.",
+        "With --sha256, hash the file and store the digest; generate a stable asset id from the file name when --id is absent.",
+        "Write the failing integration tests first."
+      ],
+      "acceptance_criteria": [
+        "Importing a generated clip adds one asset whose duration_ticks matches mf probe and whose path is relative to the project file.",
+        "Import without --license exits non-zero and leaves the project unchanged.",
+        "Importing the same id twice is rejected; the saved project always passes mf validate.",
+        "--sha256 stores a 64-character lowercase hex digest that matches an independent hash of the file in the test."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf import with integration tests.",
+      "depends_on": [
+        "MF-Q14",
+        "MF-Q15"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/22",
+      "status": "open",
+      "tanduna_task_id": "tsk_5f173f307e8aed8608dbd02471e91768"
+    },
+    {
+      "id": "MF-Q17",
+      "title": "Install FFmpeg in CI so media tests really run",
+      "objective": "Every change to Motion Foundry is tested against real video and audio, so bugs that would break your renders are caught before they ship. This quest installs FFmpeg on the CI runner and makes those tests fail instead of skipping there, so every pull request is checked against real media.",
+      "milestone": "M3",
+      "difficulty": "starter",
+      "wave": "W1",
+      "gauntlet": "S",
+      "instructions": [
+        "Add an FFmpeg install step (apt-get install ffmpeg) to both jobs in .github/workflows/ci.yml.",
+        "Set an environment variable MF_REQUIRE_FFMPEG=1 in CI.",
+        "Teach the Python and Rust test helpers to fail, not skip, when MF_REQUIRE_FFMPEG=1 and ffmpeg or ffprobe is missing.",
+        "Print ffmpeg -version in the CI log."
+      ],
+      "acceptance_criteria": [
+        "CI logs show the installed ffmpeg version on every run.",
+        "With MF_REQUIRE_FFMPEG=1 and no ffmpeg on PATH, the media test helper fails with a message naming the missing binary (shown by a unit test that empties PATH).",
+        "Local runs without the variable still skip cleanly.",
+        "The workflow still runs only on ubuntu-latest and uses no secrets; media tests in later crates (mf-cli, mf-export) adopt MF_REQUIRE_FFMPEG in their own quests."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        ".github/workflows/ci.yml",
+        "tests/",
+        "crates/mf-media/tests/"
+      ],
+      "test_command": "cargo test -p mf-media && python3 -B -m unittest discover -s tests -p \"test_*.py\" -v",
+      "expected_deliverable": "PR installing FFmpeg in CI and turning media-test skips into failures there.",
+      "depends_on": [
+        "MF-Q09",
+        "MF-Q08"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/23",
+      "status": "open",
+      "tanduna_task_id": "tsk_f72085992bda3b3649f893df6bcab747"
+    },
+    {
+      "id": "MF-Q18",
+      "title": "Accept human time formats in every mf command",
+      "objective": "Nobody should have to type 720000 to mean twelve seconds. This quest adds one shared parser so every command accepts timecodes like 00:00:12.500, seconds like 12.5s and frame numbers like f360, all converted exactly to ticks.",
+      "milestone": "M1",
+      "difficulty": "starter",
+      "wave": "W1",
+      "gauntlet": "S",
+      "instructions": [
+        "Add a timecode module to crates/mf-cli that parses HH:MM:SS.mmm, SS.mmm s, frame numbers (fN) and raw ticks (Nt).",
+        "Convert with integer arithmetic only, using the project's frame rate for frame numbers.",
+        "Reject values that do not fall on a frame boundary when a command requires one, and say which nearest frames are valid.",
+        "Write table-driven tests first."
+      ],
+      "acceptance_criteria": [
+        "12.5s, 00:00:12.500 and f375 at 30 fps all parse to 750000 ticks.",
+        "At 30000/1001 fps, f1 parses to exactly 2002 ticks.",
+        "Negative values, values above the 2^53-1 tick cap and malformed input return errors that quote the input.",
+        "The parser has no floating-point arithmetic (checked by a test that parses 1/3-second edge cases exactly)."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding a shared exact timecode parser to mf-cli.",
+      "depends_on": [
+        "MF-Q04"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/24",
+      "status": "open",
+      "tanduna_task_id": "tsk_189780af63a7ad2e531a812f194e3e34"
+    },
+    {
+      "id": "MF-Q19",
+      "title": "Place clips on the timeline with mf edit add-clip",
+      "objective": "You can put a clip on the timeline at the exact time you want from the terminal, and the tool refuses overlaps instead of corrupting the edit. mf edit add-clip puts an imported asset on a track at a chosen time, using the timeline engine so overlaps and bounds are always checked.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W2",
+      "gauntlet": "S",
+      "instructions": [
+        "Add mf edit add-clip <project> --asset <id> --track <id> --at <time> [--in <time>] [--out <time>] to crates/mf-cli.",
+        "Call the mf-timeline import operation; parse times with the shared timecode parser.",
+        "Save with Project::save_atomic only after the operation succeeds.",
+        "Write the failing integration tests first."
+      ],
+      "acceptance_criteria": [
+        "Adding the two sample clips and the music bed reproduces the clip layout of fixtures/projects/one-minute-story.valid.json.",
+        "An overlap, an unknown asset or a source range outside the asset fails with a non-zero exit and leaves the file byte-identical.",
+        "--json prints the new clip id and its timeline range in ticks.",
+        "The saved project always passes mf validate."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf edit add-clip with integration tests.",
+      "depends_on": [
+        "MF-Q05",
+        "MF-Q16",
+        "MF-Q18"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/25",
+      "status": "open",
+      "tanduna_task_id": "tsk_83a464868f143d41c138ec9d5b23bd8e"
+    },
+    {
+      "id": "MF-Q20",
+      "title": "Trim and split clips with mf edit",
+      "objective": "You can trim and split clips from the terminal with frame-exact results. These commands expose the timeline engine's exact trim and split from the terminal, so an agent can tighten a cut without opening an editor.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W2",
+      "gauntlet": "S",
+      "instructions": [
+        "Add mf edit trim <project> --clip <id> [--in <time>] [--out <time>] and mf edit split <project> --clip <id> --at <time>.",
+        "Use mf-timeline operations only; do not duplicate their checks in the CLI.",
+        "Print the resulting clip ids and ranges with --json.",
+        "Write the failing integration tests first."
+      ],
+      "acceptance_criteria": [
+        "Trimming beyond the source asset's length or to zero length fails and leaves the file unchanged.",
+        "Splitting at a clip's exact start or end is rejected; splitting inside produces two clips whose ranges add up exactly to the original.",
+        "A split clip that holds a crossfade keeps the crossfade attached to the correct half.",
+        "Every saved result passes mf validate."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf edit trim and mf edit split with integration tests.",
+      "depends_on": [
+        "MF-Q19"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/26",
+      "status": "open",
+      "tanduna_task_id": "tsk_a9fbc2fee50e8aaa9081cbd1a8e467fa"
+    },
+    {
+      "id": "MF-Q21",
+      "title": "Move, reorder and delete clips with mf edit",
+      "objective": "You can move and delete clips without leaving broken transitions behind. These commands do that through the timeline engine and refuse any change that would leave a crossfade pointing at nothing.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W2",
+      "gauntlet": "S",
+      "instructions": [
+        "Add mf edit move <project> --clip <id> --to <time> [--track <id>] and mf edit delete <project> --clip <id> [--with-transitions].",
+        "Without --with-transitions, deleting a clip that a crossfade uses is refused and the crossfade is named.",
+        "Use mf-timeline operations; print results with --json.",
+        "Write the failing integration tests first."
+      ],
+      "acceptance_criteria": [
+        "Moving a clip onto another clip fails and leaves the file unchanged.",
+        "Deleting a clip used by a crossfade fails without --with-transitions and succeeds with it, removing the crossfade too.",
+        "Moving a clip to another track of the wrong kind (video clip onto an audio track) is rejected.",
+        "Every saved result passes mf validate."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf edit move and mf edit delete with integration tests.",
+      "depends_on": [
+        "MF-Q19"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/27",
+      "status": "open",
+      "tanduna_task_id": "tsk_d59cbdd4937b5ce738809e3bd3844637"
+    },
+    {
+      "id": "MF-Q22",
+      "title": "Add titles and crossfades with mf edit",
+      "objective": "You can add a title and a crossfade between scenes from the terminal. These commands add a title overlay and a crossfade from the terminal, with the same handle checks the engine uses, so an agent can finish the one-minute story without hand-editing JSON.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W2",
+      "gauntlet": "S",
+      "instructions": [
+        "Add mf edit add-title <project> --plugin <id> --at <time> --duration <time> [--param key=value ...] and mf edit add-crossfade <project> --between <clip> <clip> --duration <time>.",
+        "Store title parameters as given; plugin validation arrives with the plugin host later.",
+        "Reuse the project's centred-crossfade handle rules and report the short handle by clip id.",
+        "Write the failing integration tests first."
+      ],
+      "acceptance_criteria": [
+        "Adding the title and the crossfade to the sample edit built with mf edit add-clip reproduces the titles and transitions of fixtures/projects/one-minute-story.valid.json.",
+        "A crossfade longer than the available handles fails and names the clip whose handle is too short.",
+        "A crossfade between clips that are not adjacent on the same video track is rejected.",
+        "Every saved result passes mf validate."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf edit add-title and mf edit add-crossfade with integration tests.",
+      "depends_on": [
+        "MF-Q19"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/28",
+      "status": "open",
+      "tanduna_task_id": "tsk_7b38adda14a078a928c984c8247a333c"
+    },
+    {
+      "id": "MF-Q23",
+      "title": "Set volume, mute and fades with mf edit",
+      "objective": "You can set clip and master volume, mute and fades from the terminal. These commands set clip and master volume, mute and fade lengths from the terminal, within the limits the project format already enforces.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W2",
+      "gauntlet": "S",
+      "instructions": [
+        "Add mf edit audio <project> [--clip <id> | --master] [--gain-db <n>] [--mute|--unmute] [--fade-in <time>] [--fade-out <time>].",
+        "Store values exactly as the schema expects and reject out-of-range gains with the allowed range in the message.",
+        "Reject fades whose sum exceeds the clip length.",
+        "Write the failing integration tests first."
+      ],
+      "acceptance_criteria": [
+        "Setting the values of fixtures/projects/one-minute-story.valid.json reproduces its audio settings exactly.",
+        "A gain outside the schema range fails and leaves the file unchanged.",
+        "Fade-in plus fade-out longer than the clip is rejected with both values in the message.",
+        "Every saved result passes mf validate."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf edit audio with integration tests.",
+      "depends_on": [
+        "MF-Q19"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/29",
+      "status": "open",
+      "tanduna_task_id": "tsk_826ef3aefc740239d97e31fb17aaa293"
+    },
+    {
+      "id": "MF-Q24",
+      "title": "Preview every edit before saving with --dry-run",
+      "objective": "You can see exactly what an edit would change before it touches your project. --dry-run makes every mf edit command print exactly what it would change, as a JSON patch, without touching the file.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W3",
+      "gauntlet": "S",
+      "instructions": [
+        "Add a global --dry-run flag to every mf edit subcommand.",
+        "Compute the change by applying the edit in memory and diffing the canonical JSON before and after as an RFC 6902 JSON Patch.",
+        "Print the patch to stdout and never write the project file.",
+        "Write the failing integration tests first."
+      ],
+      "acceptance_criteria": [
+        "For every mf edit subcommand, --dry-run leaves the project file byte-identical (checked by hash).",
+        "Applying the printed patch to the original project with an independent JSON Patch implementation in the test yields exactly the file the same command writes without --dry-run.",
+        "A failing edit with --dry-run prints the same diagnostic and exit code as without it.",
+        "The patch output is deterministic across runs."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding --dry-run JSON Patch previews to mf edit.",
+      "depends_on": [
+        "MF-Q20",
+        "MF-Q21",
+        "MF-Q22",
+        "MF-Q23"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/30",
+      "status": "open",
+      "tanduna_task_id": "tsk_3f560e7874bde67aeedbcfceb0175dbb"
+    },
+    {
+      "id": "MF-Q25",
+      "title": "Compute the exact audio mix at any moment",
+      "objective": "The mix you hear in preview is exactly the mix in the exported file. This quest adds the audio part of the render plan: for any sample it gives the exact gain of every clip and of the master, so preview and export play the same mix.",
+      "milestone": "M2",
+      "difficulty": "intermediate",
+      "wave": "W3",
+      "gauntlet": "M",
+      "instructions": [
+        "Add audio mix nodes to crates/mf-render-graph: per-clip gain envelopes (gain, mute, linear fade-in and fade-out) and a master envelope.",
+        "Expose gain_at(sample_index) using integer sample positions at the project sample rate.",
+        "Document the fade curve and the dB-to-linear conversion in the crate docs.",
+        "Write the failing tests first at samples before, at and after every fade and cut boundary."
+      ],
+      "acceptance_criteria": [
+        "Gains at the first and last sample of every fade match the documented curve exactly (0 at the silent end, full gain at the other).",
+        "A muted clip contributes 0 at every sample; the master gain multiplies every clip.",
+        "Results are identical across repeated runs and independent of evaluation order.",
+        "The one-minute story's audio plan serializes to deterministic canonical JSON."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "crates/mf-render-graph/"
+      ],
+      "test_command": "cargo test -p mf-render-graph",
+      "expected_deliverable": "PR adding audio mix envelopes to mf-render-graph.",
+      "depends_on": [
+        "MF-Q06"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/31",
+      "status": "open",
+      "tanduna_task_id": "tsk_3c6146c9a126aece8de8ad2e86dc2d3d"
+    },
+    {
+      "id": "MF-Q26",
+      "title": "Place animated titles in the render plan",
+      "objective": "Your titles appear on exactly the frames you chose, in preview and export alike. This quest adds title layers to the render plan, with their time window, plugin and parameters, so renderers know exactly when to draw each title and with what settings.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W3",
+      "gauntlet": "S",
+      "instructions": [
+        "Add title overlay nodes to crates/mf-render-graph with start, end, layer order, plugin id and parameters.",
+        "Convert each title's window to exact frame indices at the project frame rate.",
+        "Keep parameters as canonical sorted JSON so plans stay byte-stable.",
+        "Write the failing tests first."
+      ],
+      "acceptance_criteria": [
+        "The one-minute story's title appears in the plan with the exact first and last frame indices.",
+        "Two overlapping titles keep a stable, documented layer order.",
+        "A title extending past the end of the timeline is refused with a clear diagnostic.",
+        "Compiling twice gives byte-identical output."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "crates/mf-render-graph/"
+      ],
+      "test_command": "cargo test -p mf-render-graph",
+      "expected_deliverable": "PR adding title overlay nodes to mf-render-graph.",
+      "depends_on": [
+        "MF-Q06"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/32",
+      "status": "open",
+      "tanduna_task_id": "tsk_d412c567c05a167497a7ea9e86d801ed"
+    },
+    {
+      "id": "MF-Q27",
+      "title": "Print the render plan with mf graph",
+      "objective": "You, or your AI agent, can read exactly what will be rendered, frame by frame, before rendering anything. mf graph prints the compiled plan as JSON or as a readable summary.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W3",
+      "gauntlet": "S",
+      "instructions": [
+        "Add mf graph <project> [--json] to crates/mf-cli using mf-render-graph.",
+        "The plain-text form lists segments with timecodes, crossfades with both sources, titles and audio fades.",
+        "Return the validation diagnostics of mf validate for an invalid project.",
+        "Write the failing integration tests first."
+      ],
+      "acceptance_criteria": [
+        "mf graph --json on the one-minute story prints exactly the canonical JSON of mf-render-graph.",
+        "Two runs print byte-identical output.",
+        "An invalid project exits non-zero with the same diagnostic codes as mf validate.",
+        "The plain-text output names every clip and crossfade in timeline order."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf graph with integration tests.",
+      "depends_on": [
+        "MF-Q06",
+        "MF-Q25",
+        "MF-Q26",
+        "MF-Q04"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/33",
+      "status": "open",
+      "tanduna_task_id": "tsk_caad8f9f790f11a3b10420499ab0d992"
+    },
+    {
+      "id": "MF-Q28",
+      "title": "Lock the one-minute story's render plan with a golden file",
+      "objective": "Your projects keep rendering the same way after updates, because any change to the render plan is caught in review. This quest checks in the expected plan of the one-minute story and fails the build when the compiler's output differs.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W3",
+      "gauntlet": "S",
+      "instructions": [
+        "Add fixtures/render-graph/one-minute-story.graph.json produced by mf-render-graph.",
+        "Add a test that compiles the story and compares bytes with the golden file, printing a readable diff on mismatch.",
+        "Add an explicit update path (an environment variable such as MF_UPDATE_GOLDEN=1) and document it in the test file.",
+        "Do not change the compiler in this quest."
+      ],
+      "acceptance_criteria": [
+        "The test passes on main and fails with a readable diff when any segment, gain or title window changes.",
+        "The golden file is canonical JSON with a trailing newline.",
+        "Running the update path twice produces no change.",
+        "The golden file covers video segments, the crossfade, the title and the audio envelopes."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "fixtures/render-graph/",
+        "crates/mf-render-graph/tests/"
+      ],
+      "test_command": "cargo test -p mf-render-graph",
+      "expected_deliverable": "PR adding the golden render plan for the one-minute story.",
+      "depends_on": [
+        "MF-Q25",
+        "MF-Q26"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/34",
+      "status": "open",
+      "tanduna_task_id": "tsk_b175a41c48a3ebb504ffb876485ae547"
+    },
+    {
+      "id": "MF-Q29",
+      "title": "Describe each plugin with a checked manifest",
+      "objective": "You can see who made a plugin, under which license, and which settings it accepts before it runs. This quest defines the manifest file every plugin ships with and checks it strictly.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W4",
+      "gauntlet": "S",
+      "instructions": [
+        "Define plugin.json in crates/mf-plugin: id, version, engine compatibility range, entry module, parameters (name, type, default, range) and license and provenance fields.",
+        "Validate manifests with clear errors; refuse unknown fields.",
+        "Validate a title's parameters against the manifest before running the plugin.",
+        "Write the failing tests first with good and bad manifests under crates/mf-plugin/tests/manifests/."
+      ],
+      "acceptance_criteria": [
+        "A manifest missing a license or provenance field is refused, naming the field.",
+        "An engine range that excludes the running engine version is refused.",
+        "Parameters outside their declared range or of the wrong type are refused before any plugin code runs.",
+        "Valid manifests round-trip to identical canonical JSON."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "crates/mf-plugin/"
+      ],
+      "test_command": "cargo test -p mf-plugin",
+      "expected_deliverable": "PR adding the plugin manifest format and validation.",
+      "depends_on": [
+        "MF-Q07"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/35",
+      "status": "open",
+      "tanduna_task_id": "tsk_9f47277cd930623c0ac92943b7d5811a"
+    },
+    {
+      "id": "MF-Q30",
+      "title": "Prove hostile plugins are stopped",
+      "objective": "A plugin that tries to read your files, use the network or hang your computer is stopped, and tests prove it. This quest adds a set of deliberately hostile test plugins and proves each one is stopped with a clear error.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W4",
+      "gauntlet": "S",
+      "instructions": [
+        "Write hostile modules in WebAssembly text format under crates/mf-plugin/tests/hostile/: endless loop, memory bomb, oversized output buffer, wrong buffer size, trap, and imports of filesystem, socket and process functions.",
+        "Assert the exact structured error for each.",
+        "Run each hostile module in a fresh host and confirm the host stays usable afterwards.",
+        "Do not change the host's limits unless a test shows a real gap; report any gap in the PR."
+      ],
+      "acceptance_criteria": [
+        "Every hostile module fails with its documented error kind and never crashes the test process.",
+        "After each failure, a well-behaved module still renders correctly in a new instance.",
+        "The test suite finishes in under 30 seconds on the CI runner.",
+        "The list of hostile cases is documented in crates/mf-plugin/ABI.md."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "crates/mf-plugin/"
+      ],
+      "test_command": "cargo test -p mf-plugin",
+      "expected_deliverable": "PR adding hostile-plugin tests to mf-plugin.",
+      "depends_on": [
+        "MF-Q07"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/36",
+      "status": "open",
+      "tanduna_task_id": "tsk_b17d82dd917f2ee67f9208eef2cf7b80"
+    },
+    {
+      "id": "MF-Q31",
+      "title": "Ship the first animated title plugin: lower third",
+      "objective": "You get a ready-made lower-third title (a name bar that slides in near the bottom of the frame), the most common title in product videos. This quest builds it as the first real plugin, compiled from Rust to WebAssembly, with text, colours, position and timing as settings.",
+      "milestone": "M2",
+      "difficulty": "intermediate",
+      "wave": "W4",
+      "gauntlet": "M",
+      "instructions": [
+        "Create packs/title-lower-third/ as a Rust crate built for wasm32-unknown-unknown, excluded from the default workspace build.",
+        "Draw the bar and text with a bundled font that has a documented open license; record the font's source and license in packs/title-lower-third/PROVENANCE.md.",
+        "Animate the slide-in and slide-out from the frame index and frame count only.",
+        "Add a plugin.json manifest and a host-side test in crates/mf-plugin/tests/ that builds the pack and renders frames.",
+        "Add the wasm32-unknown-unknown target to the Rust job's toolchain step in .github/workflows/ci.yml; locally, skip the pack test with an explicit message when the target is not installed."
+      ],
+      "acceptance_criteria": [
+        "The test renders the first, middle and last frames, and their hashes match checked-in expected hashes.",
+        "Changing text, colour or position parameters changes the output; unchanged parameters give byte-identical frames.",
+        "The pack's manifest passes manifest validation and declares its license.",
+        "No core crate other than test files changes."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "packs/title-lower-third/",
+        "crates/mf-plugin/tests/",
+        ".github/workflows/ci.yml"
+      ],
+      "test_command": "cargo test -p mf-plugin",
+      "expected_deliverable": "PR adding the lower-third title plugin and its host tests.",
+      "depends_on": [
+        "MF-Q29"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/37",
+      "status": "open",
+      "tanduna_task_id": "tsk_73dd3a3fa06f02cb0194b18872b97fef"
+    },
+    {
+      "id": "MF-Q32",
+      "title": "Ship a second title plugin without touching the engine",
+      "objective": "You get a second title style, a centred headline, and proof that new styles can be added without changing the engine. This quest adds a centred headline title as a second plugin and proves it with tests, changing nothing in the engine.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W4",
+      "gauntlet": "S",
+      "instructions": [
+        "Create packs/title-headline/ following the lower-third pack's layout.",
+        "Animate a fade and scale-in from frame index and frame count only.",
+        "Add its manifest, provenance file and a host-side render test with expected frame hashes.",
+        "Touch no file outside packs/title-headline/ and crates/mf-plugin/tests/."
+      ],
+      "acceptance_criteria": [
+        "The headline pack renders deterministic frames whose hashes match the checked-in values.",
+        "The PR diff contains no change to any crates/*/src file.",
+        "Its manifest passes validation and declares license and provenance.",
+        "Both title packs render in the same test run without interfering with each other."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "packs/title-headline/",
+        "crates/mf-plugin/tests/"
+      ],
+      "test_command": "cargo test -p mf-plugin",
+      "expected_deliverable": "PR adding the headline title plugin.",
+      "depends_on": [
+        "MF-Q31"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/38",
+      "status": "open",
+      "tanduna_task_id": "tsk_2be334b6ec3f448f5b3698adc9003637"
+    },
+    {
+      "id": "MF-Q33",
+      "title": "Check a plugin before using it with mf plugin check",
+      "objective": "If you write a plugin, one command tells you whether it is valid, repeatable and within its limits. mf plugin check validates the manifest, runs sample frames twice and reports whether the output is identical and within the limits.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W4",
+      "gauntlet": "S",
+      "instructions": [
+        "Add mf plugin check <pack dir> [--json] to crates/mf-cli using mf-plugin.",
+        "Validate the manifest, render the first, middle and last frames twice with default parameters, and compare the bytes.",
+        "Report fuel and memory used per frame.",
+        "Write the failing integration tests first, using small test modules rather than building the title packs."
+      ],
+      "acceptance_criteria": [
+        "A valid deterministic test plugin passes with exit code 0 and a JSON report listing frame hashes and resource use.",
+        "A plugin whose output changes between runs fails and names the differing frame.",
+        "An invalid manifest fails with the same error kinds as mf-plugin.",
+        "Output is deterministic across runs."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf plugin check with integration tests.",
+      "depends_on": [
+        "MF-Q29",
+        "MF-Q04"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/39",
+      "status": "open",
+      "tanduna_task_id": "tsk_18109a10350fccd14eed5ff39e718d87"
+    },
+    {
+      "id": "MF-Q34",
+      "title": "Run FFmpeg safely with progress and clean cancellation",
+      "objective": "Long renders show progress and stop cleanly when you cancel, without leaving a broken file. This quest adds the job runner every export uses: it starts ffmpeg with an argument list, reports clear states, and on cancel stops ffmpeg and leaves no half-written file.",
+      "milestone": "M3",
+      "difficulty": "intermediate",
+      "wave": "W5",
+      "gauntlet": "M",
+      "instructions": [
+        "Add a job module to crates/mf-media: queued, rendering, muxing, completed, cancelled and failed states.",
+        "Start ffmpeg with an explicit argument list and -progress pipe output; parse progress into frames done and ticks done.",
+        "On cancel, terminate the child, wait for it and remove the temporary output file.",
+        "Write output to a temporary sibling file and rename atomically only on success."
+      ],
+      "acceptance_criteria": [
+        "A test render of a generated 3-second clip passes through queued, rendering and completed, in order.",
+        "Cancelling mid-render ends in the cancelled state within 2 seconds, with no child process left and no file at the final path.",
+        "A failing ffmpeg run ends in failed with the last lines of ffmpeg's error output.",
+        "No code path builds a shell command string."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "crates/mf-media/"
+      ],
+      "test_command": "cargo test -p mf-media",
+      "expected_deliverable": "PR adding the ffmpeg job runner with progress and cancellation.",
+      "depends_on": [
+        "MF-Q13"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/40",
+      "status": "open",
+      "tanduna_task_id": "tsk_9d6083afecb446da393d1a15b7844497"
+    },
+    {
+      "id": "MF-Q35",
+      "title": "Turn the video render plan into an exact FFmpeg filter graph",
+      "objective": "Your exported video shows exactly the cuts and crossfades you planned, on the exact frames. This quest translates the video part of the render plan (cuts and crossfades) into an FFmpeg filter graph that lands on exactly the planned frames.",
+      "milestone": "M3",
+      "difficulty": "intermediate",
+      "wave": "W5",
+      "gauntlet": "M",
+      "instructions": [
+        "Create the crates/mf-export crate (depending on mf-render-graph and mf-media) and register it in the workspace Cargo.toml.",
+        "Translate segments into trim, setpts, scale, fps and xfade filters with frame-exact boundaries.",
+        "Return the filter graph and argument list as data so tests can inspect them without running ffmpeg.",
+        "Add a test that renders a short generated two-clip project and checks frame counts with ffprobe."
+      ],
+      "acceptance_criteria": [
+        "The generated filter graph for the one-minute story is deterministic and checked against a golden text file.",
+        "A rendered two-clip test with a crossfade has exactly the planned number of frames.",
+        "Frames just before, inside and just after the crossfade match the expected source frames (checked with per-frame colour sources).",
+        "No path is ever placed inside a filter string unescaped; inputs are passed as -i arguments."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-export/"
+      ],
+      "test_command": "cargo test -p mf-export",
+      "expected_deliverable": "PR adding crates/mf-export with the video filter graph translation.",
+      "depends_on": [
+        "MF-Q06",
+        "MF-Q34"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/41",
+      "status": "open",
+      "tanduna_task_id": "tsk_64687f65fd0171e7cca0e074e8761ef0"
+    },
+    {
+      "id": "MF-Q36",
+      "title": "Turn the audio mix into FFmpeg audio filters",
+      "objective": "Your exported video sounds exactly like the mix you set. This quest translates clip gains, mutes, fades and the master gain into FFmpeg audio filters and checks the result by measuring the rendered audio.",
+      "milestone": "M3",
+      "difficulty": "starter",
+      "wave": "W5",
+      "gauntlet": "S",
+      "instructions": [
+        "Add audio translation to crates/mf-export: per-clip volume, afade and adelay filters, amix with normalisation off, and a master volume.",
+        "Resample every input to the project sample rate.",
+        "Return the audio filter graph as data for golden-file tests.",
+        "Add a test that renders generated tones and measures levels with ffmpeg's astats filter."
+      ],
+      "acceptance_criteria": [
+        "Measured RMS level in the middle of a clip matches the planned gain within 0.1 dB.",
+        "A muted clip measures as digital silence over its span.",
+        "Fade-in and fade-out start and end within one audio frame of the plan.",
+        "The audio filter graph for the one-minute story matches a golden text file."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "crates/mf-export/"
+      ],
+      "test_command": "cargo test -p mf-export",
+      "expected_deliverable": "PR adding audio filter translation to mf-export.",
+      "depends_on": [
+        "MF-Q25",
+        "MF-Q35"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/42",
+      "status": "open",
+      "tanduna_task_id": "tsk_cfe95f675cc2ebc05aa9d5570e527c6e"
+    },
+    {
+      "id": "MF-Q37",
+      "title": "Render a project to MP4 with mf render",
+      "objective": "You can turn a project into a playable MP4 with one command. mf render turns a project into a playable MP4 using the approved profile, shows progress, and can be stopped with Ctrl-C without leaving a broken file behind.",
+      "milestone": "M3",
+      "difficulty": "starter",
+      "wave": "W5",
+      "gauntlet": "S",
+      "instructions": [
+        "Add mf render <project> -o <file.mp4> [--json-progress] to crates/mf-cli using mf-export and the job runner.",
+        "Use the MP4 profile from ADR-0001 (H.264 video, AAC audio).",
+        "Handle Ctrl-C by cancelling the job and exiting with a documented code.",
+        "Write the failing integration test first, rendering a short generated project."
+      ],
+      "acceptance_criteria": [
+        "Rendering a generated 5-second two-clip project produces an MP4 that ffprobe reports with the planned duration, frame rate, size and one audio stream.",
+        "--json-progress prints one JSON line per progress update with frames done and total.",
+        "Sending SIGINT during a render exits with the documented code and leaves no file at the output path.",
+        "An invalid project fails before ffmpeg starts, with mf validate's diagnostics."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/",
+        "crates/mf-export/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf render with integration tests.",
+      "depends_on": [
+        "MF-Q35",
+        "MF-Q36"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/43",
+      "status": "open",
+      "tanduna_task_id": "tsk_ce87eef7dc3f1ab3940593f4e77d52a9"
+    },
+    {
+      "id": "MF-Q38",
+      "title": "Draw plugin titles into the rendered video",
+      "objective": "Animated titles appear in your exported video on exactly the planned frames. This quest streams frames drawn by a title plugin into FFmpeg and lays them over the picture at exactly the planned frames.",
+      "milestone": "M3",
+      "difficulty": "intermediate",
+      "wave": "W5",
+      "gauntlet": "M",
+      "instructions": [
+        "In crates/mf-export, render each title's frames with mf-plugin and stream them as raw RGBA into ffmpeg through a pipe input.",
+        "Overlay them with the overlay filter enabled only on the title's frame window.",
+        "Keep memory bounded by streaming frame by frame.",
+        "Add a test that renders a short project with the lower-third title and checks frames inside and outside the title window."
+      ],
+      "acceptance_criteria": [
+        "Frames inside the title window differ from the same frames rendered without the title; frames outside are identical.",
+        "The first and last title frames land on the planned frame indices exactly.",
+        "Peak memory during the test does not grow with the title's length (checked with a 300-frame title).",
+        "A plugin that fails mid-render cancels the job and leaves no output file."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "crates/mf-export/",
+        "crates/mf-cli/tests/"
+      ],
+      "test_command": "cargo test -p mf-export",
+      "expected_deliverable": "PR adding plugin title overlays to the render.",
+      "depends_on": [
+        "MF-Q31",
+        "MF-Q26",
+        "MF-Q37"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/44",
+      "status": "open",
+      "tanduna_task_id": "tsk_96bb2c73fd88efea1c481f688d4c0e80"
+    },
+    {
+      "id": "MF-Q39",
+      "title": "Check every render before calling it done",
+      "objective": "You never receive a video file that silently differs from your project: every render is checked before it is delivered. This quest probes the output before the final rename and refuses to deliver a file whose duration, frame rate, size or streams differ from the plan.",
+      "milestone": "M3",
+      "difficulty": "starter",
+      "wave": "W5",
+      "gauntlet": "S",
+      "instructions": [
+        "After ffmpeg finishes, probe the temporary output with mf-media.",
+        "Compare duration (within one frame), frame rate, size, video codec and audio stream presence against the plan and the export profile.",
+        "On mismatch, delete the temporary file and fail with a report of each difference.",
+        "Write the failing tests first with a deliberately wrong export setting."
+      ],
+      "acceptance_criteria": [
+        "A correct render passes and is renamed into place.",
+        "A render with a forced wrong frame rate is refused, the report names the frame rate, and no file exists at the output path.",
+        "The verification report is included in mf render --json-progress's final line.",
+        "Verification adds no shell calls."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "crates/mf-export/",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-export -p mf-cli",
+      "expected_deliverable": "PR adding post-render verification.",
+      "depends_on": [
+        "MF-Q37"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/45",
+      "status": "open",
+      "tanduna_task_id": "tsk_1a4a88b8bf6b64bd54007ff0f468dfd3"
+    },
+    {
+      "id": "MF-Q40",
+      "title": "Render the one-minute story in CI on every change",
+      "objective": "Every change to Motion Foundry is proven by rendering a real one-minute video, so an update cannot break the basic workflow unnoticed. This quest adds a CI job that generates the sample media, builds the story with mf commands, renders it and checks the result.",
+      "milestone": "M3",
+      "difficulty": "starter",
+      "wave": "W6",
+      "gauntlet": "S",
+      "instructions": [
+        "Add an end-to-end job to .github/workflows/ci.yml on ubuntu-latest that installs FFmpeg and the wasm32 target.",
+        "Generate sample media with scripts/generate_sample_media.py, then build the story with mf new, mf import and mf edit commands in scripts/e2e_one_minute_story.sh using arrays, not string evaluation.",
+        "Render with mf render and check duration, streams and size with mf probe --json.",
+        "Upload the MP4 as a short-lived workflow artifact."
+      ],
+      "acceptance_criteria": [
+        "The job passes on the PR and fails if the rendered duration differs from 60 seconds by more than one frame.",
+        "The script uses set -euo pipefail and never evaluates strings as commands.",
+        "The project built by the script passes mf validate and matches fixtures/projects/one-minute-story.valid.json in structure (same tracks, clips, title and crossfade).",
+        "The job uses no secrets."
+      ],
+      "scope_paths": [
+        ".github/workflows/ci.yml",
+        "scripts/e2e_one_minute_story.sh"
+      ],
+      "test_command": "bash scripts/e2e_one_minute_story.sh",
+      "expected_deliverable": "PR adding the end-to-end one-minute story render to CI.",
+      "depends_on": [
+        "MF-Q37",
+        "MF-Q38",
+        "MF-Q22",
+        "MF-Q23",
+        "MF-Q09",
+        "MF-Q17"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/46",
+      "status": "open",
+      "tanduna_task_id": "tsk_1fb97ebbe6dbb9d36b404a220fa6e363"
+    },
+    {
+      "id": "MF-Q41",
+      "title": "Catch broken renders automatically with mf lint",
+      "objective": "Black frames, clipped sound and unwanted silence are found for you, with their times, before anyone watches the video. mf lint scans a rendered video and reports each problem with its time, so an agent can fix its own edit before a person watches it.",
+      "milestone": "M3",
+      "difficulty": "intermediate",
+      "wave": "W6",
+      "gauntlet": "M",
+      "instructions": [
+        "Add mf lint <video> [--json] [--config <file>] to crates/mf-cli.",
+        "Detect black segments (blackdetect), silence gaps (silencedetect) and clipping (astats peak at or above -0.1 dBFS) through the job runner.",
+        "Report findings with start and end in ticks and timecode; exit non-zero when an error-level finding exists.",
+        "Write the failing tests first using generated clean, black, silent and clipped media."
+      ],
+      "acceptance_criteria": [
+        "Clean generated media passes with exit code 0 and an empty findings list.",
+        "Generated black, silent and clipped sections are each reported within one frame (video) or 10 ms (audio) of their true position.",
+        "Thresholds can be changed in a config file and the defaults are documented in --help.",
+        "JSON output is deterministic."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf lint with integration tests.",
+      "depends_on": [
+        "MF-Q37"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/47",
+      "status": "open",
+      "tanduna_task_id": "tsk_e157d85498f1024c7b5210eb922a95af"
+    },
+    {
+      "id": "MF-Q42",
+      "title": "Reconnect moved media with mf relink",
+      "objective": "A project whose media folder moved opens and renders again after one command. mf relink finds missing files by name and checksum in a folder you point it to and updates the project safely, so a moved project opens and renders again.",
+      "milestone": "M1",
+      "difficulty": "starter",
+      "wave": "W6",
+      "gauntlet": "S",
+      "instructions": [
+        "Add mf relink <project> --search <dir> [--dry-run] [--json] to crates/mf-cli.",
+        "For each missing asset, search by file name, then confirm with sha256 when the asset has one.",
+        "Refuse ambiguous matches and list the candidates.",
+        "Save with Project::save_atomic only when at least one asset was relinked."
+      ],
+      "acceptance_criteria": [
+        "After moving the sample media to a new folder, mf relink restores every path and the project passes mf validate --check-media (provided by MF-Q04 in wave 1).",
+        "A file with the right name but a different sha256 is not used.",
+        "Two candidates with the same name and no checksum are reported as ambiguous and nothing changes.",
+        "--dry-run never writes the file."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf relink with integration tests.",
+      "depends_on": [
+        "MF-Q04",
+        "MF-Q16"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/48",
+      "status": "open",
+      "tanduna_task_id": "tsk_24e8c19a070e243f9b999e32238396b8"
+    },
+    {
+      "id": "MF-Q43",
+      "title": "Prove that rendering twice gives the same video",
+      "objective": "Rendering the same project twice gives you the same video, so teams can review videos like code. This quest renders the same project twice and compares decoded frames and audio samples, and documents exactly what is and is not guaranteed.",
+      "milestone": "M3",
+      "difficulty": "starter",
+      "wave": "W6",
+      "gauntlet": "S",
+      "instructions": [
+        "Add a test in crates/mf-export/tests/ that renders a short generated project twice into separate files.",
+        "Compare decoded frame hashes (ffmpeg framemd5) and audio sample hashes, not container bytes.",
+        "Write docs/reproducible-renders.md stating the guarantee: same inputs, same FFmpeg version, same engine version give identical decoded frames and samples.",
+        "Fail with the first differing frame index when outputs differ."
+      ],
+      "acceptance_criteria": [
+        "Two renders of the same project produce identical framemd5 and audio hash lists.",
+        "Changing one title parameter changes the hashes of exactly the title's frames and no others.",
+        "docs/reproducible-renders.md names the conditions of the guarantee and what is not covered (container metadata, different FFmpeg builds).",
+        "The test runs in CI in under two minutes."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "crates/mf-export/tests/",
+        "docs/reproducible-renders.md"
+      ],
+      "test_command": "cargo test -p mf-export",
+      "expected_deliverable": "PR adding the repeatable-render test and its documentation.",
+      "depends_on": [
+        "MF-Q38"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/49",
+      "status": "open",
+      "tanduna_task_id": "tsk_326fe59f3d8e6652b92717c46b10dce0"
+    },
+    {
+      "id": "MF-Q44",
+      "title": "Write the first-video tutorial",
+      "objective": "A newcomer should get from install to a finished video in ten minutes. This quest writes the tutorial that walks through generating sample media, building the one-minute story with mf commands and rendering it, with every command checked in CI.",
+      "milestone": "M3",
+      "difficulty": "starter",
+      "wave": "W6",
+      "gauntlet": "S",
+      "instructions": [
+        "Write docs/tutorials/first-video.md: install, generate sample media, mf new, mf import, mf edit, mf graph, mf render, mf lint.",
+        "Keep commands in fenced blocks that scripts/e2e_one_minute_story.sh also runs; add the mf graph and mf lint steps to that script if they are missing, and add a test in tests/ that checks every command in the tutorial appears in the script.",
+        "Explain each step in plain words for someone who has never edited video.",
+        "Link the tutorial from README.md's How to run section."
+      ],
+      "acceptance_criteria": [
+        "Every command in the tutorial runs unchanged in the end-to-end CI job.",
+        "The consistency test fails if a tutorial command is missing from the script.",
+        "The tutorial uses no local paths and passes the repository hygiene check.",
+        "README.md links to the tutorial."
+      ],
+      "scope_paths": [
+        "docs/tutorials/first-video.md",
+        "tests/test_tutorial.py",
+        "README.md",
+        "scripts/e2e_one_minute_story.sh"
+      ],
+      "test_command": "python3 -B -m unittest tests/test_tutorial.py -v",
+      "expected_deliverable": "PR adding the first-video tutorial and its consistency test.",
+      "depends_on": [
+        "MF-Q40",
+        "MF-Q41",
+        "MF-Q27"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/50",
+      "status": "open",
+      "tanduna_task_id": "tsk_73c91717e52756523d4eb66eaac35f3d"
+    },
+    {
+      "id": "MF-Q45",
+      "title": "Add example projects that cover every part of the format",
+      "objective": "People and AI agents learn to write Motion Foundry projects fastest from real examples. This quest adds a small library of valid and invalid example projects covering every part of the format, each checked by the JSON Schema and the Rust validator.",
+      "milestone": "M1",
+      "difficulty": "starter",
+      "wave": "W1",
+      "gauntlet": "S",
+      "instructions": [
+        "Add new fixtures under fixtures/projects/ using the existing .valid.json, .schema-invalid.json and .semantic-invalid.json suffixes.",
+        "Cover a 30000/1001 fps project, two titles, a muted clip, a master fade-out, several audio tracks and an empty project with no clips.",
+        "Add invalid fixtures that each break exactly one rule the schema or Project::validate already checks today.",
+        "Extend tests/test_project_schema.py and crates/mf-project/tests/ so every new fixture is exercised; do not change the schema or the validator."
+      ],
+      "acceptance_criteria": [
+        "At least six new valid fixtures exist, including a 30000/1001 fps project, a project with two titles, a muted clip, a master fade-out and an empty project; each passes the JSON Schema test and Project::validate.",
+        "At least three new invalid fixtures exist; each is rejected by the schema or by Project::validate, and a test asserts the specific schema path or validation message for each.",
+        "No media binaries are added; asset paths use the sample-story file names.",
+        "schemas/ and crates/mf-project/src/ are unchanged."
+      ],
+      "scope_paths": [
+        "fixtures/projects/",
+        "tests/test_project_schema.py",
+        "crates/mf-project/tests/"
+      ],
+      "test_command": "python3 -B -m unittest tests/test_project_schema.py -v && cargo test -p mf-project",
+      "expected_deliverable": "PR adding example project fixtures with schema and validator tests.",
+      "depends_on": [],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/52",
+      "status": "open",
+      "tanduna_task_id": "tsk_5a8ba4a63e4526ad9d0e3b921b3dcded"
+    },
+    {
+      "id": "MF-Q46",
+      "title": "Explain every mf validate error and how to fix it",
+      "objective": "When mf validate rejects a project, you can look the error code up and see in plain words what is wrong and how to fix it. This quest writes that reference and a test that keeps it complete as new codes are added.",
+      "milestone": "M1",
+      "difficulty": "starter",
+      "wave": "W1",
+      "gauntlet": "S",
+      "instructions": [
+        "Write docs/reference/diagnostics.md with one entry per diagnostic code mf validate can emit: meaning, a minimal failing example and the fix.",
+        "Expose the full list of codes from crates/mf-cli (for example a public ALL_CODES slice next to the diagnostic type) if it does not exist yet.",
+        "Add a test in crates/mf-cli/tests/ that fails when a code in the list has no section in the reference, or the reference names a code that does not exist.",
+        "Link the reference from the mf validate --help text."
+      ],
+      "acceptance_criteria": [
+        "Every diagnostic code emitted by mf validate has its own section in docs/reference/diagnostics.md.",
+        "Adding a new code without documenting it makes the test fail with the missing code named.",
+        "Each section contains a JSON snippet that really triggers that code, checked by the same test.",
+        "mf validate --help mentions the reference document."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/",
+        "docs/reference/diagnostics.md"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding the diagnostics reference and its completeness test.",
+      "depends_on": [
+        "MF-Q04"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/53",
+      "status": "open",
+      "tanduna_task_id": "tsk_76385ca094a0ec8b346c512156ea0318"
+    },
+    {
+      "id": "MF-Q47",
+      "title": "Check a contributor's machine with one command",
+      "objective": "A new contributor learns in one minute whether their machine can build and test Motion Foundry, and what to install if not. This quest adds a doctor script that checks the tools the project needs and explains each missing one.",
+      "milestone": "M1",
+      "difficulty": "starter",
+      "wave": "W1",
+      "gauntlet": "S",
+      "instructions": [
+        "Add scripts/dev_doctor.py that checks python3, cargo and rustc, the wasm32-unknown-unknown target, ffmpeg and ffprobe (with the ADR-0001 minimum version) and prints one line per check.",
+        "Run every tool with an argument list (subprocess with a list, never a shell string) and a short timeout.",
+        "Support --json for agents; exit 0 when everything needed is present and 1 otherwise.",
+        "Add tests/test_dev_doctor.py using fake executables on a temporary PATH, and link the script from CONTRIBUTING.md."
+      ],
+      "acceptance_criteria": [
+        "With all fake tools present and new enough, the script exits 0 and --json lists every check as ok.",
+        "A missing or too-old tool makes the script exit 1 and print the tool, the found version and how to install it.",
+        "The script never builds a shell command string and never uses the network.",
+        "CONTRIBUTING.md tells newcomers to run it first."
+      ],
+      "scope_paths": [
+        "scripts/dev_doctor.py",
+        "tests/test_dev_doctor.py",
+        "CONTRIBUTING.md"
+      ],
+      "test_command": "python3 -B -m unittest tests/test_dev_doctor.py -v",
+      "expected_deliverable": "PR adding the contributor doctor script and its tests.",
+      "depends_on": [],
+      "network_policy": "none",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/54",
+      "status": "open",
+      "tanduna_task_id": "tsk_a4cf4c898dcd88c672575ee6a681b4fd"
+    },
+    {
+      "id": "MF-Q48",
+      "title": "See the whole timeline as text with mf inspect --timeline",
+      "objective": "People working in a terminal, and AI agents, can see an edit at a glance: which clip is where, for how long, and where titles and crossfades fall. This quest adds a readable text view of the timeline to mf inspect.",
+      "milestone": "M1",
+      "difficulty": "starter",
+      "wave": "W2",
+      "gauntlet": "S",
+      "instructions": [
+        "Add a --timeline flag to mf inspect that prints one row per clip per track in timeline order, with start and end as timecodes, clip id and asset id.",
+        "Show titles and crossfades at their times; keep rows within 100 columns.",
+        "With --json, print the same view as a deterministic ordered array with times in ticks.",
+        "Check the output against golden files under crates/mf-cli/tests/; write them first."
+      ],
+      "acceptance_criteria": [
+        "On fixtures/projects/one-minute-story.valid.json the view lists every clip, the title and the crossfade in timeline order with correct timecodes.",
+        "No line is wider than 100 columns and no colour codes are printed when stdout is not a terminal.",
+        "--timeline --json output is byte-identical across runs and matches its golden file.",
+        "An invalid project exits non-zero with the mf validate diagnostics."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf inspect --timeline with golden-output tests.",
+      "depends_on": [
+        "MF-Q04",
+        "MF-Q18"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/55",
+      "status": "open",
+      "tanduna_task_id": "tsk_c34c05e7fe5aa46ee8ce225d9535ee59"
+    },
+    {
+      "id": "MF-Q49",
+      "title": "Snap edits to nearby cuts with --snap",
+      "objective": "When you move or trim a clip by hand, being a few frames off leaves a flash of black; --snap lands the edit exactly on a nearby clip edge instead. This quest exposes the timeline engine's snapping on the edit commands.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W2",
+      "gauntlet": "S",
+      "instructions": [
+        "Add --snap <time> (the tolerance) to mf edit add-clip, mf edit move and mf edit trim.",
+        "Use the mf-timeline snapping operation; do not reimplement it in the CLI.",
+        "Report in --json whether the edit snapped and to which edge.",
+        "Write the failing integration tests first, including the exact tolerance edge."
+      ],
+      "acceptance_criteria": [
+        "An edit within the tolerance of a clip edge lands exactly on that edge.",
+        "An edit outside the tolerance is applied unchanged.",
+        "--json reports snapped: true and the target edge's tick when snapping happened, and snapped: false otherwise.",
+        "Every saved result passes mf validate."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding --snap to mf edit commands.",
+      "depends_on": [
+        "MF-Q20",
+        "MF-Q21"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/56",
+      "status": "open",
+      "tanduna_task_id": "tsk_a8ea24a64e1dec2931404471a444f185"
+    },
+    {
+      "id": "MF-Q50",
+      "title": "Undo and redo saved edits with mf undo and mf redo",
+      "objective": "If you make a wrong edit from the terminal, one command gives you the previous version back. This quest keeps a bounded edit history next to the project so undo and redo work across separate commands.",
+      "milestone": "M2",
+      "difficulty": "intermediate",
+      "wave": "W3",
+      "gauntlet": "M",
+      "instructions": [
+        "Before each successful mf edit save, store the previous canonical project in a history folder next to the project (for example <project>.mf-history/), written atomically.",
+        "Add mf undo <project> and mf redo <project>; a new edit after an undo clears the redo entries.",
+        "Cap the history at 50 entries and drop the oldest first; document the folder layout in --help.",
+        "Write the failing integration tests first."
+      ],
+      "acceptance_criteria": [
+        "After five edits, five mf undo calls restore a file byte-identical to the original.",
+        "mf redo after mf undo restores the edited file byte-identically; a new edit after undo makes mf redo exit non-zero with a clear message.",
+        "With no history, mf undo exits non-zero and leaves the project unchanged.",
+        "The 51st edit drops the oldest entry, and an interrupted history write never corrupts the project (tested by failing the write)."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf undo and mf redo with a bounded edit history.",
+      "depends_on": [
+        "MF-Q20",
+        "MF-Q21",
+        "MF-Q22",
+        "MF-Q23"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/57",
+      "status": "open",
+      "tanduna_task_id": "tsk_39237a1e73cbc055593fc0bf4e73851e"
+    },
+    {
+      "id": "MF-Q51",
+      "title": "Apply many edits at once with mf edit batch",
+      "objective": "An AI agent assembling a video can send a whole list of edits and get either all of them applied or none. This quest adds a batch command over the existing edit commands.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W3",
+      "gauntlet": "S",
+      "instructions": [
+        "Add mf edit batch <project> --file <edits.json> [--dry-run] [--json]; each entry names an edit (add-clip, trim, split, move, delete, add-title, add-crossfade, audio) and its arguments.",
+        "Apply entries in memory in order and save once with Project::save_atomic only if every entry succeeds.",
+        "Document the batch file format with an example in docs/reference/edit-batch.md.",
+        "Write the failing integration tests first."
+      ],
+      "acceptance_criteria": [
+        "A single batch file builds the one-minute story's clips, title, crossfade and audio settings and the result matches fixtures/projects/one-minute-story.valid.json in tracks, clips, titles and transitions.",
+        "If entry k fails, the project file is unchanged and the error names k and the entry's own diagnostic.",
+        "--dry-run prints the combined JSON Patch and writes nothing.",
+        "Output is deterministic across runs."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/",
+        "docs/reference/edit-batch.md"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding mf edit batch with its format reference.",
+      "depends_on": [
+        "MF-Q24"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/58",
+      "status": "open",
+      "tanduna_task_id": "tsk_0d168aa99ae9d46ce17df2d3ef6073f4"
+    },
+    {
+      "id": "MF-Q52",
+      "title": "Write the project format reference from the schema",
+      "objective": "Anyone writing a project by hand or generating one from code gets one page that explains every field, its unit and its limits. This quest writes that page and a test that keeps it in step with the JSON Schema.",
+      "milestone": "M1",
+      "difficulty": "starter",
+      "wave": "W3",
+      "gauntlet": "S",
+      "instructions": [
+        "Write docs/reference/project-format.md: one section per object in schemas/project.v1.schema.json with every property, its type, unit (ticks, dB, pixels) and limits.",
+        "Explain the 60,000 ticks per second timebase with worked examples at 30 and 30000/1001 fps.",
+        "Add tests/test_format_doc.py that walks the schema and fails when a property is not documented.",
+        "Link the reference from README.md."
+      ],
+      "acceptance_criteria": [
+        "Every property in the schema appears in the reference; removing one section makes the test fail and name the property.",
+        "Every numeric limit in the reference matches the schema value (checked by the test for minimum and maximum keywords).",
+        "The worked tick examples are arithmetically correct (checked by the test).",
+        "README.md links the reference."
+      ],
+      "scope_paths": [
+        "docs/reference/project-format.md",
+        "tests/test_format_doc.py",
+        "README.md"
+      ],
+      "test_command": "python3 -B -m unittest tests/test_format_doc.py -v",
+      "expected_deliverable": "PR adding the project format reference and its schema test.",
+      "depends_on": [
+        "MF-Q46"
+      ],
+      "network_policy": "none",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/59",
+      "status": "open",
+      "tanduna_task_id": "tsk_53cb39f8e5e2b77466383741827e18d1"
+    },
+    {
+      "id": "MF-Q53",
+      "title": "Animate title settings over time with motion curves",
+      "objective": "A title can move, fade or grow smoothly along eased keyframes, and the motion is identical in preview and export. This quest lets any title parameter follow a keyframe track evaluated by mf-motion.",
+      "milestone": "M2",
+      "difficulty": "intermediate",
+      "wave": "W4",
+      "gauntlet": "M",
+      "instructions": [
+        "In crates/mf-render-graph, treat a title parameter whose value is an object of the form {\"keyframes\": [...]} as an animated parameter; document the format in the crate docs.",
+        "Evaluate it per frame with mf-motion and pass the resolved plain value to the plugin for that frame.",
+        "Reject invalid keyframe tracks when compiling, with the JSON path of the parameter.",
+        "Write the failing tests first, including a spring that must settle exactly."
+      ],
+      "acceptance_criteria": [
+        "A linear opacity track from 0 to 1 over 30 frames gives exactly 0 at the first frame and 1 at the last, and the documented value in between.",
+        "A plain (non-keyframed) parameter is passed through unchanged.",
+        "An unsorted keyframe track fails compilation with the parameter's JSON path in the error.",
+        "A spring track reaches exactly its target value at its declared settle frame and stays there.",
+        "Per-frame values are byte-identical across runs in the serialized plan."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "crates/mf-render-graph/"
+      ],
+      "test_command": "cargo test -p mf-render-graph",
+      "expected_deliverable": "PR adding keyframed title parameters to the render plan.",
+      "depends_on": [
+        "MF-Q26",
+        "MF-Q11"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/60",
+      "status": "open",
+      "tanduna_task_id": "tsk_d16041b49ee68ec8f4553db507bbcf4b"
+    },
+    {
+      "id": "MF-Q54",
+      "title": "Write the plugin author's guide",
+      "objective": "Someone who wants a new title style can build, check and use a plugin in an afternoon without reading engine code. This quest writes the guide and a tiny example plugin that the tests run.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W4",
+      "gauntlet": "S",
+      "instructions": [
+        "Write docs/plugins/authoring.md: what a plugin can and cannot do, the frame ABI, the manifest, building for wasm32-unknown-unknown, mf plugin check, resource limits and licensing.",
+        "Add a minimal example plugin in WebAssembly text format under docs/plugins/examples/ with its manifest.",
+        "Add a test in crates/mf-plugin/tests/ that loads the example and renders a frame exactly as the guide says.",
+        "Link the guide from README.md and CONTRIBUTING.md."
+      ],
+      "acceptance_criteria": [
+        "The example plugin from the guide loads, passes manifest validation and renders the frame the guide describes (checked by the test).",
+        "The guide states plainly that plugins have no file, network or process access.",
+        "Every limit quoted in the guide matches the host's constants (checked by the test).",
+        "README.md and CONTRIBUTING.md link the guide."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "docs/plugins/",
+        "crates/mf-plugin/tests/",
+        "README.md",
+        "CONTRIBUTING.md"
+      ],
+      "test_command": "cargo test -p mf-plugin",
+      "expected_deliverable": "PR adding the plugin author's guide with a tested example.",
+      "depends_on": [
+        "MF-Q29",
+        "MF-Q33"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/61",
+      "status": "open",
+      "tanduna_task_id": "tsk_26eb3c559237bb0ec83382f314ffaff7"
+    },
+    {
+      "id": "MF-Q55",
+      "title": "Find installed plugins and refuse altered ones",
+      "objective": "A project that names a title style finds that plugin on any machine, and a plugin file changed after it was checked is refused. This quest adds plugin discovery and a checksum check before loading.",
+      "milestone": "M2",
+      "difficulty": "starter",
+      "wave": "W4",
+      "gauntlet": "S",
+      "instructions": [
+        "In crates/mf-plugin, resolve a plugin id by searching the project's packs/ folder, then each directory in MF_PLUGIN_PATH, in that order.",
+        "Record the sha256 of the entry module in the manifest and refuse to load a module whose hash differs.",
+        "Refuse two packs with the same id in one search root, and refuse symlinks that leave the search root.",
+        "Write the failing tests first with temporary pack folders."
+      ],
+      "acceptance_criteria": [
+        "Resolution order is project packs/ first, then MF_PLUGIN_PATH entries in order, shown by tests.",
+        "A module whose sha256 differs from the manifest is refused with both hashes in the error.",
+        "Two packs with the same id are reported as ambiguous with both paths; a symlink escaping the root is refused.",
+        "No network access and no reads outside the search roots."
+      ],
+      "scope_paths": [
+        "Cargo.lock",
+        "crates/mf-plugin/"
+      ],
+      "test_command": "cargo test -p mf-plugin",
+      "expected_deliverable": "PR adding plugin discovery and checksum verification.",
+      "depends_on": [
+        "MF-Q29"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/62",
+      "status": "open",
+      "tanduna_task_id": "tsk_5d4b5f2e7d8f09ed1b16c78a63c91bf6"
+    },
+    {
+      "id": "MF-Q56",
+      "title": "Render only part of a project with --from and --to",
+      "objective": "Checking a ten-second change no longer means rendering the whole video. This quest adds a time range to mf render that gives exactly the same frames as the full render for that range.",
+      "milestone": "M3",
+      "difficulty": "starter",
+      "wave": "W5",
+      "gauntlet": "S",
+      "instructions": [
+        "Add --from <time> and --to <time> to mf render, parsed with the shared timecode parser.",
+        "In crates/mf-export, keep only the part of the compiled render plan that the range needs, including the right side of any crossfade that crosses the range edge; crates/mf-render-graph does not change.",
+        "Reject empty, reversed or out-of-timeline ranges before ffmpeg starts.",
+        "Write the failing integration tests first."
+      ],
+      "acceptance_criteria": [
+        "A range render has exactly the number of frames in the range.",
+        "Its decoded frames match the same frames of a full render (framemd5 comparison), including frames inside a crossfade.",
+        "Audio starts in sync with the first frame (checked with a generated tone onset).",
+        "Invalid ranges exit non-zero before any ffmpeg process starts."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/",
+        "crates/mf-export/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding partial renders to mf render.",
+      "depends_on": [
+        "MF-Q37",
+        "MF-Q18"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/63",
+      "status": "open",
+      "tanduna_task_id": "tsk_cfdaa1db9ad5ade7b25dfacbdf4ea3a7"
+    },
+    {
+      "id": "MF-Q57",
+      "title": "Export for common screens with render presets",
+      "objective": "You get the right picture size for where a video is going (a 1080p page, a 720p preview, a square social post) without learning FFmpeg flags. This quest adds named presets to mf render.",
+      "milestone": "M3",
+      "difficulty": "starter",
+      "wave": "W5",
+      "gauntlet": "S",
+      "instructions": [
+        "Add --preset 1080p|720p|square-1080 to mf render, defined in one table in crates/mf-export.",
+        "Scale while keeping the aspect ratio and pad with black bars; never stretch.",
+        "Document the presets and their exact output sizes in docs/reference/export-presets.md.",
+        "Write the failing integration tests first."
+      ],
+      "acceptance_criteria": [
+        "Each preset produces the documented width, height and frame rate (checked with ffprobe through the mf-media adapter).",
+        "The square preset pads a 16:9 project with bars of the right height and never distorts the picture (checked on generated test patterns).",
+        "An unknown preset lists the valid ones and exits non-zero.",
+        "Without --preset the output is unchanged from before (decoded-frame comparison)."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/",
+        "crates/mf-export/",
+        "docs/reference/export-presets.md"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding render presets.",
+      "depends_on": [
+        "MF-Q37"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/64",
+      "status": "open",
+      "tanduna_task_id": "tsk_72be940f6b7687166ba72948a142e496"
+    },
+    {
+      "id": "MF-Q58",
+      "title": "Measure and match loudness for web video",
+      "objective": "Videos that are much quieter or louder than others get skipped; you can now see the loudness of your render and bring it to a common web level. This quest adds loudness measurement and optional normalisation to mf render.",
+      "milestone": "M3",
+      "difficulty": "starter",
+      "wave": "W5",
+      "gauntlet": "S",
+      "instructions": [
+        "Measure integrated loudness (LUFS) and true peak of every render with ffmpeg's ebur128 or loudnorm analysis, run through the job runner.",
+        "Add --loudness <LUFS> to mf render that applies two-pass loudnorm to reach the target with a true-peak ceiling of -1 dBTP.",
+        "Include the measured values in the render report and the --json-progress final line.",
+        "Write the failing tests first with generated quiet and loud tones."
+      ],
+      "acceptance_criteria": [
+        "With --loudness -16 the measured integrated loudness is within 1 LU of -16 and true peak is at or below -1 dBTP.",
+        "Without --loudness, audio samples are identical to a render made before this change.",
+        "The render report contains integrated loudness and true peak for every render.",
+        "No shell command strings are built."
+      ],
+      "scope_paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/mf-cli/",
+        "crates/mf-export/"
+      ],
+      "test_command": "cargo test -p mf-cli",
+      "expected_deliverable": "PR adding loudness measurement and normalisation.",
+      "depends_on": [
+        "MF-Q36",
+        "MF-Q37"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/65",
+      "status": "open",
+      "tanduna_task_id": "tsk_fd1366d7f2d61c2f7f157094b9eef3d5"
+    },
+    {
+      "id": "MF-Q59",
+      "title": "Publish test builds of mf from CI with checksums",
+      "objective": "People who want to try Motion Foundry before a release can download a Linux test build of mf from CI and check it was not altered. This quest packages the binary with its license and checksums as a short-lived CI artifact; it creates no release.",
+      "milestone": "M3",
+      "difficulty": "starter",
+      "wave": "W6",
+      "gauntlet": "S",
+      "instructions": [
+        "Add scripts/package_mf.py that copies a built mf binary, LICENSE and a short README into a folder and writes SHA256SUMS.",
+        "Add a job to .github/workflows/ci.yml on ubuntu-latest, run only on pushes to main, that builds mf in release mode, packages it, verifies the checksums and uploads the folder as an artifact kept for 14 days.",
+        "Use no secrets, create no tag and no GitHub Release.",
+        "Test the packaging script with a fake binary in tests/test_package_mf.py."
+      ],
+      "acceptance_criteria": [
+        "The packaging test shows SHA256SUMS matching independently computed hashes of every packaged file.",
+        "The CI job runs only on push to main, verifies checksums before upload and sets retention to 14 days or less.",
+        "The workflow uses no secrets and has no release or tag step.",
+        "The packaged folder contains the AGPL-3.0-only LICENSE."
+      ],
+      "scope_paths": [
+        "scripts/package_mf.py",
+        "tests/test_package_mf.py",
+        ".github/workflows/ci.yml"
+      ],
+      "test_command": "python3 -B -m unittest tests/test_package_mf.py -v",
+      "expected_deliverable": "PR adding CI test builds of mf with checksums.",
+      "depends_on": [
+        "MF-Q40"
+      ],
+      "network_policy": "none",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/66",
+      "status": "open",
+      "tanduna_task_id": "tsk_f92fd9298aebbc7f8401825025ea75cb"
+    },
+    {
+      "id": "MF-Q60",
+      "title": "Render three more sample stories in CI",
+      "objective": "One demo video proves little; three more short stories with different frame rates, sizes and sound show that Motion Foundry works beyond the demo. This quest adds them to the end-to-end CI job.",
+      "milestone": "M3",
+      "difficulty": "starter",
+      "wave": "W6",
+      "gauntlet": "S",
+      "instructions": [
+        "Add three batch edit files under scripts/e2e_stories/: a 30000/1001 fps 720p story, a square story with two titles, and a story with several audio clips at different gains and fades.",
+        "Add scripts/e2e_stories/run_all.sh that builds each with mf new, mf import and mf edit batch, renders it, and checks it with mf probe and mf lint, using arrays and set -euo pipefail.",
+        "Call it from the end-to-end job in .github/workflows/ci.yml.",
+        "Generate all media with scripts/generate_sample_media.py; commit no media."
+      ],
+      "acceptance_criteria": [
+        "All three stories render in CI and pass mf lint with no error-level findings.",
+        "Each rendered file has the planned duration (within one frame), frame rate and size.",
+        "The script never evaluates strings as commands and uses no network.",
+        "The CI job still uses no secrets."
+      ],
+      "scope_paths": [
+        "scripts/e2e_stories/",
+        ".github/workflows/ci.yml"
+      ],
+      "test_command": "bash scripts/e2e_stories/run_all.sh",
+      "expected_deliverable": "PR adding three more end-to-end sample stories.",
+      "depends_on": [
+        "MF-Q40",
+        "MF-Q41",
+        "MF-Q51",
+        "MF-Q57"
+      ],
+      "network_policy": "restricted",
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/67",
+      "status": "open",
+      "tanduna_task_id": "tsk_b9cc3bd22ce3f9e36bb59b396aecff40"
     }
   ]
 }

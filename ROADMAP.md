@@ -1,21 +1,55 @@
 # Motion Foundry Roadmap
 
-This roadmap defines Motion Foundry's 12-month vision, the quarterly arc from foundation to `v1.0`, what must be true to get there, and the observable outcomes required at each milestone. Every item moves to complete only after merged code and passing CI verify it; see [PROGRESS.md](PROGRESS.md) for current factual status.
+Motion Foundry is building a free, open video studio for short videos such as product demos, release announcements and explainers. The goal: edit a video by hand in a desktop app, or describe it in a plain text file and let a script or an AI assistant build and render it, with both working on the very same project. Everything will run on your own computer: no account, no upload, no per-minute rendering bill.
 
-## Why Motion Foundry Exists (What Changes for Users)
+This page has two parts. The first says, in plain words, what you will be able to do and when. The second lists the engineering milestones and the quests that deliver them. Something counts as done only when merged code and passing CI show it; see [PROGRESS.md](PROGRESS.md) for the current state.
 
-Video is the last major software artifact still trapped in opaque, binary, mouse-only silos. Engineering teams can version, diff, test, review, and deploy code, documentation, and web apps automatically on every pull request — yet producing a sharp 60-second launch video, changelog walkthrough, or developer demo still forces teams into proprietary desktop suites or metered cloud rendering APIs. And while AI agents can write production code and record live product sessions, they have no deterministic, studio-grade video and motion engine they can edit programmatically and hand cleanly to humans.
+![Code-like lines flow into a timeline of coloured clips and a sound wave, ending in a finished film frame.](docs/assets/tanduna/cover.png)
 
-**Motion Foundry replaces that split with one open, local-first engine.** A developer or AI agent can generate, patch, QA-check, and render a studio-grade product film directly from a Git repository — and a human editor can open that exact same `.mfproj.json` in a fast native desktop studio to refine spring curves, kinetic typography, transitions, and sound mixes with bit-exact preview/export parity. Zero cloud lock-in, zero per-minute render bills, and an open ecosystem of capability-isolated WebAssembly/JS motion plugins that anyone can share and remix.
+*Illustration, not a screenshot. See [docs/assets/tanduna/IMAGES.md](docs/assets/tanduna/IMAGES.md).*
 
-## 12-Month Vision (December 2026 → December 2027)
+## What changes for you
 
-By month 12, Motion Foundry becomes the **open-source successor to After Effects, CapCut, and cloud video-as-code pipelines for engineering teams, AI agents, and creators** `(owner: 2026-12-08-motion-foundry-motion-foundry-north-star-5bfbdc, 2026-12-08-motion-foundry-motion-foundry-audience-7ff0fd, 2026-12-08-motion-foundry-motion-foundry-ambition-direct-20d44a)`:
+Making a one-minute video about your software today usually means hours in a paid editing app, dragging clips and animations by hand, and doing it all again when the product changes. Motion Foundry is being built to make a video something you can rebuild. The whole edit will live in a small text file that you keep next to your code, compare between versions and change with a command. When the product changes, you will change a line and render again, and get the same video every time.
 
-1. **Automated release cinema in CI:** Any software repository can turn a pull request diff, live Playwright/terminal capture, narration/music track, and motion template into a studio-grade 60 fps launch video via `mf render`, with automated visual/audio QA lints and deterministic output.
-2. **60 fps local-first desktop studio (`Tauri 2 + Rust + React/TypeScript`):** Open any CLI- or agent-authored project instantaneously on macOS, Linux, or Windows; edit on a keyboard-first timeline with spring/Bezier keyframe graphs, multi-track audio mixing, and GPU-composited preview that matches headless export frame for frame.
-3. **Open WebAssembly/JS motion-plugin ecosystem:** Anyone can author and install kinetic typography, UI callouts, code-diff animators, transitions, and visualizers as sandboxed WASM/JS packages with hot-reload authoring DX and zero direct filesystem, network, or subprocess authority `(owner: 2026-12-08-motion-foundry-motion-foundry-out-of-scope-9e7218)`.
-4. **AI-agent-native editing & self-verification:** Structured CLI commands (`mf validate`, `mf inspect`, `mf edit`, `mf snapshot`, `mf render`) let AI agents edit timelines declaratively, inspect exact boundary frames and loudness metrics, and verify their own cuts before a human ever hits play.
+The same file will open in a desktop editor, so a person can still fine-tune timing, animation and sound by eye. A script or an AI assistant will make the first cut and a person will finish it, without exporting and re-importing anything.
+
+Effects and animated titles will come as small add-ons that run in a sandbox with no direct access to your files, your network or your other programs.
+
+## The next 3 months
+
+The quarter runs in six two-week waves, from 8 December 2026 to 1 March 2027.
+
+- **Wave 1 (8 to 21 December): check projects and read media files.** Anyone can check a project from a terminal. Reading video and audio file facts, the timeline and the animation curves become tested libraries, and a new contributor can set up in minutes.
+- **Wave 2 (22 December to 4 January): start a project and arrange clips.** Anyone can read a media file's facts with `mf probe`, and a person or an AI assistant can start a project, add media, and place, trim, split, move and delete clips, add a title, a crossfade and volume changes with `mf` commands, always getting a valid project back.
+- **Wave 3 (5 to 18 January): safe edits and an exact render plan.** Every edit can be previewed, undone or applied as one batch, and every project compiles into one exact plan of picture and sound that `mf graph` prints.
+- **Wave 4 (19 January to 1 February): animated titles from safe plugins.** Titles are drawn by add-ons that cannot touch your files, the network or other programs. Two title styles and a guide for add-on authors ship.
+- **Wave 5 (2 to 15 February): render a playable MP4.** `mf render` turns a project into a checked MP4 with cuts, crossfades, animated titles and the mixed sound, with size presets, partial renders and loudness control.
+- **Wave 6 (16 February to 1 March): proven in CI and ready to try.** Every change renders the one-minute story and three more videos, renders are shown to be repeatable, test builds can be downloaded, a tutorial gets newcomers to a first video, and a first desktop window opens projects.
+
+At the end of these three months, a person or an AI assistant can build and render a one-minute video entirely from the command line.
+
+## The next 12 months
+
+**Quarter 1 (December to February): videos from the command line.** At the end, anyone can build a one-minute video with two clips, music, an animated title and a crossfade from a few commands, and render it to MP4 on their own computer or in automated checks. Today none of that is possible.
+
+**Quarter 2 (March to May): the desktop studio.** At the end, you can open the same project in a desktop app on macOS, Linux or Windows, play it with sound in sync, edit on a timeline with keyboard or mouse, add smooth spring and curve animations, mix voice and music with automatic ducking, and export a video identical to what you saw. This is the first full release.
+
+**Quarter 3 (June to August): videos made from your software.** At the end, you can turn a code change, a screen or terminal recording and a voice-over into a launch video automatically, with animated code highlights and zooms that follow the cursor, a live preview that keeps up at 60 frames per second, and checks that catch a broken video before anyone watches it. Add-on authors get a kit to build, test and share effects.
+
+**Quarter 4 (September to November): version 1.0.** At the end, one project exports wide, vertical and square versions without re-editing, renders fast on your graphics hardware, adds captions without any paid service, installs from signed downloads, and offers a catalogue of community add-ons that are checked before you install them.
+
+## In 3 years
+
+By the end of 2029, Motion Foundry is how open-source projects and software teams make their videos. Every release can come with its own demo, changelog video and tutorials, rebuilt automatically from the code and its recordings, reviewed in the same pull request as the code, and captioned in many languages. AI assistants use it as their video tool: they make a first cut, check their own output frame by frame and by ear, fix it, and hand a person a project they can open and polish. A catalogue of hundreds of titles, transitions and visual styles lets anyone remix a look. Courses, documentation sites and small studios use the desktop editor instead of paid tools, and their projects stay readable because the format is open and written down.
+
+## In 5 years
+
+By 2031, a video is as easy to keep up to date as a page of text. A product's videos change when the product changes, in every language and every screen shape, without anyone re-editing them by hand. Teachers, non-profits and small businesses make professional videos on ordinary laptops with no subscription and without uploading their footage anywhere. The project format is a documented, shared standard that other editors and tools read and write, so nobody's work is locked into one program, and a video made today still opens and renders the same way years later. Motion Foundry is a healthy open-source commons with many maintainers and contributors around the world.
+
+## Direction and boundaries
+
+The direction above follows the owner's recorded decisions `(owner: 2026-12-08-motion-foundry-motion-foundry-north-star-5bfbdc, 2026-12-08-motion-foundry-motion-foundry-audience-7ff0fd, 2026-12-08-motion-foundry-motion-foundry-ambition-direct-20d44a, 2026-12-08-motion-foundry-motion-foundry-first-release-9dbbf4)`.
 
 ### Explicit Year-1 Scope Boundaries
 
@@ -34,36 +68,77 @@ This vision is deliberately aggressive. Reaching it in 12 months requires five h
 
 ---
 
-## Quarterly Roadmap & Observable Outcomes
+## Engineering milestones and quests
 
-Historical task IDs (`MF-01` through `MF-06`) from the initial outline are preserved in parentheses so earlier references remain traceable.
+Historical task IDs (`MF-01` through `MF-06`) from the initial outline stay in parentheses so earlier references remain traceable. Headless command-line export comes before the desktop shell, because the first users are engineering teams and AI agents `(owner: 2026-12-08-motion-foundry-motion-foundry-north-star-5bfbdc, 2026-12-08-motion-foundry-motion-foundry-audience-7ff0fd)`.
 
-> **Explicit dependency reordering (owner-ratified 2026-12-08):** The initial outline sequenced desktop preview (`MF-03`) before export (`MF-05`). Because the owner ratified a dual CLI + desktop north star targeting engineering teams and AI agents first `(owner: 2026-12-08-motion-foundry-motion-foundry-north-star-5bfbdc, 2026-12-08-motion-foundry-motion-foundry-audience-7ff0fd)`, headless CLI MP4 export (`M3` / `MF-05`) ships ahead of the Tauri 2 desktop shell (`M4` / `MF-03`), both consuming the identical `mf-render-graph` contract.
+### Q1 (Months 1–3): Headless core and command-line render (`v0.1-alpha`)
 
-### Q1 (Months 1–3): Deterministic Core & Headless CLI Preview (`v0.1-alpha`)
+Milestones M1 (portable project contract, `MF-01`), M2 (editing core, render plan and first plugin host, `MF-02`, `MF-04` core) and M3 (FFmpeg adapter and headless one-minute MP4, `MF-05`). The M1 contract (`MF-Q01`..`MF-Q03`) is merged. The quarter is planned as six two-week waves; every quest is in [`tanduna/quests.json`](tanduna/quests.json) and has a GitHub issue. On [Tanduna](https://tanduna.com/projects/motion-foundry), the 4 Wave 1 quests `MF-Q04`, `MF-Q05`, `MF-Q09` and `MF-Q11` are published; the other 53 are submitted as the quarter plan, which is not published yet.
 
-**What a user or agent can do at the end of Q1:** Author, validate, edit, undo/redo, and headlessly render a **one-minute story** (2 video clips + audio track + 1 sandboxed WASM/JS animated title + 1 crossfade + clip/master volume & fades) into a verified playable MP4 in CI, and reopen/recover cleanly when source media moves. (This is the headless CLI preview; the full ratified `v0.1` release gate closes in Q2 M4 once the desktop timeline and synchronized visual preview match headless export end-to-end.)
-
-#### M1 — Foundation & Portable Project Contract (`MF-01`)
-- **Observable outcomes:**
-  - Ratified `ADR-0001` defining the rational integer timebase, FFmpeg/ffprobe policy, approved MP4 profile, and WASM/JS plugin capability model (`MF-Q02`).
-  - Versioned `schemas/project.v1.schema.json` with valid/invalid conformance fixtures (`MF-Q01`).
-  - `mf-project` Rust crate with exact frame-boundary arithmetic, atomic save/reopen, and non-destructive per-asset missing-media diagnostics (`MF-Q03`).
-  - Headless `mf validate [--check-media] [--json]` and `mf inspect [--json]` CLI commands usable directly in CI and by AI agents (`MF-Q04`).
-
-#### M2 — Editing Core, Normalized Render Graph & First WASM/JS Plugin Host (`MF-02`, `MF-04` core)
-- **Observable outcomes:**
-  - `mf-timeline` crate supporting import, trim, split, reorder, delete, snapping, strict source-bounds invariants, and byte-identical undo/redo (`MF-Q05`).
-  - `mf-render-graph` compiler translating timelines into a canonical frame-exact graph, rejecting insufficient crossfade handles with clear diagnostics, and evaluating clip/master volume, mute, and fades deterministically (`MF-Q06`).
-  - `mf-plugin` capability-isolated WebAssembly/JS host with bounded memory/fuel and zero host FS/network/process access, proven with two independent animated-title packs requiring zero core edits (`MF-Q07`).
-
-#### M3 — Narrow FFmpeg Adapter & Headless One-Minute MP4 Export (`MF-05`)
-- **Observable outcomes:**
-  - `mf-media` wrapping `ffprobe` and `ffmpeg` via strict argv arrays (never shell interpolation), emitting queued/rendering/muxing/completed/cancelled/failed states, terminating child processes cleanly on cancel, and finalizing MP4s atomically (`MF-Q08`).
-  - Reproducible synthetic CC0 one-minute sample media generator verified offline with `ffprobe` (`MF-Q09`).
-  - Automated CI proof rendering the 1-minute sample story end-to-end and asserting output duration, video stream, and audio stream integrity.
-
----
+- **Wave 1 · Dec 8–21: check projects and read media files** (8-21 December 2026). Done when: Anyone can check a project from a terminal; reading video and audio file facts, the timeline and the motion curves exist as tested libraries; and a new contributor can set up in minutes.
+  - `MF-Q04` Add headless mf validate and mf inspect CLI commands ([#6](https://github.com/thepianistdirector/motion-foundry/issues/6))
+  - `MF-Q05` Implement mf-timeline editing operations and deterministic undo/redo ([#7](https://github.com/thepianistdirector/motion-foundry/issues/7))
+  - `MF-Q08` Read video and audio file facts with a safe ffprobe adapter (mf-media) ([#10](https://github.com/thepianistdirector/motion-foundry/issues/10))
+  - `MF-Q09` Create deterministic synthetic CC0 sample media generator ([#11](https://github.com/thepianistdirector/motion-foundry/issues/11))
+  - `MF-Q11` Implement deterministic keyframe and spring-physics curve evaluator (mf-motion) ([#14](https://github.com/thepianistdirector/motion-foundry/issues/14))
+  - `MF-Q13` Find ffmpeg and ffprobe and refuse versions that are too old ([#19](https://github.com/thepianistdirector/motion-foundry/issues/19))
+  - `MF-Q15` Start a new project with mf new ([#21](https://github.com/thepianistdirector/motion-foundry/issues/21))
+  - `MF-Q17` Install FFmpeg in CI so media tests really run ([#23](https://github.com/thepianistdirector/motion-foundry/issues/23))
+  - `MF-Q18` Accept human time formats in every mf command ([#24](https://github.com/thepianistdirector/motion-foundry/issues/24))
+  - `MF-Q45` Add example projects that cover every part of the format ([#52](https://github.com/thepianistdirector/motion-foundry/issues/52))
+  - `MF-Q46` Explain every mf validate error and how to fix it ([#53](https://github.com/thepianistdirector/motion-foundry/issues/53))
+  - `MF-Q47` Check a contributor's machine with one command ([#54](https://github.com/thepianistdirector/motion-foundry/issues/54))
+- **Wave 2 · Dec 22–Jan 4: start a project and arrange clips** (22 December 2026 - 4 January 2027). Done when: Anyone can read a media file's facts with mf probe, and a person or an AI agent can start a project, add media, and place, trim, split, move and delete clips, add a title, a crossfade and volume changes with mf commands, always getting a valid project back.
+  - `MF-Q14` Show a media file's facts with mf probe ([#20](https://github.com/thepianistdirector/motion-foundry/issues/20))
+  - `MF-Q16` Add a media file to a project with mf import ([#22](https://github.com/thepianistdirector/motion-foundry/issues/22))
+  - `MF-Q19` Place clips on the timeline with mf edit add-clip ([#25](https://github.com/thepianistdirector/motion-foundry/issues/25))
+  - `MF-Q20` Trim and split clips with mf edit ([#26](https://github.com/thepianistdirector/motion-foundry/issues/26))
+  - `MF-Q21` Move, reorder and delete clips with mf edit ([#27](https://github.com/thepianistdirector/motion-foundry/issues/27))
+  - `MF-Q22` Add titles and crossfades with mf edit ([#28](https://github.com/thepianistdirector/motion-foundry/issues/28))
+  - `MF-Q23` Set volume, mute and fades with mf edit ([#29](https://github.com/thepianistdirector/motion-foundry/issues/29))
+  - `MF-Q48` See the whole timeline as text with mf inspect --timeline ([#55](https://github.com/thepianistdirector/motion-foundry/issues/55))
+  - `MF-Q49` Snap edits to nearby cuts with --snap ([#56](https://github.com/thepianistdirector/motion-foundry/issues/56))
+- **Wave 3 · Jan 5–18: safe edits and an exact render plan** (5-18 January 2027). Done when: Every edit can be previewed, undone or applied as one batch, and every project compiles into one exact plan of picture and sound that mf graph prints.
+  - `MF-Q06` Compile a project into an exact video render plan (mf-render-graph) ([#8](https://github.com/thepianistdirector/motion-foundry/issues/8))
+  - `MF-Q24` Preview every edit before saving with --dry-run ([#30](https://github.com/thepianistdirector/motion-foundry/issues/30))
+  - `MF-Q25` Compute the exact audio mix at any moment ([#31](https://github.com/thepianistdirector/motion-foundry/issues/31))
+  - `MF-Q26` Place animated titles in the render plan ([#32](https://github.com/thepianistdirector/motion-foundry/issues/32))
+  - `MF-Q27` Print the render plan with mf graph ([#33](https://github.com/thepianistdirector/motion-foundry/issues/33))
+  - `MF-Q28` Lock the one-minute story's render plan with a golden file ([#34](https://github.com/thepianistdirector/motion-foundry/issues/34))
+  - `MF-Q50` Undo and redo saved edits with mf undo and mf redo ([#57](https://github.com/thepianistdirector/motion-foundry/issues/57))
+  - `MF-Q51` Apply many edits at once with mf edit batch ([#58](https://github.com/thepianistdirector/motion-foundry/issues/58))
+  - `MF-Q52` Write the project format reference from the schema ([#59](https://github.com/thepianistdirector/motion-foundry/issues/59))
+- **Wave 4 · Jan 19–Feb 1: animated titles from safe plugins** (19 January - 1 February 2027). Done when: Animated titles are drawn by sandboxed plugins with no access to files, the network or other programs; two title styles and a plugin author's guide ship.
+  - `MF-Q07` Run WebAssembly plugins in a locked sandbox (mf-plugin host) ([#9](https://github.com/thepianistdirector/motion-foundry/issues/9))
+  - `MF-Q29` Describe each plugin with a checked manifest ([#35](https://github.com/thepianistdirector/motion-foundry/issues/35))
+  - `MF-Q30` Prove hostile plugins are stopped ([#36](https://github.com/thepianistdirector/motion-foundry/issues/36))
+  - `MF-Q31` Ship the first animated title plugin: lower third ([#37](https://github.com/thepianistdirector/motion-foundry/issues/37))
+  - `MF-Q32` Ship a second title plugin without touching the engine ([#38](https://github.com/thepianistdirector/motion-foundry/issues/38))
+  - `MF-Q33` Check a plugin before using it with mf plugin check ([#39](https://github.com/thepianistdirector/motion-foundry/issues/39))
+  - `MF-Q53` Animate title settings over time with motion curves ([#60](https://github.com/thepianistdirector/motion-foundry/issues/60))
+  - `MF-Q54` Write the plugin author's guide ([#61](https://github.com/thepianistdirector/motion-foundry/issues/61))
+  - `MF-Q55` Find installed plugins and refuse altered ones ([#62](https://github.com/thepianistdirector/motion-foundry/issues/62))
+- **Wave 5 · Feb 2–15: render a playable MP4** (2-15 February 2027). Done when: mf render turns a project into a checked, playable MP4 with cuts, crossfades, animated titles and the audio mix, with size presets, partial renders and loudness control.
+  - `MF-Q34` Run FFmpeg safely with progress and clean cancellation ([#40](https://github.com/thepianistdirector/motion-foundry/issues/40))
+  - `MF-Q35` Turn the video render plan into an exact FFmpeg filter graph ([#41](https://github.com/thepianistdirector/motion-foundry/issues/41))
+  - `MF-Q36` Turn the audio mix into FFmpeg audio filters ([#42](https://github.com/thepianistdirector/motion-foundry/issues/42))
+  - `MF-Q37` Render a project to MP4 with mf render ([#43](https://github.com/thepianistdirector/motion-foundry/issues/43))
+  - `MF-Q38` Draw plugin titles into the rendered video ([#44](https://github.com/thepianistdirector/motion-foundry/issues/44))
+  - `MF-Q39` Check every render before calling it done ([#45](https://github.com/thepianistdirector/motion-foundry/issues/45))
+  - `MF-Q56` Render only part of a project with --from and --to ([#63](https://github.com/thepianistdirector/motion-foundry/issues/63))
+  - `MF-Q57` Export for common screens with render presets ([#64](https://github.com/thepianistdirector/motion-foundry/issues/64))
+  - `MF-Q58` Measure and match loudness for web video ([#65](https://github.com/thepianistdirector/motion-foundry/issues/65))
+- **Wave 6 · Feb 16–Mar 1: proven in CI and ready to try** (16 February - 1 March 2027). Done when: CI renders the one-minute story and three more videos on every change, renders are repeatable and checked, test builds can be downloaded, a tutorial gets newcomers to a first video, and a first desktop window opens projects.
+  - `MF-Q10` Open a project in a first desktop window (read-only) ([#12](https://github.com/thepianistdirector/motion-foundry/issues/12))
+  - `MF-Q12` Grab exact frames from a render with mf snapshot ([#15](https://github.com/thepianistdirector/motion-foundry/issues/15))
+  - `MF-Q40` Render the one-minute story in CI on every change ([#46](https://github.com/thepianistdirector/motion-foundry/issues/46))
+  - `MF-Q41` Catch broken renders automatically with mf lint ([#47](https://github.com/thepianistdirector/motion-foundry/issues/47))
+  - `MF-Q42` Reconnect moved media with mf relink ([#48](https://github.com/thepianistdirector/motion-foundry/issues/48))
+  - `MF-Q43` Prove that rendering twice gives the same video ([#49](https://github.com/thepianistdirector/motion-foundry/issues/49))
+  - `MF-Q44` Write the first-video tutorial ([#50](https://github.com/thepianistdirector/motion-foundry/issues/50))
+  - `MF-Q59` Publish test builds of mf from CI with checksums ([#66](https://github.com/thepianistdirector/motion-foundry/issues/66))
+  - `MF-Q60` Render three more sample stories in CI ([#67](https://github.com/thepianistdirector/motion-foundry/issues/67))
 
 ### Q2 (Months 4–6): Desktop Studio (`v0.1` Release Gate) & Spring Motion (`v0.2`)
 
@@ -78,9 +153,9 @@ Historical task IDs (`MF-01` through `MF-06`) from the initial outline are prese
 
 #### M5 — Keyframe Motion Engine & Studio Audio Mixer
 - **Observable outcomes:**
-  - `mf-motion` deterministic integer-tick keyframe & physics curve evaluator (linear, cubic Bezier, damped spring) driving position, scale, rotation, crop, opacity, and plugin parameters (`MF-Q11`).
+  - `mf-motion` keyframe and spring curves (library built in Q1 wave 1, `MF-Q11`) wired into titles, transforms, crop, opacity, audio gain and plugin parameters.
   - Multi-track audio mixer with voiceover auto-ducking, parametric EQ/compressor presets, peak meters, and integrated LUFS loudness normalization for consistent web/social volume.
-  - Declarative `mf edit` CLI command suite enabling scripted and AI-agent timeline mutations with JSON patch previews and undo logs.
+  - `mf edit` grows keyframe and motion commands on top of the Q1 editing commands (`MF-Q19`..`MF-Q24`).
 
 ---
 
@@ -91,8 +166,7 @@ Historical task IDs (`MF-01` through `MF-06`) from the initial outline are prese
 #### M6 — Real-Time GPU Compositor & Agent Visual QA
 - **Observable outcomes:**
   - `wgpu`-backed 2D/motion compositor delivering 60 fps 1080p interactive preview across macOS, Linux, and Windows while matching headless software rendering within documented pixel tolerances.
-  - `mf snapshot` and automated video QA lints (`mf lint`) extracting boundary frames and detecting unexpected black segments, peak audio clipping, and unintended silence gaps in machine-readable JSON for AI agents (`MF-Q12`).
-  - Follow-up M6 QA lints extending `mf lint` with frozen-frame and A/V desync detection.
+  - `mf lint` (first version in Q1, `MF-Q41`) extended with frozen-frame and A/V desync detection.
 
 #### M7 — Engineering-Native Demo Tracks & WASM/JS Plugin SDK
 - **Observable outcomes:**

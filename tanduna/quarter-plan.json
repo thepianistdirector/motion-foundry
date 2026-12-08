@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "note": "Intended 6-wave grouping for the Dec 2026 - Mar 2027 quarter. Quests marked published:true are already published on Tanduna in an earlier plan; the rest are new quests submitted in the quarter plan. Applied in one re-plan step once Tanduna supports it.",
+  "publishedPlan": {
+    "proposalId": "prp_5d3aed635d9e3df4bac7411d471fe949",
+    "publicationId": "tpub_a202968f66fc8b062e7623f542f613c0"
+  },
+  "quarterPlan": {
+    "proposalId": "prp_4f173e1fe73f321ed60784e16b6dd19e",
+    "publicationId": "tpub_cc51598c102ca8b6e2d345874b5b38c4",
+    "status": "submitted, review requested changes"
+  },
+  "waves": [
+    {
+      "id": "W1",
+      "name": "Wave 1 · Dec 8–21: check projects and read media files",
+      "start": "2026-12-08",
+      "end": "2026-12-21",
+      "quests": [
+        {
+          "id": "MF-Q04",
+          "taskId": "tsk_50fd1b07be9046ad47a686e0fcecbc58",
+          "published": true
+        },
+        {
+          "id": "MF-Q05",
+          "taskId": "tsk_2268731ef7c39d24b1d2dbb923ed5791",
+          "published": true
+        },
+        {
+          "id": "MF-Q09",
+          "taskId": "tsk_d735d3e3b00bd650eaaf59f781492766",
+          "published": true
+        },
+        {
+          "id": "MF-Q11",
+          "taskId": "tsk_dd5686d9183f44e8b789e963df3181d5",
+          "published": true
+        },
+        {
+          "id": "MF-Q08",
+          "taskId": "tsk_e6a74ab7f71801f4f0d0d734472d11f7",
+          "published": false
+        },
+        {
+          "id": "MF-Q13",
+          "taskId": "tsk_f2364abb1f26b4e5abbf82b9d28f1171",
+          "published": false
+        },
+        {
+          "id": "MF-Q15",
+          "taskId": "tsk_69c0ce32f967e2a0ecc8514840990c40",
+          "published": false
+        },
+        {
+          "id": "MF-Q17",
+          "taskId": "tsk_f72085992bda3b3649f893df6bcab747",
+          "published": false
+        },
+        {
+          "id": "MF-Q18",
+          "taskId": "tsk_189780af63a7ad2e531a812f194e3e34",
+          "published": false
+        },
+        {
+          "id": "MF-Q45",
+          "taskId": "tsk_5a8ba4a63e4526ad9d0e3b921b3dcded",
+          "published": false
+        },
+        {
+          "id": "MF-Q46",
+          "taskId": "tsk_76385ca094a0ec8b346c512156ea0318",
+          "published": false
+        },
+        {
+          "id": "MF-Q47",
+          "taskId": "tsk_a4cf4c898dcd88c672575ee6a681b4fd",
+          "published": false
+        }
+      ]
+    },
+    {
+      "id": "W2",
+      "name": "Wave 2 · Dec 22–Jan 4: start a project and arrange clips",
+      "start": "2026-12-22",
+      "end": "2027-01-04",
+      "quests": [
+        {
+          "id": "MF-Q14",
+          "taskId": "tsk_f2a0ec381fcd41a4cd9e238d2f6c6302",
+          "published": false
+        },
+        {
+          "id": "MF-Q16",
+          "taskId": "tsk_5f173f307e8aed8608dbd02471e91768",
+          "published": false
+        },
+        {
+          "id": "MF-Q19",
+          "taskId": "tsk_83a464868f143d41c138ec9d5b23bd8e",
+          "published": false
+        },
+        {
+          "id": "MF-Q20",
+          "taskId": "tsk_a9fbc2fee50e8aaa9081cbd1a8e467fa",
+          "published": false
+        },
+        {
+          "id": "MF-Q21",
+          "taskId": "tsk_d59cbdd4937b5ce738809e3bd3844637",
+          "published": false
+        },
+        {
+          "id": "MF-Q22",
+          "taskId": "tsk_7b38adda14a078a928c984c8247a333c",
+          "published": false
+        },
+        {
+          "id": "MF-Q23",
+          "taskId": "tsk_826ef3aefc740239d97e31fb17aaa293",
+          "published": false
+        },
+        {
+          "id": "MF-Q48",
+          "taskId": "tsk_c34c05e7fe5aa46ee8ce225d9535ee59",
+          "published": false
+        },
+        {
+          "id": "MF-Q49",
+          "taskId": "tsk_a8ea24a64e1dec2931404471a444f185",
+          "published": false
+        }
+      ]
+    },
+    {
+      "id": "W3",
+      "name": "Wave 3 · Jan 5–18: safe edits and an exact render plan",
+      "start": "2027-01-05",
+      "end": "2027-01-18",
+      "quests": [
+        {
+          "id": "MF-Q06",
+          "taskId": "tsk_cac3abab7689e22f24f8a9f12b3bd036",
+          "published": false
+        },
+        {
+          "id": "MF-Q24",
+          "taskId": "tsk_3f560e7874bde67aeedbcfceb0175dbb",
+          "published": false
+        },
+        {
+          "id": "MF-Q25",
+          "taskId": "tsk_3c6146c9a126aece8de8ad2e86dc2d3d",
+          "published": false
+        },
+        {
+          "id": "MF-Q26",
+          "taskId": "tsk_d412c567c05a167497a7ea9e86d801ed",
+          "published": false
+        },
+        {
+          "id": "MF-Q27",
+          "taskId": "tsk_caad8f9f790f11a3b10420499ab0d992",
+          "published": false
+        },
+        {
+          "id": "MF-Q28",
+          "taskId": "tsk_b175a41c48a3ebb504ffb876485ae547",
+          "published": false
+        },
+        {
+          "id": "MF-Q50",
+          "taskId": "tsk_39237a1e73cbc055593fc0bf4e73851e",
+          "published": false
+        },
+        {
+          "id": "MF-Q51",
+          "taskId": "tsk_0d168aa99ae9d46ce17df2d3ef6073f4",
+          "published": false
+        },
+        {
+          "id": "MF-Q52",
+          "taskId": "tsk_53cb39f8e5e2b77466383741827e18d1",
+          "published": false
+        }
+      ]
+    },
+    {
+      "id": "W4",
+      "name": "Wave 4 · Jan 19–Feb 1: animated titles from safe plugins",
+      "start": "2027-01-19",
+      "end": "2027-02-01",
+      "quests": [
+        {
+          "id": "MF-Q07",
+          "taskId": "tsk_2ab5719429d30e00ee798e54c08d6489",
+          "published": false
+        },
+        {
+          "id": "MF-Q29",
+          "taskId": "tsk_9f47277cd930623c0ac92943b7d5811a",
+          "published": false
+        },
+        {
+          "id": "MF-Q30",
+          "taskId": "tsk_b17d82dd917f2ee67f9208eef2cf7b80",
+          "published": false
+        },
+        {
+          "id": "MF-Q31",
+          "taskId": "tsk_73dd3a3fa06f02cb0194b18872b97fef",
+          "published": false
+        },
+        {
+          "id": "MF-Q32",
+          "taskId": "tsk_2be334b6ec3f448f5b3698adc9003637",
+          "published": false
+        },
+        {
+          "id": "MF-Q33",
+          "taskId": "tsk_18109a10350fccd14eed5ff39e718d87",
+          "published": false
+        },
+        {
+          "id": "MF-Q53",
+          "taskId": "tsk_d16041b49ee68ec8f4553db507bbcf4b",
+          "published": false
+        },
+        {
+          "id": "MF-Q54",
+          "taskId": "tsk_26eb3c559237bb0ec83382f314ffaff7",
+          "published": false
+        },
+        {
+          "id": "MF-Q55",
+          "taskId": "tsk_5d4b5f2e7d8f09ed1b16c78a63c91bf6",
+          "published": false
+        }
+      ]
+    },
+    {
+      "id": "W5",
+      "name": "Wave 5 · Feb 2–15: render a playable MP4",
+      "start": "2027-02-02",
+      "end": "2027-02-15",
+      "quests": [
+        {
+          "id": "MF-Q34",
+          "taskId": "tsk_9d6083afecb446da393d1a15b7844497",
+          "published": false
+        },
+        {
+          "id": "MF-Q35",
+          "taskId": "tsk_64687f65fd0171e7cca0e074e8761ef0",
+          "published": false
+        },
+        {
+          "id": "MF-Q36",
+          "taskId": "tsk_cfe95f675cc2ebc05aa9d5570e527c6e",
+          "published": false
+        },
+        {
+          "id": "MF-Q37",
+          "taskId": "tsk_ce87eef7dc3f1ab3940593f4e77d52a9",
+          "published": false
+        },
+        {
+          "id": "MF-Q38",
+          "taskId": "tsk_96bb2c73fd88efea1c481f688d4c0e80",
+          "published": false
+        },
+        {
+          "id": "MF-Q39",
+          "taskId": "tsk_1a4a88b8bf6b64bd54007ff0f468dfd3",
+          "published": false
+        },
+        {
+          "id": "MF-Q56",
+          "taskId": "tsk_cfdaa1db9ad5ade7b25dfacbdf4ea3a7",
+          "published": false
+        },
+        {
+          "id": "MF-Q57",
+          "taskId": "tsk_72be940f6b7687166ba72948a142e496",
+          "published": false
+        },
+        {
+          "id": "MF-Q58",
+          "taskId": "tsk_fd1366d7f2d61c2f7f157094b9eef3d5",
+          "published": false
+        }
+      ]
+    },
+    {
+      "id": "W6",
+      "name": "Wave 6 · Feb 16–Mar 1: proven in CI and ready to try",
+      "start": "2027-02-16",
+      "end": "2027-03-01",
+      "quests": [
+        {
+          "id": "MF-Q10",
+          "taskId": "tsk_cb1e750f311c4064f059bf45dcdcf528",
+          "published": false
+        },
+        {
+          "id": "MF-Q12",
+          "taskId": "tsk_e33b0477564acf9400c38602f39c59cb",
+          "published": false
+        },
+        {
+          "id": "MF-Q40",
+          "taskId": "tsk_1fb97ebbe6dbb9d36b404a220fa6e363",
+          "published": false
+        },
+        {
+          "id": "MF-Q41",
+          "taskId": "tsk_e157d85498f1024c7b5210eb922a95af",
+          "published": false
+        },
+        {
+          "id": "MF-Q42",
+          "taskId": "tsk_24e8c19a070e243f9b999e32238396b8",
+          "published": false
+        },
+        {
+          "id": "MF-Q43",
+          "taskId": "tsk_326fe59f3d8e6652b92717c46b10dce0",
+          "published": false
+        },
+        {
+          "id": "MF-Q44",
+          "taskId": "tsk_73c91717e52756523d4eb66eaac35f3d",
+          "published": false
+        },
+        {
+          "id": "MF-Q59",
+          "taskId": "tsk_f92fd9298aebbc7f8401825025ea75cb",
+          "published": false
+        },
+        {
+          "id": "MF-Q60",
+          "taskId": "tsk_b9cc3bd22ce3f9e36bb59b396aecff40",
+          "published": false
+        }
+      ]
+    }
+  ]
+}
