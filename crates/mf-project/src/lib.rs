@@ -313,13 +313,51 @@ impl Project {
     /// write a new temporary sibling, flush it to disk, rename it over the
     /// destination. On any failure the existing file is left untouched.
     pub fn save_atomic(&self, path: impl AsRef<Path>) -> Result<(), ProjectError> {
-        todo!("red-first: implemented in the next commit")
+        self.validate()?;
+        let path = path.as_ref();
+        let parent = path
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or_else(|| Path::new("."));
+        let serialized = self.to_json_string_pretty()?;
+        // The bytes we are about to commit must read back as this project.
+        if Self::from_json_str(&serialized)? != *self {
+            return Err(ProjectError::Validation(vec![
+                "serialized project does not read back identically".to_string(),
+            ]));
+        }
+
+        let file_name = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("project.json");
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let tmp_path = parent.join(format!(".{file_name}.{}.{nonce}.tmp", std::process::id()));
+
+        if let Err(err) = write_then_rename(&tmp_path, path, parent, serialized.as_bytes()) {
+            let _ = fs::remove_file(&tmp_path);
+            return Err(ProjectError::Io(err));
+        }
+        Ok(())
     }
 
     /// Checks every rule a v1 project must satisfy and reports all
     /// violations at once.
     pub fn validate(&self) -> Result<(), ProjectError> {
-        todo!("red-first: implemented in the next commit")
+        let mut errors = Vec::new();
+        self.validate_header(&mut errors);
+        let assets = self.validate_assets(&mut errors);
+        let clips = self.validate_tracks(&assets, &mut errors);
+        self.validate_titles(&mut errors);
+        self.validate_transitions(&clips, &mut errors);
+        if errors.is_empty() {
+            Ok(())
+        } else {
+            Err(ProjectError::Validation(errors))
+        }
     }
 
     fn validate_header(&self, errors: &mut Vec<String>) {
@@ -643,7 +681,29 @@ impl Project {
     /// resolve against `base_dir` (the project file's directory). Read-only:
     /// the project is never modified.
     pub fn check_media(&self, base_dir: impl AsRef<Path>) -> Vec<MediaDiagnostic> {
-        todo!("red-first: implemented in the next commit")
+        let base_dir = base_dir.as_ref();
+        self.assets
+            .iter()
+            .map(|asset| {
+                let declared = Path::new(&asset.path);
+                let resolved = if declared.is_absolute() {
+                    declared.to_path_buf()
+                } else {
+                    base_dir.join(declared)
+                };
+                let status = match fs::metadata(&resolved) {
+                    Ok(meta) if meta.is_file() => MediaStatus::Available,
+                    Ok(_) => MediaStatus::NotAFile,
+                    Err(_) => MediaStatus::Missing,
+                };
+                MediaDiagnostic {
+                    asset_id: asset.id.clone(),
+                    declared_path: asset.path.clone(),
+                    resolved_path: resolved,
+                    status,
+                }
+            })
+            .collect()
     }
 }
 
@@ -681,9 +741,6 @@ fn check_gain(what: &str, value: f64, errors: &mut Vec<String>) {
         errors.push(format!("{what} must be finite and >= 0.0"));
     }
 }
-
-#[allow(dead_code, unused_imports)]
-const _RED: () = ();
 
 #[cfg(test)]
 mod tests;
