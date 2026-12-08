@@ -82,7 +82,7 @@ impl Timebase {
         // ticks/frame = ticks_per_second * den / num; u32 * u32 always fits u64.
         let scaled = u64::from(self.ticks_per_second) * u64::from(fps.den);
         let num = u64::from(fps.num);
-        if scaled % num != 0 {
+        if !scaled.is_multiple_of(num) {
             return Err(TimeError::IncompatibleFrameRate {
                 ticks_per_second: self.ticks_per_second,
                 fps,
@@ -100,7 +100,7 @@ impl Timebase {
     /// True when `ticks` falls exactly on a frame boundary of `fps`.
     pub fn is_frame_aligned(self, ticks: u64, fps: FrameRate) -> Result<bool, TimeError> {
         let tpf = self.ticks_per_frame(fps)?;
-        Ok(ticks % tpf == 0)
+        Ok(ticks.is_multiple_of(tpf))
     }
 
     /// Converts whole seconds to ticks.
