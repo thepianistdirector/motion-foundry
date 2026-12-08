@@ -4,11 +4,9 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Portable project contract for Motion Foundry: integer rational timebase (project model and persistence follow)."
+description = "Portable project contract for Motion Foundry: versioned JSON model, integer rational timebase, validation, missing-media diagnostics and atomic save."
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
-thiserror = "2.0"
-
-[dev-dependencies]
 serde_json = "1.0"
+thiserror = "2.0"

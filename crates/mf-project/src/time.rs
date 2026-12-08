@@ -200,7 +200,10 @@ mod tests {
             zero_tb.ticks_per_frame(FrameRate::FPS_30),
             Err(TimeError::InvalidTimebase(0))
         );
-        assert_eq!(zero_tb.seconds_to_ticks(1), Err(TimeError::InvalidTimebase(0)));
+        assert_eq!(
+            zero_tb.seconds_to_ticks(1),
+            Err(TimeError::InvalidTimebase(0))
+        );
         assert_eq!(
             Timebase::default().ticks_per_frame(zero_den),
             Err(TimeError::InvalidFrameRate { num: 30, den: 0 })
@@ -236,7 +239,10 @@ mod tests {
         let max_tb = Timebase {
             ticks_per_second: u32::MAX,
         };
-        let slow = FrameRate { num: 1, den: u32::MAX };
+        let slow = FrameRate {
+            num: 1,
+            den: u32::MAX,
+        };
         assert_eq!(
             max_tb.ticks_per_frame(slow),
             Ok(u64::from(u32::MAX) * u64::from(u32::MAX))

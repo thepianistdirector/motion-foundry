@@ -30,15 +30,22 @@ See [ROADMAP.md](ROADMAP.md) for the full quarterly breakdown, observable outcom
 
 ## How to run
 
-While the Rust workspace bootstrap PR is in flight, run the repository verification suite locally (heavy builds and full test suites run in GitHub Actions CI on `ubuntu-latest`):
+Builds and full test suites run in GitHub Actions CI on `ubuntu-latest` for every PR. To run the same checks yourself:
 
 ```bash
+# Rust: the portable project contract (mf-project)
+cargo test --workspace --locked
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+
+# Repository checks, quest validation and the project JSON Schema tests
+python3 -m pip install -r requirements-dev.txt
 python3 -B scripts/check_repo_hygiene.py
 python3 -B scripts/validate_quests.py tanduna/quests.json
 python3 -B -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-Once the Rust workspace (`mf-project`, `mf-cli`) lands on `main`, `cargo test --workspace` and `cargo run -p mf-cli -- --help` will be documented here and verified on every PR in CI.
+The project format is specified by [`schemas/project.v1.schema.json`](schemas/project.v1.schema.json); [`fixtures/projects/one-minute-story.valid.json`](fixtures/projects/one-minute-story.valid.json) is the canonical one-minute story. The `mf` CLI (`mf validate`, `mf inspect`) is the next quest ([MF-Q04](https://github.com/thepianistdirector/motion-foundry/issues/6)).
 
 ## How to contribute
 

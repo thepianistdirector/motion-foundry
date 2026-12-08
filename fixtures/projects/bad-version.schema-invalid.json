@@ -1,0 +1,25 @@
+{
+  "schema_version": 99,
+  "id": "bad-version",
+  "name": "Unsupported Version Fixture",
+  "timebase": {
+    "ticks_per_second": 60000
+  },
+  "frame_rate": {
+    "num": 30,
+    "den": 1
+  },
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "assets": [],
+  "tracks": [],
+  "export_profile": {
+    "container": "mp4",
+    "video_codec": "libx264",
+    "pixel_format": "yuv420p",
+    "audio_codec": "aac",
+    "audio_sample_rate_hz": 48000
+  }
+}

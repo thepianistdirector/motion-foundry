@@ -32,7 +32,8 @@
         "quest",
         "good first issue"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/3"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/3",
+      "status": "done"
     },
     {
       "id": "MF-Q02",
@@ -57,7 +58,8 @@
         "good first issue",
         "documentation"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/4"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/4",
+      "status": "done"
     },
     {
       "id": "MF-Q03",
@@ -84,7 +86,8 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/5"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/5",
+      "status": "done"
     },
     {
       "id": "MF-Q04",
@@ -110,7 +113,8 @@
         "quest",
         "good first issue"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/6"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/6",
+      "status": "open"
     },
     {
       "id": "MF-Q05",
@@ -136,7 +140,8 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/7"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/7",
+      "status": "open"
     },
     {
       "id": "MF-Q06",
@@ -162,7 +167,8 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/8"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/8",
+      "status": "open"
     },
     {
       "id": "MF-Q07",
@@ -189,7 +195,8 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/9"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/9",
+      "status": "open"
     },
     {
       "id": "MF-Q08",
@@ -217,7 +224,8 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/10"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/10",
+      "status": "open"
     },
     {
       "id": "MF-Q09",
@@ -243,7 +251,8 @@
         "quest",
         "good first issue"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/11"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/11",
+      "status": "open"
     },
     {
       "id": "MF-Q10",
@@ -271,7 +280,8 @@
         "quest",
         "accessibility"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/12"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/12",
+      "status": "open"
     },
     {
       "id": "MF-Q11",
@@ -297,7 +307,8 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/14"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/14",
+      "status": "open"
     },
     {
       "id": "MF-Q12",
@@ -324,7 +335,8 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/15"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/15",
+      "status": "open"
     }
   ]
 }

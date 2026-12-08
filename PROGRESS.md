@@ -10,13 +10,12 @@ Current factual status of Motion Foundry. Updated on every merged PR.
 
 ## In Progress
 
-- **T3a (PR #17):** ADR-0001 (`MF-Q02` / #4), Cargo workspace, `mf_project::time` integer rational timebase (first slice of `MF-Q03` / #5), and the Rust CI job (test, fmt, clippy) on `ubuntu-latest`.
+- **T3a (PR #17):** The M1 portable project contract: ADR-0001 (`MF-Q02` / #4), `schemas/project.v1.schema.json` with valid, schema-invalid and semantic-invalid conformance fixtures (`MF-Q01` / #3), and the `mf-project` crate (`MF-Q03` / #5): integer rational timebase, versioned project model, full validation (references, trims, overlaps, track kinds, centred crossfade handles, fades, 2^53 tick cap), per-asset missing-media diagnostics, canonical JSON and atomic save/reopen. Adds the Rust CI job (test, fmt, clippy) on `ubuntu-latest` and a `status` field in `tanduna/quests.json`.
 
 ## Next Up
 
 Work is claimed via the linked GitHub issue so the project director and external contributors do not collide on the same crate or file scope:
 
-- **Open for contributors (`MF-Q01` / #3, rest of `MF-Q03` / #5):** Portable project JSON Schema v1 with conformance fixtures, then the `mf-project` project model, missing-media diagnostics and atomic save/reopen on top of the merged timebase.
 - **T4 (`MF-Q04` / #6):** Implement headless CLI commands (`mf validate`, `mf inspect`) for engineering teams and AI agents.
 - **T5 (`MF-Q05` / #7):** Implement `mf-timeline` editing operations and deterministic undo/redo.
 - **T6 (`MF-Q06` / #8):** Implement `mf-render-graph` compiler for cuts, crossfade handles, and audio mix.
@@ -25,7 +24,7 @@ Work is claimed via the linked GitHub issue so the project director and external
 
 ## Not Yet Implemented
 
-- Rust crates beyond the `mf-project` timebase (`mf-project` model and persistence, `mf-cli`, `mf-timeline`, `mf-render-graph`, `mf-plugin`, `mf-media`)
+- Rust crates beyond `mf-project` (`mf-cli`, `mf-timeline`, `mf-render-graph`, `mf-plugin`, `mf-media`)
 - Sandboxed WebAssembly/JS plugin host and sample packs
 - Tauri 2 + React/TypeScript desktop studio and synchronized preview
 - End-to-end 1-minute sample project and playable MP4 export proof

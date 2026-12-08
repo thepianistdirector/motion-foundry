@@ -17,8 +17,10 @@ class TestTandunaQuests(unittest.TestCase):
         self.assertEqual(errors, [], f"Unexpected quest validation errors: {errors}")
 
         data = json.loads(quests_path.read_text(encoding="utf-8"))
-        starter_quests = [q for q in data["quests"] if q["difficulty"] == "starter"]
-        self.assertGreaterEqual(len(starter_quests), 2, "Expected at least 2 starter quests")
+        open_starters = [
+            q for q in data["quests"] if q["difficulty"] == "starter" and q["status"] == "open"
+        ]
+        self.assertGreaterEqual(len(open_starters), 2, "Expected at least 2 open starter quests")
 
     def test_rejects_cycle_and_invalid_paths(self) -> None:
         base_quest = {
@@ -34,6 +36,7 @@ class TestTandunaQuests(unittest.TestCase):
             "depends_on": [],
             "labels": ["quest"],
             "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/10",
+            "status": "open",
         }
         quests = []
         for i in range(1, 7):
@@ -49,6 +52,7 @@ class TestTandunaQuests(unittest.TestCase):
         quests[3]["scope_paths"] = [r"..\outside"]
         quests[4]["scope_paths"] = [r"C:\outside"]
         quests[5]["scope_paths"] = ["D:/outside"]
+        quests[5]["status"] = "in-progress"
 
         payload = {
             "schema_version": 1,
@@ -65,6 +69,7 @@ class TestTandunaQuests(unittest.TestCase):
         self.assertTrue(any("MF-Q04" in e and "repo-relative" in e for e in errors), errors)
         self.assertTrue(any("MF-Q05" in e and "repo-relative" in e for e in errors), errors)
         self.assertTrue(any("MF-Q06" in e and "repo-relative" in e for e in errors), errors)
+        self.assertTrue(any("MF-Q06" in e and "status must be one of" in e for e in errors), errors)
 
 
 if __name__ == "__main__":
