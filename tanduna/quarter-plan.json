@@ -14,13 +14,13 @@
       {
         "proposalId": "prp_4f173e1fe73f321ed60784e16b6dd19e",
         "publicationId": "tpub_cc51598c102ca8b6e2d345874b5b38c4",
-        "status": "review requested changes; frozen, not published",
+        "status": "review requested changes; withdrawn, not published",
         "fixes": "MF-Q56 depends on MF-Q18; MF-Q53 names MF-Q11; ten advisory findings fixed."
       },
       {
         "proposalId": "prp_441d432605ad4f8817b214517c9c6549",
         "publicationId": "tpub_c8b81996cfab22cddeb8b31cb1ad0ec8",
-        "status": "review requested changes; frozen, corrected by the published plan",
+        "status": "review requested changes; corrected by the published plan, then withdrawn",
         "fixes": "MF-Q37 adds a hidden lossless test profile (FFV1/Matroska, yuv420p, PCM) and an ffprobe stream check before the atomic rename; MF-Q38, MF-Q43 and MF-Q56 compare decoded frames on that profile; MF-Q38 caps buffered title frames; MF-Q13 uses MF_FFMPEG_BIN and MF_FFPROBE_BIN from ADR-0001; MF-Q32 no longer lists the root Cargo.lock; MF-Q43 depends on MF-Q37."
       }
     ]
