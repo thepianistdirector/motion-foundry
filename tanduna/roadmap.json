@@ -41,7 +41,7 @@
       "label": "Q1 · Dec 2026–Feb 2027",
       "status": "now",
       "theme": "Videos from the command line",
-      "summary": "Six two-week waves from 8 December to 1 March. Check projects and read media files; start a project and arrange clips with mf commands; safe edits and an exact render plan; animated titles from sandboxed plugins; a checked, playable MP4 from mf render; and the one-minute story rendered in CI on every change, with test builds, a first-video tutorial and a first desktop window. At the end a person or an AI assistant can build and render a one-minute video entirely from the command line.",
+      "summary": "Six two-week waves from 8 December to 1 March. Read media and check projects; build a video from the terminal with mf commands; safe edits, an exact render plan and a plugin sandbox; animated titles and exact picture export; a checked, playable MP4 from mf render; and four sample videos rendered repeatably in CI on every change, with screen recordings handled, test builds, a first-video tutorial and a first desktop window. At the end a person or an AI assistant can build and render a one-minute video entirely from the command line.",
       "goals": [
         "mf validate, mf inspect and mf probe check projects and read media facts from a terminal.",
         "mf new, mf import and mf edit place, trim, split, move and delete clips and add a title, a crossfade and volume changes.",

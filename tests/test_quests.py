@@ -134,13 +134,82 @@ class TestQuestWaves(unittest.TestCase):
         self.assertTrue(any("waves[1]" in e and "outcome" in e for e in errors), errors)
         self.assertTrue(any("duplicate wave id" in e for e in errors), errors)
 
-    def test_planned_quest_needs_instructions_and_agent_sized_gauntlet(self) -> None:
+    def test_planned_quest_needs_instructions_and_a_known_gauntlet(self) -> None:
         payload = _wave_payload()
-        payload["quests"][0]["gauntlet"] = "L"
+        payload["quests"][0]["gauntlet"] = "XL"
         payload["quests"][1]["instructions"] = []
         errors = validate_quests.validate_data(payload)
         self.assertTrue(any("MF-Q01" in e and "gauntlet" in e for e in errors), errors)
         self.assertTrue(any("MF-Q02" in e and "instructions" in e for e in errors), errors)
+
+    def test_large_quest_is_allowed_with_a_line_budget(self) -> None:
+        payload = _wave_payload()
+        payload["quests"][0]["gauntlet"] = "L"
+        payload["quests"][0]["max_changed_lines"] = 1200
+        self.assertEqual(validate_quests.validate_data(payload), [])
+
+    def test_line_budget_must_be_a_positive_integer(self) -> None:
+        payload = _wave_payload()
+        payload["quests"][0]["max_changed_lines"] = 0
+        payload["quests"][1]["max_changed_lines"] = "900"
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("MF-Q01" in e and "max_changed_lines" in e for e in errors), errors)
+        self.assertTrue(any("MF-Q02" in e and "max_changed_lines" in e for e in errors), errors)
+
+    def test_large_quest_needs_a_line_budget(self) -> None:
+        payload = _wave_payload()
+        payload["quests"][0]["gauntlet"] = "L"
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("MF-Q01" in e and "max_changed_lines" in e for e in errors), errors)
+
+
+class TestSupersededQuests(unittest.TestCase):
+    def _payload(self) -> dict:
+        payload = _wave_payload()
+        old = copy.deepcopy(payload["quests"][1])
+        old["id"] = "MF-Q04"
+        old["issue_url"] = "https://github.com/thepianistdirector/motion-foundry/issues/30"
+        old["status"] = "superseded"
+        old["superseded_by"] = "MF-Q03"
+        del old["wave"]
+        payload["quests"].append(old)
+        return payload
+
+    def test_superseded_quest_naming_its_replacement_passes(self) -> None:
+        self.assertEqual(validate_quests.validate_data(self._payload()), [])
+
+    def test_superseded_quest_must_name_an_existing_replacement(self) -> None:
+        payload = self._payload()
+        payload["quests"][3]["superseded_by"] = "MF-Q99"
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("MF-Q04" in e and "superseded_by" in e for e in errors), errors)
+        del payload["quests"][3]["superseded_by"]
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("MF-Q04" in e and "superseded_by" in e for e in errors), errors)
+
+    def test_replacement_must_be_a_live_quest(self) -> None:
+        payload = self._payload()
+        payload["quests"][3]["superseded_by"] = "MF-Q04"
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("MF-Q04" in e and "superseded_by" in e for e in errors), errors)
+
+    def test_superseded_quest_is_not_planned_in_a_wave(self) -> None:
+        payload = self._payload()
+        payload["quests"][3]["wave"] = "W1"
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("MF-Q04" in e and "wave" in e for e in errors), errors)
+
+    def test_only_superseded_quests_name_a_replacement(self) -> None:
+        payload = self._payload()
+        payload["quests"][0]["superseded_by"] = "MF-Q03"
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("MF-Q01" in e and "superseded_by" in e for e in errors), errors)
+
+    def test_open_quest_cannot_depend_on_a_superseded_quest(self) -> None:
+        payload = self._payload()
+        payload["quests"][2]["depends_on"] = ["MF-Q04"]
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("MF-Q03" in e and "superseded" in e for e in errors), errors)
 
     def test_non_string_gauntlet_is_an_error_not_a_crash(self) -> None:
         payload = _wave_payload()
