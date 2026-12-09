@@ -243,7 +243,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/8",
       "status": "open",
-      "tanduna_task_id": "tsk_cac3abab7689e22f24f8a9f12b3bd036"
+      "tanduna_task_id": "tsk_bdcfdbd07ccc317417aa0adb94bd75d2"
     },
     {
       "id": "MF-Q07",
@@ -280,7 +280,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/9",
       "status": "open",
-      "tanduna_task_id": "tsk_2ab5719429d30e00ee798e54c08d6489"
+      "tanduna_task_id": "tsk_967d83ad9386285c71cefcf5858193df"
     },
     {
       "id": "MF-Q08",
@@ -316,7 +316,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/10",
       "status": "open",
-      "tanduna_task_id": "tsk_e6a74ab7f71801f4f0d0d734472d11f7"
+      "tanduna_task_id": "tsk_fe878f58adfa2316564b2a980d4523c6"
     },
     {
       "id": "MF-Q09",
@@ -368,7 +368,8 @@
         "Create apps/desktop with React, TypeScript and Vite, and a Tauri 2 shell in apps/desktop/src-tauri; add src-tauri to the workspace exclude list in Cargo.toml so the main Rust CI job needs no WebKit libraries.",
         "Open a project through one Rust IPC command that loads it with mf_project and returns the same summary as mf inspect --json; the WebView never reads files itself.",
         "Show tracks and clips as a read-only timeline strip: arrow keys move between clips, the focused clip's details are announced to screen readers, and prefers-reduced-motion disables animation.",
-        "Add Vitest and Testing Library tests and a CI job on ubuntu-latest that runs npm ci, the type check and the tests."
+        "Add Vitest and Testing Library tests and a CI job on ubuntu-latest that runs npm ci, the type check and the tests.",
+        "Keep hand-written code and config within about 600 changed lines. The Gauntlet budget for this quest is 3000 changed lines only because the committed package-lock.json and generated Tauri files count toward it; do not add dependencies beyond the ones listed here."
       ],
       "acceptance_criteria": [
         "npm --prefix apps/desktop test covers rendering the one-minute story summary, keyboard movement between clips and reduced motion.",
@@ -393,7 +394,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/12",
       "status": "open",
-      "tanduna_task_id": "tsk_cb1e750f311c4064f059bf45dcdcf528"
+      "tanduna_task_id": "tsk_0ed9fef85248f43a204739e9f2a54e69"
     },
     {
       "id": "MF-Q11",
@@ -473,7 +474,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/15",
       "status": "open",
-      "tanduna_task_id": "tsk_e33b0477564acf9400c38602f39c59cb"
+      "tanduna_task_id": "tsk_93fc02f8e45e8ec4b95536ca094eb851"
     },
     {
       "id": "MF-Q13",
@@ -484,13 +485,13 @@
       "wave": "W1",
       "gauntlet": "S",
       "instructions": [
-        "Add a discovery module to crates/mf-media that checks the MF_FFMPEG and MF_FFPROBE environment variables first, then PATH.",
+        "Add a discovery module to crates/mf-media that checks the MF_FFMPEG_BIN and MF_FFPROBE_BIN environment variables named in ADR-0001 first, then PATH.",
         "Parse the version line of ffmpeg -version and ffprobe -version.",
         "Compare against the minimum version stated in docs/adr/0001-architecture-and-plugin-sandbox.md and return a structured error naming the found and required versions.",
         "Test the version parser with recorded version strings, including distribution builds such as n7.1 and 7.1.1-1ubuntu1."
       ],
       "acceptance_criteria": [
-        "Discovery prefers MF_FFMPEG / MF_FFPROBE over PATH, and tests prove it with a fake executable in a temporary directory.",
+        "Discovery prefers MF_FFMPEG_BIN / MF_FFPROBE_BIN (the names ADR-0001 sets) over PATH, and tests prove it with a fake executable in a temporary directory.",
         "Version strings from at least five real builds (release, git snapshot, Debian, Homebrew, static build) parse to the right major and minor version.",
         "A version below the ADR-0001 minimum returns an error that names both versions; a missing binary returns a different error that says how to install it.",
         "No test needs network access."
@@ -511,7 +512,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/19",
       "status": "open",
-      "tanduna_task_id": "tsk_f2364abb1f26b4e5abbf82b9d28f1171"
+      "tanduna_task_id": "tsk_3f45415527f7849722a77cf7ca499a6c"
     },
     {
       "id": "MF-Q14",
@@ -551,7 +552,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/20",
       "status": "open",
-      "tanduna_task_id": "tsk_f2a0ec381fcd41a4cd9e238d2f6c6302"
+      "tanduna_task_id": "tsk_50990e45241addccf7fb20bf59fc5016"
     },
     {
       "id": "MF-Q15",
@@ -590,7 +591,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/21",
       "status": "open",
-      "tanduna_task_id": "tsk_69c0ce32f967e2a0ecc8514840990c40"
+      "tanduna_task_id": "tsk_953d03ac0ff476eb36b3cc42522ac3a4"
     },
     {
       "id": "MF-Q16",
@@ -630,7 +631,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/22",
       "status": "open",
-      "tanduna_task_id": "tsk_5f173f307e8aed8608dbd02471e91768"
+      "tanduna_task_id": "tsk_0ee54ea2f95db0f81217df497c6a5d99"
     },
     {
       "id": "MF-Q17",
@@ -671,7 +672,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/23",
       "status": "open",
-      "tanduna_task_id": "tsk_f72085992bda3b3649f893df6bcab747"
+      "tanduna_task_id": "tsk_42f603dfb42bc069e39adc079024be17"
     },
     {
       "id": "MF-Q18",
@@ -710,7 +711,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/24",
       "status": "open",
-      "tanduna_task_id": "tsk_189780af63a7ad2e531a812f194e3e34"
+      "tanduna_task_id": "tsk_0689c770d2a20945bd9e2b0b53a4cc35"
     },
     {
       "id": "MF-Q19",
@@ -751,7 +752,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/25",
       "status": "open",
-      "tanduna_task_id": "tsk_83a464868f143d41c138ec9d5b23bd8e"
+      "tanduna_task_id": "tsk_9295516551f347485918a0e1e2e76039"
     },
     {
       "id": "MF-Q20",
@@ -765,6 +766,7 @@
         "Add mf edit trim <project> --clip <id> [--in <time>] [--out <time>] and mf edit split <project> --clip <id> --at <time>.",
         "Use mf-timeline operations only; do not duplicate their checks in the CLI.",
         "Print the resulting clip ids and ranges with --json.",
+        "Crossfade tests start from fixture projects that already hold a crossfade (such as fixtures/projects/one-minute-story.valid.json); they do not need mf edit crossfade (MF-Q22).",
         "Write the failing integration tests first."
       ],
       "acceptance_criteria": [
@@ -790,7 +792,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/26",
       "status": "open",
-      "tanduna_task_id": "tsk_a9fbc2fee50e8aaa9081cbd1a8e467fa"
+      "tanduna_task_id": "tsk_f720286a2a5e01bae956fa1bf5439a1c"
     },
     {
       "id": "MF-Q21",
@@ -804,6 +806,7 @@
         "Add mf edit move <project> --clip <id> --to <time> [--track <id>] and mf edit delete <project> --clip <id> [--with-transitions].",
         "Without --with-transitions, deleting a clip that a crossfade uses is refused and the crossfade is named.",
         "Use mf-timeline operations; print results with --json.",
+        "Crossfade tests start from fixture projects that already hold a crossfade (such as fixtures/projects/one-minute-story.valid.json); they do not need mf edit crossfade (MF-Q22).",
         "Write the failing integration tests first."
       ],
       "acceptance_criteria": [
@@ -829,7 +832,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/27",
       "status": "open",
-      "tanduna_task_id": "tsk_d59cbdd4937b5ce738809e3bd3844637"
+      "tanduna_task_id": "tsk_7e9e243c14d24bbd36e48b484acd6f81"
     },
     {
       "id": "MF-Q22",
@@ -868,7 +871,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/28",
       "status": "open",
-      "tanduna_task_id": "tsk_7b38adda14a078a928c984c8247a333c"
+      "tanduna_task_id": "tsk_f415604aa9929f5042b69a26afc612b2"
     },
     {
       "id": "MF-Q23",
@@ -907,7 +910,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/29",
       "status": "open",
-      "tanduna_task_id": "tsk_826ef3aefc740239d97e31fb17aaa293"
+      "tanduna_task_id": "tsk_99e993323546315c4325c57c94c3a1a6"
     },
     {
       "id": "MF-Q24",
@@ -920,7 +923,7 @@
       "instructions": [
         "Add a global --dry-run flag to every mf edit subcommand.",
         "Compute the change by applying the edit in memory and diffing the canonical JSON before and after as an RFC 6902 JSON Patch.",
-        "Print the patch to stdout and never write the project file.",
+        "Print the patch to stdout and never write the project file; if mf undo history (MF-Q50) has merged, a dry run writes no history entry either (test it).",
         "Write the failing integration tests first."
       ],
       "acceptance_criteria": [
@@ -949,7 +952,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/30",
       "status": "open",
-      "tanduna_task_id": "tsk_3f560e7874bde67aeedbcfceb0175dbb"
+      "tanduna_task_id": "tsk_9d16085804cf12eadafe0bebbf8a1374"
     },
     {
       "id": "MF-Q25",
@@ -986,7 +989,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/31",
       "status": "open",
-      "tanduna_task_id": "tsk_3c6146c9a126aece8de8ad2e86dc2d3d"
+      "tanduna_task_id": "tsk_7608447c7df3be19fcc908489c6c32eb"
     },
     {
       "id": "MF-Q26",
@@ -1024,7 +1027,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/32",
       "status": "open",
-      "tanduna_task_id": "tsk_d412c567c05a167497a7ea9e86d801ed"
+      "tanduna_task_id": "tsk_ef3073117582f4ee926212948e9d946d"
     },
     {
       "id": "MF-Q27",
@@ -1066,7 +1069,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/33",
       "status": "open",
-      "tanduna_task_id": "tsk_caad8f9f790f11a3b10420499ab0d992"
+      "tanduna_task_id": "tsk_f1b13dbaff514fa54c9f07aaeb6ca09d"
     },
     {
       "id": "MF-Q28",
@@ -1106,7 +1109,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/34",
       "status": "open",
-      "tanduna_task_id": "tsk_b175a41c48a3ebb504ffb876485ae547"
+      "tanduna_task_id": "tsk_9808a9d1a8363d20827e0bc52c3dd768"
     },
     {
       "id": "MF-Q29",
@@ -1144,7 +1147,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/35",
       "status": "open",
-      "tanduna_task_id": "tsk_9f47277cd930623c0ac92943b7d5811a"
+      "tanduna_task_id": "tsk_c9b100eb8179c3be43c8a448722193ab"
     },
     {
       "id": "MF-Q30",
@@ -1182,7 +1185,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/36",
       "status": "open",
-      "tanduna_task_id": "tsk_b17d82dd917f2ee67f9208eef2cf7b80"
+      "tanduna_task_id": "tsk_2b0346fadd76d484e4cc206d960eed93"
     },
     {
       "id": "MF-Q31",
@@ -1193,7 +1196,7 @@
       "wave": "W4",
       "gauntlet": "M",
       "instructions": [
-        "Create packs/title-lower-third/ as a Rust crate built for wasm32-unknown-unknown, excluded from the default workspace build.",
+        "Create packs/title-lower-third/ as a Rust crate built for wasm32-unknown-unknown, with its own empty [workspace] table in packs/title-lower-third/Cargo.toml so the root workspace never builds it (the root Cargo.toml does not change).",
         "Draw the bar and text with a bundled font that has a documented open license; record the font's source and license in packs/title-lower-third/PROVENANCE.md.",
         "Animate the slide-in and slide-out from the frame index and frame count only.",
         "Add a plugin.json manifest and a host-side test in crates/mf-plugin/tests/ that builds the pack and renders frames.",
@@ -1222,7 +1225,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/37",
       "status": "open",
-      "tanduna_task_id": "tsk_73dd3a3fa06f02cb0194b18872b97fef"
+      "tanduna_task_id": "tsk_0247bdb7aef12bfe52b48ce99611fce3"
     },
     {
       "id": "MF-Q32",
@@ -1233,10 +1236,10 @@
       "wave": "W4",
       "gauntlet": "S",
       "instructions": [
-        "Create packs/title-headline/ following the lower-third pack's layout.",
+        "Create packs/title-headline/ following the lower-third pack's layout, including its own empty [workspace] table so the root workspace never builds it.",
         "Animate a fade and scale-in from frame index and frame count only.",
         "Add its manifest, provenance file and a host-side render test with expected frame hashes.",
-        "Touch no file outside packs/title-headline/ and crates/mf-plugin/tests/."
+        "Touch no file outside packs/title-headline/ and crates/mf-plugin/tests/; the root Cargo.lock stays unchanged because the pack has its own workspace."
       ],
       "acceptance_criteria": [
         "The headline pack renders deterministic frames whose hashes match the checked-in values.",
@@ -1245,7 +1248,6 @@
         "Both title packs render in the same test run without interfering with each other."
       ],
       "scope_paths": [
-        "Cargo.lock",
         "packs/title-headline/",
         "crates/mf-plugin/tests/"
       ],
@@ -1261,7 +1263,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/38",
       "status": "open",
-      "tanduna_task_id": "tsk_2be334b6ec3f448f5b3698adc9003637"
+      "tanduna_task_id": "tsk_783cd05099bf51b2cddad58e242bc232"
     },
     {
       "id": "MF-Q33",
@@ -1301,7 +1303,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/39",
       "status": "open",
-      "tanduna_task_id": "tsk_18109a10350fccd14eed5ff39e718d87"
+      "tanduna_task_id": "tsk_a90aeb1d90e6ec6ec4aa92ad6c4cfdb7"
     },
     {
       "id": "MF-Q34",
@@ -1338,7 +1340,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/40",
       "status": "open",
-      "tanduna_task_id": "tsk_9d6083afecb446da393d1a15b7844497"
+      "tanduna_task_id": "tsk_06add89601b16e4987ca89532ea2cb90"
     },
     {
       "id": "MF-Q35",
@@ -1377,7 +1379,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/41",
       "status": "open",
-      "tanduna_task_id": "tsk_64687f65fd0171e7cca0e074e8761ef0"
+      "tanduna_task_id": "tsk_c4c50e2a4053c8a5c74acc41ee90ca8e"
     },
     {
       "id": "MF-Q36",
@@ -1416,7 +1418,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/42",
       "status": "open",
-      "tanduna_task_id": "tsk_cfe95f675cc2ebc05aa9d5570e527c6e"
+      "tanduna_task_id": "tsk_66a8d7b1222bdb3944b421b32daa8938"
     },
     {
       "id": "MF-Q37",
@@ -1430,13 +1432,16 @@
         "Add mf render <project> -o <file.mp4> [--json-progress] to crates/mf-cli using mf-export and the job runner.",
         "Use the MP4 profile from ADR-0001 (H.264 video, AAC audio).",
         "Handle Ctrl-C by cancelling the job and exiting with a documented code.",
+        "Add a lossless test profile to crates/mf-export (FFV1 video in Matroska with the same yuv420p pixel format, PCM audio), selected by mf render --profile lossless-test and hidden from --help; later quests compare decoded frames with it because the lossy MP4 profile changes neighbouring frames.",
+        "Until MF-Q39 adds the full output check required by ADR-0001, confirm with ffprobe that the temporary file has one video and one audio stream before the atomic rename.",
         "Write the failing integration test first, rendering a short generated project."
       ],
       "acceptance_criteria": [
         "Rendering a generated 5-second two-clip project produces an MP4 that ffprobe reports with the planned duration, frame rate, size and one audio stream.",
         "--json-progress prints one JSON line per progress update with frames done and total.",
         "Sending SIGINT during a render exits with the documented code and leaves no file at the output path.",
-        "An invalid project fails before ffmpeg starts, with mf validate's diagnostics."
+        "An invalid project fails before ffmpeg starts, with mf validate's diagnostics.",
+        "Two --profile lossless-test renders of the same project give identical decoded frame hashes (ffmpeg framemd5), and the profile is absent from mf render --help."
       ],
       "scope_paths": [
         "Cargo.toml",
@@ -1457,7 +1462,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/43",
       "status": "open",
-      "tanduna_task_id": "tsk_ce87eef7dc3f1ab3940593f4e77d52a9"
+      "tanduna_task_id": "tsk_ecf2c9fa5e5c492a7a1c5fec6df636d2"
     },
     {
       "id": "MF-Q38",
@@ -1470,14 +1475,16 @@
       "instructions": [
         "In crates/mf-export, render each title's frames with mf-plugin and stream them as raw RGBA into ffmpeg through a pipe input.",
         "Overlay them with the overlay filter enabled only on the title's frame window.",
+        "Pass the plugin each frame's resolved parameter values from the render plan, so keyframed title settings (MF-Q53) animate in the export.",
         "Keep memory bounded by streaming frame by frame.",
-        "Add a test that renders a short project with the lower-third title and checks frames inside and outside the title window."
+        "Add a test that renders a short project with the lower-third title and checks frames inside and outside the title window; compare decoded frames of renders made with the lossless test profile from MF-Q37, because the lossy MP4 profile changes frames next to the window."
       ],
       "acceptance_criteria": [
-        "Frames inside the title window differ from the same frames rendered without the title; frames outside are identical.",
+        "With the lossless test profile, frames inside the title window differ from the same frames rendered without the title, and frames outside are identical (framemd5 comparison).",
         "The first and last title frames land on the planned frame indices exactly.",
-        "Peak memory during the test does not grow with the title's length (checked with a 300-frame title).",
-        "A plugin that fails mid-render cancels the job and leaves no output file."
+        "The exporter holds at most a fixed, documented number of title frames in memory at once; a test counts buffered frames while rendering a 300-frame title.",
+        "A plugin that fails mid-render cancels the job and leaves no output file.",
+        "A title with a keyframed parameter receives, for every frame, exactly the value the render plan resolves for that frame."
       ],
       "scope_paths": [
         "Cargo.lock",
@@ -1489,7 +1496,8 @@
       "depends_on": [
         "MF-Q31",
         "MF-Q26",
-        "MF-Q37"
+        "MF-Q37",
+        "MF-Q53"
       ],
       "network_policy": "restricted",
       "labels": [
@@ -1497,7 +1505,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/44",
       "status": "open",
-      "tanduna_task_id": "tsk_96bb2c73fd88efea1c481f688d4c0e80"
+      "tanduna_task_id": "tsk_df6ccebeeea27dd28c2752d6c2d6eeec"
     },
     {
       "id": "MF-Q39",
@@ -1536,7 +1544,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/45",
       "status": "open",
-      "tanduna_task_id": "tsk_1a4a88b8bf6b64bd54007ff0f468dfd3"
+      "tanduna_task_id": "tsk_bbcf4d6d804f167aece2f37c22467b8c"
     },
     {
       "id": "MF-Q40",
@@ -1579,7 +1587,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/46",
       "status": "open",
-      "tanduna_task_id": "tsk_1fb97ebbe6dbb9d36b404a220fa6e363"
+      "tanduna_task_id": "tsk_5f6906eab7e51d2d6fffd2d69990d538"
     },
     {
       "id": "MF-Q41",
@@ -1617,7 +1625,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/47",
       "status": "open",
-      "tanduna_task_id": "tsk_e157d85498f1024c7b5210eb922a95af"
+      "tanduna_task_id": "tsk_36034aad1021786078ab5980b9c99c5d"
     },
     {
       "id": "MF-Q42",
@@ -1657,7 +1665,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/48",
       "status": "open",
-      "tanduna_task_id": "tsk_24e8c19a070e243f9b999e32238396b8"
+      "tanduna_task_id": "tsk_6c64da050d4c00781a00d192a6369a3e"
     },
     {
       "id": "MF-Q43",
@@ -1669,14 +1677,14 @@
       "gauntlet": "S",
       "instructions": [
         "Add a test in crates/mf-export/tests/ that renders a short generated project twice into separate files.",
-        "Compare decoded frame hashes (ffmpeg framemd5) and audio sample hashes, not container bytes.",
+        "Compare decoded frame hashes (ffmpeg framemd5) and audio sample hashes, not container bytes; check repeatability with both the MP4 profile and the lossless test profile from MF-Q37.",
         "Write docs/reproducible-renders.md stating the guarantee: same inputs, same FFmpeg version, same engine version give identical decoded frames and samples.",
         "Fail with the first differing frame index when outputs differ."
       ],
       "acceptance_criteria": [
         "Two renders of the same project produce identical framemd5 and audio hash lists.",
-        "Changing one title parameter changes the hashes of exactly the title's frames and no others.",
-        "docs/reproducible-renders.md names the conditions of the guarantee and what is not covered (container metadata, different FFmpeg builds).",
+        "With the lossless test profile, changing one title parameter changes the hashes of exactly the title's frames and no others.",
+        "docs/reproducible-renders.md names the conditions of the guarantee and what is not covered (container metadata, different FFmpeg builds, and frames next to a change in the lossy MP4 profile).",
         "The test runs in CI in under two minutes."
       ],
       "scope_paths": [
@@ -1687,7 +1695,8 @@
       "test_command": "cargo test -p mf-export",
       "expected_deliverable": "PR adding the repeatable-render test and its documentation.",
       "depends_on": [
-        "MF-Q38"
+        "MF-Q38",
+        "MF-Q37"
       ],
       "network_policy": "restricted",
       "labels": [
@@ -1696,7 +1705,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/49",
       "status": "open",
-      "tanduna_task_id": "tsk_326fe59f3d8e6652b92717c46b10dce0"
+      "tanduna_task_id": "tsk_a6141c7817c0c3c594fd89822dcbb78b"
     },
     {
       "id": "MF-Q44",
@@ -1715,7 +1724,8 @@
       "acceptance_criteria": [
         "Every command in the tutorial runs unchanged in the end-to-end CI job.",
         "The consistency test fails if a tutorial command is missing from the script.",
-        "The tutorial uses no local paths and passes the repository hygiene check.",
+        "The tutorial uses no local paths, and python3 -B scripts/check_repo_hygiene.py passes.",
+        "mf lint reports no error-level findings on the story the script builds, and the CI job stays green.",
         "README.md links to the tutorial."
       ],
       "scope_paths": [
@@ -1738,7 +1748,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/50",
       "status": "open",
-      "tanduna_task_id": "tsk_73c91717e52756523d4eb66eaac35f3d"
+      "tanduna_task_id": "tsk_6a56f53bd5683f0f9fec6ac57dcf479c"
     },
     {
       "id": "MF-Q45",
@@ -1775,7 +1785,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/52",
       "status": "open",
-      "tanduna_task_id": "tsk_5a8ba4a63e4526ad9d0e3b921b3dcded"
+      "tanduna_task_id": "tsk_676e730f6d678db14236d2f65514ff41"
     },
     {
       "id": "MF-Q46",
@@ -1815,7 +1825,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/53",
       "status": "open",
-      "tanduna_task_id": "tsk_76385ca094a0ec8b346c512156ea0318"
+      "tanduna_task_id": "tsk_3cfb830dfaa75a68d288a2ca09696f08"
     },
     {
       "id": "MF-Q47",
@@ -1852,7 +1862,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/54",
       "status": "open",
-      "tanduna_task_id": "tsk_a4cf4c898dcd88c672575ee6a681b4fd"
+      "tanduna_task_id": "tsk_ef6e5ac6b1f2b1672dac65a6777cb281"
     },
     {
       "id": "MF-Q48",
@@ -1892,7 +1902,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/55",
       "status": "open",
-      "tanduna_task_id": "tsk_c34c05e7fe5aa46ee8ce225d9535ee59"
+      "tanduna_task_id": "tsk_7f1cf6e98704997aa39f15ead5ed301f"
     },
     {
       "id": "MF-Q49",
@@ -1932,7 +1942,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/56",
       "status": "open",
-      "tanduna_task_id": "tsk_a8ea24a64e1dec2931404471a444f185"
+      "tanduna_task_id": "tsk_4728cc06eb4040dd200ddec490db5459"
     },
     {
       "id": "MF-Q50",
@@ -1946,6 +1956,7 @@
         "Before each successful mf edit save, store the previous canonical project in a history folder next to the project (for example <project>.mf-history/), written atomically.",
         "Add mf undo <project> and mf redo <project>; a new edit after an undo clears the redo entries.",
         "Cap the history at 50 entries and drop the oldest first; document the folder layout in --help.",
+        "A --dry-run edit (MF-Q24) never writes a history entry, and one mf edit batch (MF-Q51) is one history entry; test each of these that has merged when you open the PR.",
         "Write the failing integration tests first."
       ],
       "acceptance_criteria": [
@@ -1973,7 +1984,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/57",
       "status": "open",
-      "tanduna_task_id": "tsk_39237a1e73cbc055593fc0bf4e73851e"
+      "tanduna_task_id": "tsk_3937ce4e5021ef4180e219ec046335aa"
     },
     {
       "id": "MF-Q51",
@@ -1985,7 +1996,7 @@
       "gauntlet": "S",
       "instructions": [
         "Add mf edit batch <project> --file <edits.json> [--dry-run] [--json]; each entry names an edit (add-clip, trim, split, move, delete, add-title, add-crossfade, audio) and its arguments.",
-        "Apply entries in memory in order and save once with Project::save_atomic only if every entry succeeds.",
+        "Apply entries in memory in order and save once with Project::save_atomic only if every entry succeeds; if mf undo history (MF-Q50) has merged, the whole batch is one history entry (test it).",
         "Document the batch file format with an example in docs/reference/edit-batch.md.",
         "Write the failing integration tests first."
       ],
@@ -2013,7 +2024,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/58",
       "status": "open",
-      "tanduna_task_id": "tsk_0d168aa99ae9d46ce17df2d3ef6073f4"
+      "tanduna_task_id": "tsk_cf446c9b30c00e213b159c399ad29ad4"
     },
     {
       "id": "MF-Q52",
@@ -2052,7 +2063,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/59",
       "status": "open",
-      "tanduna_task_id": "tsk_53cb39f8e5e2b77466383741827e18d1"
+      "tanduna_task_id": "tsk_1594652381d019107af58d269f0b4250"
     },
     {
       "id": "MF-Q53",
@@ -2091,7 +2102,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/60",
       "status": "open",
-      "tanduna_task_id": "tsk_d16041b49ee68ec8f4553db507bbcf4b"
+      "tanduna_task_id": "tsk_228c3cff3e446832399ba3207a99c80d"
     },
     {
       "id": "MF-Q54",
@@ -2133,7 +2144,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/61",
       "status": "open",
-      "tanduna_task_id": "tsk_26eb3c559237bb0ec83382f314ffaff7"
+      "tanduna_task_id": "tsk_6eb75cb8f3af374c2054712fe87ebcfe"
     },
     {
       "id": "MF-Q55",
@@ -2171,7 +2182,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/62",
       "status": "open",
-      "tanduna_task_id": "tsk_5d4b5f2e7d8f09ed1b16c78a63c91bf6"
+      "tanduna_task_id": "tsk_6da292869ae670a91b97ad437bfb4bb9"
     },
     {
       "id": "MF-Q56",
@@ -2185,11 +2196,12 @@
         "Add --from <time> and --to <time> to mf render, parsed with the shared timecode parser.",
         "In crates/mf-export, keep only the part of the compiled render plan that the range needs, including the right side of any crossfade that crosses the range edge; crates/mf-render-graph does not change.",
         "Reject empty, reversed or out-of-timeline ranges before ffmpeg starts.",
+        "Compare frames using the lossless test profile from MF-Q37: a lossy range encode starts a new GOP and cannot match a full lossy render frame for frame.",
         "Write the failing integration tests first."
       ],
       "acceptance_criteria": [
         "A range render has exactly the number of frames in the range.",
-        "Its decoded frames match the same frames of a full render (framemd5 comparison), including frames inside a crossfade.",
+        "With the lossless test profile, its decoded frames match the same frames of a full render (framemd5 comparison), including frames inside a crossfade.",
         "Audio starts in sync with the first frame (checked with a generated tone onset).",
         "Invalid ranges exit non-zero before any ffmpeg process starts."
       ],
@@ -2212,7 +2224,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/63",
       "status": "open",
-      "tanduna_task_id": "tsk_cfdaa1db9ad5ade7b25dfacbdf4ea3a7"
+      "tanduna_task_id": "tsk_334ac2d9977994915f30e6a73384ac54"
     },
     {
       "id": "MF-Q57",
@@ -2253,7 +2265,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/64",
       "status": "open",
-      "tanduna_task_id": "tsk_72be940f6b7687166ba72948a142e496"
+      "tanduna_task_id": "tsk_8ccef6a3740d85409e1f63db986e955a"
     },
     {
       "id": "MF-Q58",
@@ -2294,7 +2306,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/65",
       "status": "open",
-      "tanduna_task_id": "tsk_fd1366d7f2d61c2f7f157094b9eef3d5"
+      "tanduna_task_id": "tsk_b616816feb25544df760eda52fe37cc4"
     },
     {
       "id": "MF-Q59",
@@ -2333,7 +2345,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/66",
       "status": "open",
-      "tanduna_task_id": "tsk_f92fd9298aebbc7f8401825025ea75cb"
+      "tanduna_task_id": "tsk_f89b62a7e9b506630f8ca08674b793e0"
     },
     {
       "id": "MF-Q60",
@@ -2374,7 +2386,7 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/67",
       "status": "open",
-      "tanduna_task_id": "tsk_b9cc3bd22ce3f9e36bb59b396aecff40"
+      "tanduna_task_id": "tsk_88e2578dc84585ed8170ff889de99bf5"
     }
   ]
 }

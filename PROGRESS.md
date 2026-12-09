@@ -13,7 +13,7 @@ Current factual status of Motion Foundry. Updated on every merged PR.
 
 ## In Progress
 
-- **T5 (PR #51, open):** The first quarter planned in plain words and as quests: a readable 3-month, 12-month, 3-year and 5-year roadmap in `README.md`, `ROADMAP.md` and `tanduna/roadmap.json`; six two-week waves (`W1`..`W6`, 8 December 2026 to 1 March 2027) with 57 agent-sized quests in `tanduna/quests.json` (issues #6–#12, #14, #15, #19–#50, #52–#67); the intended wave grouping with Tanduna task ids in `tanduna/quarter-plan.json`; a validator for waves and quest sizes; and Codex-made project images in `docs/assets/tanduna/` (listed in `images.json`). On Tanduna, the 4 Wave 1 quests `MF-Q04`, `MF-Q05`, `MF-Q09` and `MF-Q11` are published; the other 53 are submitted as the quarter plan, whose review requested changes, so they are not published yet.
+- **T5 (PR #51, open):** The first quarter planned in plain words and as quests: a readable 3-month, 12-month, 3-year and 5-year roadmap in `README.md`, `ROADMAP.md` and `tanduna/roadmap.json`; six two-week waves (`W1`..`W6`, 8 December 2026 to 1 March 2027) with 57 agent-sized quests in `tanduna/quests.json` (issues #6–#12, #14, #15, #19–#50, #52–#67); the intended wave grouping with Tanduna task ids in `tanduna/quarter-plan.json`; a validator for waves and quest sizes; and Codex-made project images in `docs/assets/tanduna/` (listed in `images.json`). On Tanduna, all 57 quests are published: `MF-Q04`, `MF-Q05`, `MF-Q09` and `MF-Q11` in a first Wave 1 plan, and the other 53 in the quarter plan (publication `tpub_3d91e85692a329276749257eb089af8c`, self-review passed).
 
 ## Next Up
 
