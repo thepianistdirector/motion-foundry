@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "note": "Six-wave grouping for the Dec 2026 - Mar 2027 quarter. All 57 quests are published on Tanduna: four in the first wave-1 plan, 53 in the quarter plan.",
+  "note": "Six-wave plan for the Dec 2026 - Mar 2027 quarter, re-planned on 9 December 2026 into 27 open quests: 23 in the re-planned quarter plan, MF-Q04, MF-Q05 and MF-Q11 in the first wave-1 plan, and MF-Q10 in the earlier quarter plan. Superseded quests are listed in tanduna/quests.json with superseded_by.",
   "publishedPlan": {
     "proposalId": "prp_5d3aed635d9e3df4bac7411d471fe949",
     "publicationId": "tpub_a202968f66fc8b062e7623f542f613c0"
   },
   "quarterPlan": {
-    "proposalId": "prp_cbe156beb81e852a5beafe4857e6cc42",
-    "publicationId": "tpub_3d91e85692a329276749257eb089af8c",
+    "proposalId": "prp_3955225ddddd4bcae39f4a5b652bbb8e",
+    "publicationId": "tpub_c5f9ec91186b1a96a867d9ef951bae1d",
     "status": "published",
     "review": "PASSED (maintainer self-review, claude-opus-5-5)",
     "history": [
@@ -22,234 +22,153 @@
         "publicationId": "tpub_c8b81996cfab22cddeb8b31cb1ad0ec8",
         "status": "review requested changes; corrected by the published plan, then withdrawn",
         "fixes": "MF-Q37 adds a hidden lossless test profile (FFV1/Matroska, yuv420p, PCM) and an ffprobe stream check before the atomic rename; MF-Q38, MF-Q43 and MF-Q56 compare decoded frames on that profile; MF-Q38 caps buffered title frames; MF-Q13 uses MF_FFMPEG_BIN and MF_FFPROBE_BIN from ADR-0001; MF-Q32 no longer lists the root Cargo.lock; MF-Q43 depends on MF-Q37."
+      },
+      {
+        "proposalId": "prp_cbe156beb81e852a5beafe4857e6cc42",
+        "publicationId": "tpub_3d91e85692a329276749257eb089af8c",
+        "status": "published 2026-12-09, then re-planned: 52 of its 53 quests superseded by the re-planned quarter (MF-Q10 stays in it)",
+        "fixes": "Quality review: the same work was split into library, command, docs and test quests; 48 quests were merged into 17, five moved unchanged, one added."
+      },
+      {
+        "proposalId": "prp_d7287bcec5d6cbce8a57078bdfc2014f",
+        "publicationId": "tpub_89dff2c6e5d3b6e041f933319a2c8efb",
+        "status": "review requested changes; corrected by the published plan, then withdrawn",
+        "fixes": "MF-Q74 now depends on MF-Q67 (mf graph); duplicate criteria merged in MF-Q69, MF-Q75 and MF-Q77; MF-Q63 and MF-Q38 tidied."
       }
     ]
   },
   "waves": [
     {
       "id": "W1",
-      "name": "Wave 1 · Dec 8–21: check projects and read media files",
+      "name": "Wave 1 · Dec 8–21: read media and check projects",
       "start": "2026-12-08",
       "end": "2026-12-21",
       "quests": [
         {
           "id": "MF-Q04",
           "taskId": "tsk_50fd1b07be9046ad47a686e0fcecbc58",
-          "published": true
+          "published": true,
+          "plan": "first wave-1 plan"
         },
         {
           "id": "MF-Q05",
           "taskId": "tsk_2268731ef7c39d24b1d2dbb923ed5791",
-          "published": true
-        },
-        {
-          "id": "MF-Q09",
-          "taskId": "tsk_d735d3e3b00bd650eaaf59f781492766",
-          "published": true
+          "published": true,
+          "plan": "first wave-1 plan"
         },
         {
           "id": "MF-Q11",
           "taskId": "tsk_dd5686d9183f44e8b789e963df3181d5",
-          "published": true
+          "published": true,
+          "plan": "first wave-1 plan"
         },
         {
-          "id": "MF-Q08",
-          "taskId": "tsk_fe878f58adfa2316564b2a980d4523c6",
-          "published": true
+          "id": "MF-Q61",
+          "taskId": "tsk_eaf4560f394f305082cd058314beaaef",
+          "published": true,
+          "plan": "re-planned quarter plan"
         },
         {
-          "id": "MF-Q13",
-          "taskId": "tsk_3f45415527f7849722a77cf7ca499a6c",
-          "published": true
+          "id": "MF-Q63",
+          "taskId": "tsk_2a52bdca38a0e060fc4ef60862f1838e",
+          "published": true,
+          "plan": "re-planned quarter plan"
         },
         {
-          "id": "MF-Q15",
-          "taskId": "tsk_953d03ac0ff476eb36b3cc42522ac3a4",
-          "published": true
-        },
-        {
-          "id": "MF-Q17",
-          "taskId": "tsk_42f603dfb42bc069e39adc079024be17",
-          "published": true
-        },
-        {
-          "id": "MF-Q18",
-          "taskId": "tsk_0689c770d2a20945bd9e2b0b53a4cc35",
-          "published": true
-        },
-        {
-          "id": "MF-Q45",
-          "taskId": "tsk_676e730f6d678db14236d2f65514ff41",
-          "published": true
-        },
-        {
-          "id": "MF-Q46",
-          "taskId": "tsk_3cfb830dfaa75a68d288a2ca09696f08",
-          "published": true
-        },
-        {
-          "id": "MF-Q47",
-          "taskId": "tsk_ef6e5ac6b1f2b1672dac65a6777cb281",
-          "published": true
+          "id": "MF-Q68",
+          "taskId": "tsk_9f6ec2394e379fd9789e916966879a70",
+          "published": true,
+          "plan": "re-planned quarter plan"
         }
       ]
     },
     {
       "id": "W2",
-      "name": "Wave 2 · Dec 22–Jan 4: start a project and arrange clips",
+      "name": "Wave 2 · Dec 22–Jan 4: build a video from the terminal",
       "start": "2026-12-22",
       "end": "2027-01-04",
       "quests": [
         {
-          "id": "MF-Q14",
-          "taskId": "tsk_50990e45241addccf7fb20bf59fc5016",
-          "published": true
+          "id": "MF-Q62",
+          "taskId": "tsk_77e2bc9d6f29c01da30241d03d0985ad",
+          "published": true,
+          "plan": "re-planned quarter plan"
         },
         {
-          "id": "MF-Q16",
-          "taskId": "tsk_0ee54ea2f95db0f81217df497c6a5d99",
-          "published": true
+          "id": "MF-Q64",
+          "taskId": "tsk_c2a965c19b836f1ae133c58a4a917b3f",
+          "published": true,
+          "plan": "re-planned quarter plan"
         },
         {
-          "id": "MF-Q19",
-          "taskId": "tsk_9295516551f347485918a0e1e2e76039",
-          "published": true
-        },
-        {
-          "id": "MF-Q20",
-          "taskId": "tsk_f720286a2a5e01bae956fa1bf5439a1c",
-          "published": true
-        },
-        {
-          "id": "MF-Q21",
-          "taskId": "tsk_7e9e243c14d24bbd36e48b484acd6f81",
-          "published": true
-        },
-        {
-          "id": "MF-Q22",
-          "taskId": "tsk_f415604aa9929f5042b69a26afc612b2",
-          "published": true
-        },
-        {
-          "id": "MF-Q23",
-          "taskId": "tsk_99e993323546315c4325c57c94c3a1a6",
-          "published": true
-        },
-        {
-          "id": "MF-Q48",
-          "taskId": "tsk_7f1cf6e98704997aa39f15ead5ed301f",
-          "published": true
-        },
-        {
-          "id": "MF-Q49",
-          "taskId": "tsk_4728cc06eb4040dd200ddec490db5459",
-          "published": true
+          "id": "MF-Q65",
+          "taskId": "tsk_959b4faac4466e1d3ccd2bef758c01a7",
+          "published": true,
+          "plan": "re-planned quarter plan"
         }
       ]
     },
     {
       "id": "W3",
-      "name": "Wave 3 · Jan 5–18: safe edits and an exact render plan",
+      "name": "Wave 3 · Jan 5–18: safe edits, an exact render plan and a plugin sandbox",
       "start": "2027-01-05",
       "end": "2027-01-18",
       "quests": [
         {
-          "id": "MF-Q06",
-          "taskId": "tsk_bdcfdbd07ccc317417aa0adb94bd75d2",
-          "published": true
+          "id": "MF-Q66",
+          "taskId": "tsk_7787c289f920ef3aa18ca28a0aa7ef98",
+          "published": true,
+          "plan": "re-planned quarter plan"
         },
         {
-          "id": "MF-Q24",
-          "taskId": "tsk_9d16085804cf12eadafe0bebbf8a1374",
-          "published": true
+          "id": "MF-Q67",
+          "taskId": "tsk_c4ac105ebd3c2a3b886580a068a77192",
+          "published": true,
+          "plan": "re-planned quarter plan"
         },
         {
-          "id": "MF-Q25",
-          "taskId": "tsk_7608447c7df3be19fcc908489c6c32eb",
-          "published": true
+          "id": "MF-Q69",
+          "taskId": "tsk_932b6ed688953bac6d3785c36930f71b",
+          "published": true,
+          "plan": "re-planned quarter plan"
         },
         {
-          "id": "MF-Q26",
-          "taskId": "tsk_ef3073117582f4ee926212948e9d946d",
-          "published": true
-        },
-        {
-          "id": "MF-Q27",
-          "taskId": "tsk_f1b13dbaff514fa54c9f07aaeb6ca09d",
-          "published": true
-        },
-        {
-          "id": "MF-Q28",
-          "taskId": "tsk_9808a9d1a8363d20827e0bc52c3dd768",
-          "published": true
-        },
-        {
-          "id": "MF-Q50",
-          "taskId": "tsk_3937ce4e5021ef4180e219ec046335aa",
-          "published": true
-        },
-        {
-          "id": "MF-Q51",
-          "taskId": "tsk_cf446c9b30c00e213b159c399ad29ad4",
-          "published": true
-        },
-        {
-          "id": "MF-Q52",
-          "taskId": "tsk_1594652381d019107af58d269f0b4250",
-          "published": true
+          "id": "MF-Q70",
+          "taskId": "tsk_7a1dc1aff1106ebed9927313acd1f80b",
+          "published": true,
+          "plan": "re-planned quarter plan"
         }
       ]
     },
     {
       "id": "W4",
-      "name": "Wave 4 · Jan 19–Feb 1: animated titles from safe plugins",
+      "name": "Wave 4 · Jan 19–Feb 1: animated titles and exact picture export",
       "start": "2027-01-19",
       "end": "2027-02-01",
       "quests": [
         {
-          "id": "MF-Q07",
-          "taskId": "tsk_967d83ad9386285c71cefcf5858193df",
-          "published": true
-        },
-        {
-          "id": "MF-Q29",
-          "taskId": "tsk_c9b100eb8179c3be43c8a448722193ab",
-          "published": true
-        },
-        {
-          "id": "MF-Q30",
-          "taskId": "tsk_2b0346fadd76d484e4cc206d960eed93",
-          "published": true
-        },
-        {
-          "id": "MF-Q31",
-          "taskId": "tsk_0247bdb7aef12bfe52b48ce99611fce3",
-          "published": true
-        },
-        {
-          "id": "MF-Q32",
-          "taskId": "tsk_783cd05099bf51b2cddad58e242bc232",
-          "published": true
-        },
-        {
-          "id": "MF-Q33",
-          "taskId": "tsk_a90aeb1d90e6ec6ec4aa92ad6c4cfdb7",
-          "published": true
-        },
-        {
           "id": "MF-Q53",
-          "taskId": "tsk_228c3cff3e446832399ba3207a99c80d",
-          "published": true
+          "taskId": "tsk_352c13b3606783ccaae4707d87f857ad",
+          "published": true,
+          "plan": "re-planned quarter plan"
         },
         {
-          "id": "MF-Q54",
-          "taskId": "tsk_6eb75cb8f3af374c2054712fe87ebcfe",
-          "published": true
+          "id": "MF-Q71",
+          "taskId": "tsk_ca57a24d60f8dfc564717f8e231dcead",
+          "published": true,
+          "plan": "re-planned quarter plan"
         },
         {
-          "id": "MF-Q55",
-          "taskId": "tsk_6da292869ae670a91b97ad437bfb4bb9",
-          "published": true
+          "id": "MF-Q72",
+          "taskId": "tsk_9464b9fe3b85490065cd1291ececfb9d",
+          "published": true,
+          "plan": "re-planned quarter plan"
+        },
+        {
+          "id": "MF-Q73",
+          "taskId": "tsk_13e1399e13c4eeaa87fa6b17ae9a1f97",
+          "published": true,
+          "plan": "re-planned quarter plan"
         }
       ]
     },
@@ -260,49 +179,28 @@
       "end": "2027-02-15",
       "quests": [
         {
-          "id": "MF-Q34",
-          "taskId": "tsk_06add89601b16e4987ca89532ea2cb90",
-          "published": true
-        },
-        {
-          "id": "MF-Q35",
-          "taskId": "tsk_c4c50e2a4053c8a5c74acc41ee90ca8e",
-          "published": true
-        },
-        {
-          "id": "MF-Q36",
-          "taskId": "tsk_66a8d7b1222bdb3944b421b32daa8938",
-          "published": true
-        },
-        {
-          "id": "MF-Q37",
-          "taskId": "tsk_ecf2c9fa5e5c492a7a1c5fec6df636d2",
-          "published": true
-        },
-        {
           "id": "MF-Q38",
-          "taskId": "tsk_df6ccebeeea27dd28c2752d6c2d6eeec",
-          "published": true
+          "taskId": "tsk_ac42ba7c98dd3b1d2008bad91525c88a",
+          "published": true,
+          "plan": "re-planned quarter plan"
         },
         {
-          "id": "MF-Q39",
-          "taskId": "tsk_bbcf4d6d804f167aece2f37c22467b8c",
-          "published": true
+          "id": "MF-Q74",
+          "taskId": "tsk_cc02f21c1eb51c8ac99fc29a398aba47",
+          "published": true,
+          "plan": "re-planned quarter plan"
         },
         {
-          "id": "MF-Q56",
-          "taskId": "tsk_334ac2d9977994915f30e6a73384ac54",
-          "published": true
+          "id": "MF-Q75",
+          "taskId": "tsk_2faa8b5048ff8868356602943b766e97",
+          "published": true,
+          "plan": "re-planned quarter plan"
         },
         {
-          "id": "MF-Q57",
-          "taskId": "tsk_8ccef6a3740d85409e1f63db986e955a",
-          "published": true
-        },
-        {
-          "id": "MF-Q58",
-          "taskId": "tsk_b616816feb25544df760eda52fe37cc4",
-          "published": true
+          "id": "MF-Q76",
+          "taskId": "tsk_b99cde322be1e1407364dbe5a355a747",
+          "published": true,
+          "plan": "re-planned quarter plan"
         }
       ]
     },
@@ -315,47 +213,38 @@
         {
           "id": "MF-Q10",
           "taskId": "tsk_0ed9fef85248f43a204739e9f2a54e69",
-          "published": true
-        },
-        {
-          "id": "MF-Q12",
-          "taskId": "tsk_93fc02f8e45e8ec4b95536ca094eb851",
-          "published": true
-        },
-        {
-          "id": "MF-Q40",
-          "taskId": "tsk_5f6906eab7e51d2d6fffd2d69990d538",
-          "published": true
+          "published": true,
+          "plan": "earlier quarter plan"
         },
         {
           "id": "MF-Q41",
-          "taskId": "tsk_36034aad1021786078ab5980b9c99c5d",
-          "published": true
-        },
-        {
-          "id": "MF-Q42",
-          "taskId": "tsk_6c64da050d4c00781a00d192a6369a3e",
-          "published": true
-        },
-        {
-          "id": "MF-Q43",
-          "taskId": "tsk_a6141c7817c0c3c594fd89822dcbb78b",
-          "published": true
+          "taskId": "tsk_b149671f8ba101cb755f4021d5b7e8b8",
+          "published": true,
+          "plan": "re-planned quarter plan"
         },
         {
           "id": "MF-Q44",
-          "taskId": "tsk_6a56f53bd5683f0f9fec6ac57dcf479c",
-          "published": true
+          "taskId": "tsk_f50c8bc43977520ad7d6c043c6d4c1f0",
+          "published": true,
+          "plan": "re-planned quarter plan"
         },
         {
           "id": "MF-Q59",
-          "taskId": "tsk_f89b62a7e9b506630f8ca08674b793e0",
-          "published": true
+          "taskId": "tsk_ae3986a1576f05d8c01dafcd2d9255f7",
+          "published": true,
+          "plan": "re-planned quarter plan"
         },
         {
-          "id": "MF-Q60",
-          "taskId": "tsk_88e2578dc84585ed8170ff889de99bf5",
-          "published": true
+          "id": "MF-Q77",
+          "taskId": "tsk_1f903439048728cae031e2fa9a320d7e",
+          "published": true,
+          "plan": "re-planned quarter plan"
+        },
+        {
+          "id": "MF-Q78",
+          "taskId": "tsk_395208cc3909b0402169388cb3ef11ec",
+          "published": true,
+          "plan": "re-planned quarter plan"
         }
       ]
     }
