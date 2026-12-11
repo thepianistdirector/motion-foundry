@@ -1,0 +1,10 @@
+[package]
+name = "mf-timeline"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Validated, reversible timeline commands for Motion Foundry"
+
+[dependencies]
+mf-project = { path = "../mf-project" }
