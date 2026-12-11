@@ -14,13 +14,15 @@ cd motion-foundry
 cargo test --locked -p mf-project
 ```
 
-Look for `atomic_save_and_reopen_round_trip_everything` and `missing_media_is_reported_per_asset_without_touching_the_edit` in the passing tests. Open the [sample project](fixtures/projects/one-minute-story.valid.json). At frame 900 the second shot takes over, two seconds into its source. The surrounding crossfade lasts one second.
+Look for `atomic_save_and_reopen_round_trip_everything` and `missing_media_is_reported_per_asset_without_touching_the_edit` in the passing tests. Open the [sample project](fixtures/projects/one-minute-story.valid.json). Frame 900 marks the centre of the transition, two seconds into the second source. The surrounding crossfade lasts one second.
 
 [Walk through the cut](docs/first-cut.md) · [Read the format](schemas/project.v1.schema.json) · [See the roadmap](ROADMAP.md)
 
 ## Make a first contribution
 
-Try [MF-Q11](https://github.com/thepianistdirector/motion-foundry/issues/14) if you like Rust and animation. Start with a test that asks for a spring's value one tick before it settles, at settlement and one tick later. Check the [quest](tanduna/quests.json) and [Tanduna](https://tanduna.com/projects/motion-foundry) for prerequisites and claims before starting. Follow the [contribution guide](CONTRIBUTING.md).
+Try to break [the draft media check](https://github.com/thepianistdirector/motion-foundry/pull/90). In a temporary copy of the example, make one source path a directory and leave the other two missing. Check for three separate diagnostics and verify that the project stays unchanged. Compare your result with the [validation brief](https://github.com/thepianistdirector/motion-foundry/issues/6) before proposing a regression test.
+
+For new work, check the [quest list](tanduna/quests.json) and [Tanduna](https://tanduna.com/projects/motion-foundry) for prerequisites and claims. Follow the [contribution guide](CONTRIBUTING.md).
 
 ## Why keep the project local?
 

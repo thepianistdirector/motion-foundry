@@ -23,6 +23,10 @@ On 11 December, [Tanduna](https://tanduna.com/projects/motion-foundry) showed 0 
 
 Q04, Q05, Q11 and Q70 have no outstanding repository prerequisite at this baseline. Check claims first. Tanduna also lists Q10, Q61, Q68 and Q69 as available. Wait for Q04 before matching the inspection output, adding probe or documenting diagnostics. Wait for Q05 before Q69. Cross-publication dependencies can be absent from the public view.
 
+## Submitted for review
+
+The GitHub issues for [validation and inspection](https://github.com/thepianistdirector/motion-foundry/pull/90), [timeline edits](https://github.com/thepianistdirector/motion-foundry/pull/89) and [motion curves](https://github.com/thepianistdirector/motion-foundry/pull/91) have work claims and separate draft PRs. Each branch starts at the baseline above. None counts as a completed prerequisite in this snapshot.
+
 ## Still planned
 
 The only workspace crate at this revision is `mf-project`. The CLI, timeline operations, graph, sandbox, sample generator, synced desktop preview and verified MP4 export remain open. The sample JSON is a timing reference. Its source media is not bundled.
