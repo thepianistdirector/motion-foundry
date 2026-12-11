@@ -80,7 +80,8 @@
           "published": true,
           "plan": "re-planned quarter plan"
         }
-      ]
+      ],
+      "demo": "Check the source before cutting"
     },
     {
       "id": "W2",
@@ -106,7 +107,8 @@
           "published": true,
           "plan": "re-planned quarter plan"
         }
-      ]
+      ],
+      "demo": "Make the first cut"
     },
     {
       "id": "W3",
@@ -138,7 +140,8 @@
           "published": true,
           "plan": "re-planned quarter plan"
         }
-      ]
+      ],
+      "demo": "Undo a mistake and inspect the plan"
     },
     {
       "id": "W4",
@@ -170,7 +173,8 @@
           "published": true,
           "plan": "re-planned quarter plan"
         }
-      ]
+      ],
+      "demo": "See the transition"
     },
     {
       "id": "W5",
@@ -202,7 +206,8 @@
           "published": true,
           "plan": "re-planned quarter plan"
         }
-      ]
+      ],
+      "demo": "Play the exported demo"
     },
     {
       "id": "W6",
@@ -246,7 +251,8 @@
           "published": true,
           "plan": "re-planned quarter plan"
         }
-      ]
+      ],
+      "demo": "Rebuild the story from scratch"
     }
   ]
 }

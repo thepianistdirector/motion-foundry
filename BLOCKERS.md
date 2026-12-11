@@ -8,8 +8,6 @@ Blocked on: Gemini 4 Neon is out of quota today. PR #17 was authored by Claude O
 Options: Run the Neon review on `3fda44e..e65e007` after the reset and fix anything it finds in a follow-up PR.   Recommendation: Do that at the reset; no owner action needed unless Neon finds a material issue.
 Evidence: PR #17 comments (verdict records for Astra and Opus, merge-gate note).
 
-## 2026-12-08 — Connect the GitHub repository to the Tanduna project
-Task/PR: Tanduna tasks for MF-Q04..MF-Q12   Branch: `main`
-Blocked on: The Tanduna project `motion-foundry` has no repository connection, so its tasks carry `repositoryId: null` and no structured requirements block (that block needs a repository connection id). Connecting a repository is a project setting only the owner can change.
-Options: Connect `thepianistdirector/motion-foundry` in the Tanduna project settings, then the director sets per-task requirements; or leave tasks as they are (goal, body, acceptance criteria, paths and commands are already set).   Recommendation: Connect the repository.
-Evidence: `tanduna.projects.get` shows no repository; tasks created with `repositoryId: null`.
+## Resolved · Tanduna repository connection
+
+The [public project](https://tanduna.com/projects/motion-foundry) now links this repository. Published briefs include a repository connection, branch and base SHA. The 8 December connection blocker is historical. Individual contributor authentication is separate.

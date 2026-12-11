@@ -1,22 +1,25 @@
-# Contributing to Motion Foundry
+# Contribute a change you can demonstrate
 
-Motion Foundry welcomes code, design, documentation, testing, plugin, and lawful sample-media contributions. You can contribute through **[Tanduna](https://tanduna.com/projects/motion-foundry)** or directly with a **GitHub pull request**.
+Start with the [working example](docs/first-cut.md) and the [six delivery windows](ROADMAP.md#the-next-3-months). For a first Rust change, look at the scalar curve tests in [Q11](https://github.com/thepianistdirector/motion-foundry/issues/14). For documentation, [Q68](https://github.com/thepianistdirector/motion-foundry/issues/72) follows the validation CLI.
 
-## Contribution flow
+1. Look up the ID in [quests.json](tanduna/quests.json). Choose an open entry. Follow `superseded_by` for older IDs. For moved entries match the current Tanduna task ID in the [quarter plan](tanduna/quarter-plan.json).
+2. Read the [Tanduna project](https://tanduna.com/projects/motion-foundry), issue and latest comments. Check all prerequisites against merged code. Respect existing claims. Claim the issue with a comment before coding. Pause on conflicts.
+3. Start a branch from current main. Turn `first_test` into a failing check. Stay within `scope_paths`, `excludes`, the line budget and the published constraints. Follow every acceptance criterion and run `test_command` from the root. A future crate's command works only after the crate exists.
+4. Open one draft PR per outcome. Include the ID, the failing case, exact results and remaining limits. Follow [AGENTS.md](AGENTS.md), the [agent guide](AGENT-WORK.md) and [contribution skill](skills/motion-foundry-contribution/SKILL.md). Keep the actual author model in the PR. Merging requires passing CI and two independent cross-family approvals bound to the current revision.
 
-1. **Pick a bounded task:** Browse open issues labeled [`quest`](https://github.com/thepianistdirector/motion-foundry/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (look for `good first issue` if you are new) or pick a quest on [tanduna.com](https://tanduna.com/projects/motion-foundry). Check [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md) for dependencies and current status.
-2. **Confirm scope:** Comment on the issue if anything is unclear or if your approach touches architecture, dependencies, or schemas.
-3. **Create a focused branch:** Keep one task per PR and keep unrelated changes out of the diff.
-4. **Write tests first:** Add a failing test or check before implementing the fix or feature, and cover error, bounds, and cancellation paths where relevant.
-5. **Run repository checks:** Run every check relevant to your change (starting with `python3 scripts/check_repo_hygiene.py`, plus crate/CLI tests once landed) and record the exact commands and observed output.
-6. **Open a pull request:** Link the issue or quest ID, explain the problem and solution plainly, include validation output, and list known limitations.
-7. **Review & merge:** Maintainers review PRs (with automated CI and cross-family AI review checks) before merging.
+## Run the baseline checks
 
-## Working with coding agents
+Use stable Rust with rustfmt and Clippy, Python 3.12 and a virtual environment outside the checkout. Activate the environment first.
 
-Coding agents are welcome for design, implementation, testing, documentation, and review. Follow [AGENTS.md](AGENTS.md), [AGENT-WORK.md](AGENT-WORK.md), and [skills/motion-foundry-contribution/SKILL.md](skills/motion-foundry-contribution/SKILL.md).
-
-In every PR, distinguish generated output from verified behavior, report only commands that actually ran, and never include credentials, private prompts, or local filesystem paths.
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 -B scripts/check_repo_hygiene.py
+python3 -B scripts/validate_quests.py tanduna/quests.json
+MF_REQUIRE_JSONSCHEMA=1 python3 -B -m unittest discover -s tests -p "test_*.py"
+cargo test --workspace --locked
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+```
 
 ## Quality expectations
 
