@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+use super::{Channel, Curve::*, Error, Key};
+fn key(tick: u64, value: f64, curve: super::Curve) -> Key {
+    Key { tick, value, curve }
+}
+fn close(a: f64, b: f64) {
+    assert!((a - b).abs() < 1e-9, "{a} vs {b}");
+}
+
+#[test]
+fn gain_spring_lands_on_the_exact_declared_tick() {
+    let gain = Channel::new(vec![
+        key(100, 1., Spring { settle_ticks: 80 }),
+        key(200, 0.5, Hold),
+    ])
+    .unwrap();
+    assert_eq!(gain.at(99), 1.);
+    assert_eq!(gain.at(100), 1.);
+    close(gain.at(140), 0.5 + 0.5 * (-4.0_f64).exp());
+    assert_ne!(gain.at(179), 0.5);
+    for tick in [180, 181, 199, 200, 201, u64::MAX] {
+        assert_eq!(gain.at(tick), 0.5);
+    }
+}
+#[test]
+fn opacity_holds_then_eases_and_repeats() {
+    let c = Channel::new(vec![
+        key(10, 0., Hold),
+        key(30, 0.25, Linear),
+        key(
+            50,
+            0.75,
+            Bezier {
+                x1: 0.,
+                y1: 0.,
+                x2: 0.,
+                y2: 1.,
+            },
+        ),
+        key(130, 1., Hold),
+    ])
+    .unwrap();
+    for (t, v) in [
+        (0, 0.),
+        (10, 0.),
+        (20, 0.),
+        (29, 0.),
+        (30, 0.25),
+        (50, 0.75),
+        (130, 1.),
+        (131, 1.),
+    ] {
+        assert_eq!(c.at(t), v);
+    }
+    close(c.at(40), 0.5);
+    // x(u) = u^3. At one eighth of the duration u = 1/2 and y = 1/2.
+    close(c.at(60), 0.875);
+    close(c.at(90), 0.75 + 0.25 * (3. * 0.5_f64.powf(2. / 3.) - 1.));
+    let sample = || (0..140).map(|t| c.at(t).to_bits()).collect::<Vec<_>>();
+    assert_eq!(sample(), sample());
+}
+#[test]
+fn large_tick_origins_keep_single_tick_resolution() {
+    let last = u64::MAX;
+    let c = Channel::new(vec![key(last - 2, 0., Linear), key(last, 1., Hold)]).unwrap();
+    assert_eq!(c.at(last - 1), 0.5);
+}
+#[test]
+fn invalid_tracks_report_the_offending_index() {
+    assert_eq!(Channel::new(vec![]).unwrap_err(), Error::Empty);
+    for end in [9, 10] {
+        assert_eq!(
+            Channel::new(vec![key(10, 1., Hold), key(end, 0., Linear)]).unwrap_err(),
+            Error::Order(1)
+        );
+    }
+    for value in [f64::INFINITY, f64::NAN, f64::NEG_INFINITY] {
+        assert_eq!(
+            Channel::new(vec![key(1, value, Hold)]).unwrap_err(),
+            Error::Value(0)
+        );
+    }
+    for curve in [
+        Bezier {
+            x1: -0.1,
+            y1: 0.,
+            x2: 1.,
+            y2: 0.,
+        },
+        Bezier {
+            x1: 0.,
+            y1: f64::NAN,
+            x2: 1.,
+            y2: 0.,
+        },
+        Bezier {
+            x1: 0.,
+            y1: 0.,
+            x2: 1.1,
+            y2: 0.,
+        },
+        Spring { settle_ticks: 0 },
+        Spring { settle_ticks: 101 },
+    ] {
+        assert_eq!(
+            Channel::new(vec![key(0, 1., curve), key(100, 0., Hold)]).unwrap_err(),
+            Error::Curve(0)
+        );
+    }
+}

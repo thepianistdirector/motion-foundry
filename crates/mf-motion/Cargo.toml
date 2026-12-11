@@ -1,0 +1,7 @@
+[package]
+name = "mf-motion"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Deterministic scalar keyframe evaluation in integer project ticks"
