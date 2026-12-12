@@ -10,7 +10,7 @@ from pathlib import Path
 
 VALID_MILESTONES = {"M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9"}
 VALID_DIFFICULTIES = {"starter", "intermediate", "advanced"}
-VALID_STATUSES = {"open", "done"}
+VALID_STATUSES = {"open", "done", "superseded"}
 QUEST_ID_RE = re.compile(r"^MF-Q\d{2}$")
 ISSUE_URL_RE = re.compile(
     r"^https://github\.com/thepianistdirector/motion-foundry/issues/\d+$"
@@ -18,7 +18,7 @@ ISSUE_URL_RE = re.compile(
 WIN_DRIVE_RE = re.compile(r"^[A-Za-z]:")
 WAVE_ID_RE = re.compile(r"^W\d+$")
 TANDUNA_TASK_ID_RE = re.compile(r"^tsk_[0-9a-f]{32}$")
-AGENT_SIZED_GAUNTLETS = {"S", "M"}
+PLANNED_GAUNTLETS = {"S", "M", "L"}
 
 
 def _non_empty_str(value: object) -> bool:
@@ -57,15 +57,23 @@ def validate_planning_fields(q: dict, prefix: str, wave_order: list[str], errors
     if task_id is not None and (not isinstance(task_id, str) or not TANDUNA_TASK_ID_RE.match(task_id)):
         errors.append(f"{prefix}: tanduna_task_id must match tsk_<32 hex> (got {task_id!r})")
 
+    budget = q.get("max_changed_lines")
+    if budget is not None and (isinstance(budget, bool) or not isinstance(budget, int) or budget <= 0):
+        errors.append(f"{prefix}: max_changed_lines must be a positive integer (got {budget!r})")
+
     wave = q.get("wave")
     if wave is None:
         return
+    if q.get("status") == "superseded":
+        errors.append(f"{prefix}: a superseded quest is not planned in a wave")
     if wave not in wave_order:
         errors.append(f"{prefix}: unknown wave {wave!r}")
     if q.get("status") == "open":
         gauntlet = q.get("gauntlet")
-        if not isinstance(gauntlet, str) or gauntlet not in AGENT_SIZED_GAUNTLETS:
-            errors.append(f"{prefix}: gauntlet must be one of {sorted(AGENT_SIZED_GAUNTLETS)} for a planned quest")
+        if not isinstance(gauntlet, str) or gauntlet not in PLANNED_GAUNTLETS:
+            errors.append(f"{prefix}: gauntlet must be one of {sorted(PLANNED_GAUNTLETS)} for a planned quest")
+        elif gauntlet == "L" and budget is None:
+            errors.append(f"{prefix}: an L quest needs max_changed_lines, its honest line budget")
         instructions = q.get("instructions")
         if (
             not isinstance(instructions, list)
@@ -109,6 +117,7 @@ def validate_data(data: object) -> list[str]:
     deps_map: dict[str, list[str]] = {}
     wave_of: dict[str, str] = {}
     open_ids: set[str] = set()
+    superseded_by: dict[str, object] = {}
 
     for idx, q in enumerate(quests):
         prefix = f"quests[{idx}]"
@@ -196,6 +205,18 @@ def validate_data(data: object) -> list[str]:
             wave_of[qid] = q["wave"]
         if isinstance(qid, str) and q.get("status") == "open":
             open_ids.add(qid)
+        if q.get("status") == "superseded":
+            if isinstance(qid, str):
+                superseded_by[qid] = q.get("superseded_by")
+        elif "superseded_by" in q:
+            errors.append(f"{prefix}: only a superseded quest names superseded_by")
+
+    # A superseded quest points at the live quest that carries its work now.
+    for qid, target in superseded_by.items():
+        if not isinstance(target, str) or target not in seen_ids:
+            errors.append(f"quest {qid}: superseded_by must name an existing quest (got {target!r})")
+        elif target in superseded_by:
+            errors.append(f"quest {qid}: superseded_by must name a live quest, not superseded {target!r}")
 
     # Validate dependency references and check for cycles.
     for qid, deps in deps_map.items():
@@ -210,6 +231,8 @@ def validate_data(data: object) -> list[str]:
                 and wave_order.index(wave_of[dep]) > wave_order.index(wave_of[qid])
             ):
                 errors.append(f"quest {qid}: depends on {dep!r} from a later wave {wave_of[dep]!r}")
+            elif qid not in superseded_by and dep in superseded_by:
+                errors.append(f"quest {qid}: depends on superseded quest {dep!r}; depend on {superseded_by[dep]!r}")
             elif qid in wave_of and dep in open_ids and dep not in wave_of:
                 errors.append(f"quest {qid}: depends on open quest {dep!r} that is not planned in any wave")
 

@@ -13,14 +13,14 @@ Current factual status of Motion Foundry. Updated on every merged PR.
 
 ## In Progress
 
-- **T5 (PR #51, open):** The first quarter planned in plain words and as quests: a readable 3-month, 12-month, 3-year and 5-year roadmap in `README.md`, `ROADMAP.md` and `tanduna/roadmap.json`; six two-week waves (`W1`..`W6`, 8 December 2026 to 1 March 2027) with 57 agent-sized quests in `tanduna/quests.json` (issues #6–#12, #14, #15, #19–#50, #52–#67); the intended wave grouping with Tanduna task ids in `tanduna/quarter-plan.json`; a validator for waves and quest sizes; and Codex-made project images in `docs/assets/tanduna/` (listed in `images.json`). On Tanduna, the 4 Wave 1 quests `MF-Q04`, `MF-Q05`, `MF-Q09` and `MF-Q11` are published; the other 53 are submitted as the quarter plan, whose review requested changes, so they are not published yet.
+- **T5 (PR #51, open):** The first quarter planned in plain words and as quests: a readable 3-month, 12-month, 3-year and 5-year roadmap in `README.md`, `ROADMAP.md` and `tanduna/roadmap.json`; six two-week waves (`W1`..`W6`, 8 December 2026 to 1 March 2027) with 57 agent-sized quests in `tanduna/quests.json` (issues #6–#12, #14, #15, #19–#50, #52–#67); the intended wave grouping with Tanduna task ids in `tanduna/quarter-plan.json`; a validator for waves and quest sizes; and Codex-made project images in `docs/assets/tanduna/` (listed in `images.json`). On Tanduna, all 57 quests are published: `MF-Q04`, `MF-Q05`, `MF-Q09` and `MF-Q11` in a first Wave 1 plan, and the other 53 in the quarter plan (publication `tpub_3d91e85692a329276749257eb089af8c`, self-review passed). On 9 December 2026 a quality review re-planned the quarter (PR #69, open): 48 quests merged into 17 bigger ones (`MF-Q61`..`MF-Q77`, issues #70–#86), five moved unchanged, and one added (`MF-Q78`, #87). The re-planned quarter plan is published on Tanduna as `tpub_c5f9ec91186b1a96a867d9ef951bae1d` (self-review passed); the 53 replaced quests are superseded there and marked `superseded` in `tanduna/quests.json`. The quarter now has 27 open quests.
 
 ## Next Up
 
 Quests are claimed on their GitHub issue so contributors do not collide. The waves follow [ROADMAP.md](ROADMAP.md#engineering-milestones-and-quests):
 
-- **W1 · Check projects and read media files (8–21 Dec):** published on Tanduna: `MF-Q04` (`mf validate` / `mf inspect`), `MF-Q05` (`mf-timeline`), `MF-Q09` (sample media generator), `MF-Q11` (`mf-motion`); planned: `MF-Q08`, `MF-Q13`, `MF-Q15`, `MF-Q17`, `MF-Q18`, `MF-Q45`..`MF-Q47`.
-- **W2–W6:** editing commands, safe edits and the render plan, title plugins, `mf render`, and the CI proof of the one-minute story.
+- **W1 · Read media and check projects (8–21 Dec):** `MF-Q04` (`mf validate` / `mf inspect`), `MF-Q05` (`mf-timeline`), `MF-Q11` (`mf-motion`), `MF-Q61` (`mf probe`), `MF-Q63` (real media in CI and `dev_doctor`), `MF-Q68` (format reference and examples).
+- **W2–W6:** terminal editing commands, safe edits, the render plan and the plugin sandbox, title plugins and exact export, `mf render`, and CI proof of four sample videos (see [ROADMAP.md](ROADMAP.md#engineering-milestones-and-quests)).
 
 ## Not Yet Implemented
 
