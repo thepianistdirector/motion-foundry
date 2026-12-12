@@ -4,7 +4,7 @@
 //! offer 899 / offer 901 / roll 902 / keep 1 (stale) / undo / show
 use mf_project::Project;
 use mf_timeline::{Edit::Roll, Timeline};
-use std::{env, error::Error, io};
+use std::{collections::BTreeMap, env, error::Error, io};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<_> = env::args().skip(1).collect();
@@ -12,7 +12,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Err("usage: audition PROJECT LEFT_CLIP RIGHT_CLIP".into());
     };
     let mut timeline = Timeline::new(Project::load_from_path(file)?)?;
-    let mut offers = Vec::new();
+    let mut offers = BTreeMap::new();
+    let mut number = 0_u64;
     eprintln!("Enter offer FRAME, roll FRAME, keep NUMBER, undo, redo or show.");
     for line in io::stdin().lines() {
         let line = line?;
@@ -47,11 +48,11 @@ fn main() -> Result<(), Box<dyn Error>> {
                         .flat_map(|t| &t.clips)
                         .find(|c| c.id == *right)
                         .unwrap();
-                    offers.push(Some(candidate));
+                    number += 1;
+                    offers.insert(number, candidate);
                     eprintln!(
                         "Offer {} · {left} → {right} · {} → {at} ticks",
-                        offers.len(),
-                        old.timeline_start_ticks
+                        number, old.timeline_start_ticks
                     );
                 } else {
                     if let Err(e) = timeline.apply(edit) {
@@ -62,17 +63,17 @@ fn main() -> Result<(), Box<dyn Error>> {
                 }
             }
             ["keep", n] => {
-                let choice = n
-                    .parse::<usize>()
-                    .ok()
-                    .and_then(|id| id.checked_sub(1))
-                    .and_then(|i| offers.get_mut(i))
-                    .and_then(Option::take);
+                let id = n.parse::<u64>().unwrap_or(0);
+                let choice = offers.remove(&id);
                 if let Some(candidate) = choice {
                     match timeline.accept(candidate) {
                         Err(e) => eprintln!("{e}"),
                         Ok(_) => eprintln!("Kept offer {n}."),
                     }
+                } else if id > 0 && id <= number {
+                    eprintln!(
+                        "Used or stale preview, request a fresh cut on the current timeline."
+                    );
                 } else {
                     eprintln!("No such pending offer.")
                 }
@@ -93,6 +94,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
             _ => eprintln!("Unknown command. Use show to print the current edit."),
         }
+        // Bound live proposals, not the lifetime of the session. Never
+        // recycle an identifier after an edit, even after undo.
+        offers.retain(|_, candidate| timeline.is_current(candidate));
     }
     Ok(())
 }

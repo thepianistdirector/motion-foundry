@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //! Reversible edits in project ticks. History belongs to this session.
+//! Each undo step keeps a full project in memory for this session.
+//! Roll and preview are experimental tools for auditioning a cut.
 //! Every operation validates a private candidate before publishing it.
 use mf_project::{Clip, Project, ProjectError, TrackKind, MAX_TICKS};
 use std::sync::Arc;
 
+#[derive(Clone, Copy)]
 pub enum Edge {
     Start,
     End,
@@ -26,6 +29,9 @@ pub enum Edit<'a> {
     /// Slide the whole clip to align one edge, preserving the trim.
     /// Optional playhead and inclusive tolerance are in ticks.
     Snap(&'a str, Edge, Option<u64>, u64),
+    /// Snap a trim handle, keeping the opposite edge fixed. A start
+    /// trim also adjusts source in to keep the same material in sync.
+    SnapTrim(&'a str, Edge, Option<u64>, u64),
 }
 
 /// Capture before starting analysis. The editor can keep working while a
@@ -98,10 +104,15 @@ impl Timeline {
         self.accept(self.preview(edit)?)
     }
 
+    /// A session can discard stale proposals without attempting to apply them.
+    pub fn is_current(&self, candidate: &Preview) -> bool {
+        Arc::ptr_eq(&self.current.revision, &candidate.revision)
+    }
+
     /// Only an explicit acceptance changes the edit. Identity is local to
     /// this session, even if undo restored byte-identical project content.
     pub fn accept(&mut self, candidate: Preview) -> Result<bool, ProjectError> {
-        if !Arc::ptr_eq(&self.current.revision, &candidate.revision) {
+        if !self.is_current(&candidate) {
             return Err(invalid(
                 "stale preview, request a fresh cut on the current timeline",
             ));
@@ -236,7 +247,8 @@ impl Edit<'_> {
                 p.transitions
                     .retain(|x| x.from_clip_id != id && x.to_clip_id != id);
             }
-            Self::Snap(id, edge, head, tolerance) => {
+            Self::Snap(id, edge, head, tolerance) | Self::SnapTrim(id, edge, head, tolerance) => {
+                let trim = matches!(self, Self::SnapTrim(..));
                 let (t, i) = locate(p, id)?;
                 let clip = &p.tracks[t].clips[i];
                 let offset = match edge {
@@ -259,10 +271,26 @@ impl Edit<'_> {
                 let nearest = edges
                     .chain(head)
                     .chain([floor, floor + step])
-                    .filter(|&x| x >= offset && x <= MAX_TICKS && x.abs_diff(at) <= tolerance)
+                    .filter(|&x| {
+                        (trim || x >= offset) && x <= MAX_TICKS && x.abs_diff(at) <= tolerance
+                    })
                     .min_by_key(|&x| (x.abs_diff(at), x));
                 if let Some(x) = nearest {
-                    Self::Move(id, x - offset).run(p)?;
+                    if !trim {
+                        return Self::Move(id, x - offset).run(p);
+                    }
+                    let clip = &mut p.tracks[t].clips[i];
+                    let handle = match edge {
+                        Edge::Start => {
+                            clip.timeline_start_ticks = x;
+                            &mut clip.source_in_ticks
+                        }
+                        Edge::End => &mut clip.source_out_ticks,
+                    };
+                    // Source ticks and x are both bounded by MAX_TICKS.
+                    *handle = (*handle + x)
+                        .checked_sub(at)
+                        .ok_or_else(|| invalid("snapped trim would precede the source"))?;
                 }
             }
         }

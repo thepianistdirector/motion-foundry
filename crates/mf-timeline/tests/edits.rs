@@ -35,7 +35,6 @@ fn invalid_commands_are_atomic_and_preserve_redo() {
         Trim("clip-2", 500, 500),
         Trim("clip-2", 0, 2100001),
         Import("video-1", shot(0)),
-        Import("audio-1", shot(0)),
         Import(
             "video-1",
             Clip {
@@ -208,4 +207,67 @@ fn a_worker_can_finish_after_the_human_has_made_a_cut() {
     assert!(t.accept(late).is_err());
     assert!(t.undo());
     assert_eq!(t.project(), &story());
+}
+
+#[test]
+fn snap_after_a_trim_keeps_the_opposite_edge_fixed() {
+    let mut p = story();
+    p.transitions.clear();
+    let mut t = Timeline::new(p).unwrap();
+    t.apply(Trim("clip-1", 0, 1799999)).unwrap();
+    let before = bytes(&t);
+    assert!(t.apply(SnapTrim("clip-1", Edge::End, None, 1)).unwrap());
+    let c = &t.project().tracks[0].clips[0];
+    assert_eq!(
+        (
+            c.timeline_start_ticks,
+            c.source_in_ticks,
+            c.source_out_ticks
+        ),
+        (0, 0, 1800000)
+    );
+    assert!(t.undo());
+    assert_eq!(bytes(&t), before);
+}
+
+#[test]
+fn a_sound_only_asset_cannot_be_placed_on_an_empty_video_range() {
+    let mut t = Timeline::new(story()).unwrap();
+    let before = bytes(&t);
+    let err = t
+        .apply(Import(
+            "video-1",
+            Clip {
+                asset_id: "aud-bed".into(),
+                ..shot(4000000)
+            },
+        ))
+        .unwrap_err();
+    assert!(err
+        .to_string()
+        .contains("Audio asset 'aud-bed' on Video track"));
+    assert_eq!(bytes(&t), before);
+}
+
+#[test]
+fn snapped_start_moves_source_in_and_checks_handles_atomically() {
+    let mut p = story();
+    p.transitions.clear();
+    p.tracks[0].clips[1].timeline_start_ticks += 1;
+    let mut t = Timeline::new(p).unwrap();
+    assert!(!t.apply(SnapTrim("clip-2", Edge::Start, None, 0)).unwrap());
+    assert!(t.apply(SnapTrim("clip-2", Edge::Start, None, 1)).unwrap());
+    let c = &t.project().tracks[0].clips[1];
+    assert_eq!(
+        (
+            c.timeline_start_ticks,
+            c.source_in_ticks,
+            c.timeline_end_ticks()
+        ),
+        (1800000, 119999, Some(3600001))
+    );
+    t.apply(Import("video-1", shot(4000001))).unwrap();
+    let before = bytes(&t);
+    assert!(t.apply(SnapTrim("new", Edge::Start, None, 1)).is_err());
+    assert_eq!(bytes(&t), before);
 }
