@@ -58,6 +58,8 @@ class TestCheckReviewBound(unittest.TestCase):
         def fake_gh(url: str, token: str, method: str = "GET", payload: dict | None = None):
             if url.endswith("/pulls/2"):
                 return pr
+            if "/statuses?" in url:
+                return []
             if "/compare/" in url:
                 return {"merge_base_commit": {"sha": merge_base}}
             if "/issues/2/comments" in url:
@@ -152,6 +154,8 @@ class TestCheckReviewBound(unittest.TestCase):
                 return [pr]
             if url.endswith("/pulls/42"):
                 return pr
+            if "/statuses?" in url:
+                return []
             if "/compare/" in url:
                 return {"merge_base_commit": {"sha": MERGE_BASE_SHA}}
             if "/issues/42/comments" in url:

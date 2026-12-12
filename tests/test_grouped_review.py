@@ -80,7 +80,7 @@ class GroupedReview(unittest.TestCase):
             final.update(kind="grouped_review", verdict="RECORDED", technical=1, supplementary=2)
         self.records.append(final)
 
-    def run_reader(self, rows=None):
+    def run_reader(self, rows=None, *, history=None, event=None):
         api = "https://api.github.com/repos/" + REPO
         posts = []
         reads = 0
@@ -92,8 +92,15 @@ class GroupedReview(unittest.TestCase):
                 self.assertEqual(key, "/statuses/" + HEAD)
                 self.assertEqual(payload["context"], "review-bound")
                 posts.append(payload["state"])
+                if isinstance(history, list):
+                    history.insert(0, dict(payload, creator={"login": "github-actions[bot]"}))
                 return {}
             self.assertEqual(method, "GET")
+            if key.startswith(f"/commits/{HEAD}/statuses?"):
+                if history is False:
+                    raise OSError("Status history unavailable")
+                start = (int(key.split("&page=")[1]) - 1) * 100
+                return (history or [])[start:start+100]
             if key == "/pulls/7":
                 reads += 1
                 return self.pr if reads == 1 else self.after
@@ -117,7 +124,10 @@ class GroupedReview(unittest.TestCase):
             return json.dumps(self.policy)
 
         env = dict(GITHUB_SHA=TIP, GITHUB_REPOSITORY=REPO, PR_NUMBER="7", GITHUB_TOKEN="offline")
-        with (mock.patch.dict(os.environ, env, clear=True), mock.patch.object(rb, "gh_request", side_effect=get),
+        if event:
+            env.update(GITHUB_EVENT_NAME="issue_comment", GITHUB_EVENT_PATH="event.json")
+        with (mock.patch("builtins.open", mock.mock_open(read_data=json.dumps(event))),
+              mock.patch.dict(os.environ, env, clear=True), mock.patch.object(rb, "gh_request", side_effect=get),
               mock.patch.object(rb.subprocess, "check_output", side_effect=git)):
             rb.evaluate()
         self.assertLessEqual(len(posts), 1)
@@ -254,3 +264,75 @@ class GroupedReview(unittest.TestCase):
         self.tip = TIP
         self.branch = BASE
         self.assertEqual(self.run_reader(), "failure")
+
+    def ordinary(self):
+        return [dict(head_sha=HEAD, base_sha=BASE, round=3, author_model=ASTRA,
+                     pr_body_sha256=digest(BODY), author_effort="high", reviewer_model=model,
+                     verdict="APPROVE", effort="high") for model in (OPUS, NEON)]
+
+    def test_linked_scope(self):
+        for i in range(6):
+            for field, value in (("repo", "owner/other"), ("pr_number", 8), ("pull_number", 8),
+                                 ("target_sha", TIP), ("pr_number", True)):
+                with self.subTest(index=i, field=field), mock.patch.dict(self.records[i], {field: value}):
+                    self.assertEqual(self.run_reader(), "failure")
+        with mock.patch.dict(self.records[1], repo=REPO, pr_number=7, pull_number=7, target_sha=TARGET):
+            self.assertEqual(self.run_reader(), "success")
+
+    def test_stale_correction(self):
+        prior = dict(self.records[-1], head_sha="e"*40)
+        for k in ("kind", "mode"):
+            del prior[k]
+        votes = self.ordinary()
+        self.assertEqual(self.run_reader(comments(self.records[:-1] + [prior] + votes)), "success")
+        self.assertEqual(self.run_reader(comments([prior, votes[0]])), "failure")
+        for head in (HEAD, None, "not-a-sha"):
+            self.assertEqual(self.run_reader(comments([dict(prior, head_sha=head)] + votes)), "failure")
+
+    def test_deleted_withdrawal(self):
+        history = []
+        votes = self.ordinary()
+        rows = comments(votes + [dict(votes[0], verdict="CHANGES")])
+        self.assertEqual(self.run_reader(rows, history=history), "failure")
+        history[:0] = [{"context": "other"}] * 100
+        self.assertEqual(self.run_reader(rows[:-1], history=history), "failure")
+        self.assertEqual(self.run_reader(rows[:-1], history=history), "failure")
+        # Fresh independent evidence can replace the lost history.
+        new = [dict(row, id=row["id"]+3) for row in rows[:2]]
+        self.assertEqual(self.run_reader(rows[:2]+new[:1], history=history), "failure")
+        self.assertEqual(self.run_reader(rows[:2]+new, history=history), "success")
+
+    def test_marker_removed(self):
+        history = []
+        rows = comments(self.records + [dict(self.records[-3], head_sha=HEAD, verdict="CHANGES")])
+        self.assertEqual(self.run_reader(rows, history=history), "failure")
+        rows[-1].update(body="Edited", updated_at="later")
+        self.assertEqual(self.run_reader(rows, history=history), "failure")
+
+    def test_removal_before_first_read(self):
+        for action in ("deleted", "edited"):
+            history = []
+            votes = self.ordinary()
+            rows = comments(votes + [dict(votes[1], verdict="CHANGES")])
+            gone = rows.pop()
+            event = dict(action=action, issue={"number": 7}, comment=gone)
+            if action == "edited":
+                event["changes"] = {"body": {"from": gone["body"]}}
+                gone.update(body="Edited", updated_at="later")
+                rows.append(gone)
+            with self.subTest(action=action):
+                self.assertEqual(self.run_reader(rows, history=history, event=event), "failure")
+                self.assertEqual(self.run_reader(rows, history=history), "failure")
+
+    def test_unreadable_history_blocks_success(self):
+        self.assertEqual(self.run_reader(history=False), "failure")
+
+    def test_append_only_evidence_and_non_owner_edits(self):
+        history = []
+        votes = self.ordinary()
+        rows = comments(votes)
+        self.assertEqual(self.run_reader(rows[:1], history=history), "failure")
+        self.assertEqual(self.run_reader(rows, history=history), "success")
+        event = dict(action="deleted", issue={"number": 7}, comment=dict(rows[0], user={"id": 8}, id=3))
+        self.assertEqual(self.run_reader(rows, history=history, event=event), "success")
+        self.assertEqual(self.run_reader([], history=history), "failure")

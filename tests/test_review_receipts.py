@@ -96,7 +96,7 @@ class Receipts(unittest.TestCase):
             mock.patch.object(rb, "trusted_target", return_value=({"login": "owner", "id": 1}, TIP)),
             mock.patch.object(rb, "only_open_head", return_value=True),
             mock.patch.object(rb.subprocess, "check_output", return_value=POLICY) as read,
-            mock.patch.object(rb, "gh_request", return_value=pr),
+            mock.patch.object(rb, "gh_request", side_effect=lambda url, _: [] if "/statuses?" in url else pr),
             mock.patch.object(rb, "resolve_merge_base", side_effect=ancestor),
             mock.patch.object(rb, "list_all_comments", return_value=bind_comments(comments, pr)),
             mock.patch.object(rb, "post_status") as post,
@@ -145,6 +145,11 @@ class Receipts(unittest.TestCase):
             for key in path[:-1]:
                 branch = branch[key]
             branch[path[-1]] = bad
+            if path == ("head_sha",):
+                # The old correction and its approvals cannot authorize a new head.
+                # Fresh, separately bound approvals are covered by test_stale_correction.
+                for vote in record["final_reviews"]:
+                    vote["head_sha"] = bad
             with self.subTest(path=path, bad=bad):
                 self.assertEqual(self.outcome([comment(record)]), "failure")
 
@@ -187,11 +192,12 @@ class Receipts(unittest.TestCase):
 
     def test_publication_rechecks_current_target(self):
         changed = dict(PR, base=dict(PR["base"], sha="f" * 40))
+        reads = iter([PR, changed])
         with (
             mock.patch.object(rb, "trusted_target", return_value=({"login": "owner", "id": 1}, TIP)),
             mock.patch.object(rb, "only_open_head", return_value=True),
             mock.patch.object(rb.subprocess, "check_output", return_value=POLICY),
-            mock.patch.object(rb, "gh_request", side_effect=[PR, changed]),
+            mock.patch.object(rb, "gh_request", side_effect=lambda url, _: [] if "/statuses?" in url else next(reads)),
             mock.patch.object(rb, "resolve_merge_base", return_value=BASE),
             mock.patch.object(rb, "list_all_comments", return_value=bind_comments([comment(approval(OPUS)), comment(approval(ASTRA))], PR)),
             mock.patch.object(rb, "post_status") as post,

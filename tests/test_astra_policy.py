@@ -40,7 +40,7 @@ class CurrentPolicy(unittest.TestCase):
             mock.patch.object(rb, "trusted_target", return_value=({"login": "owner", "id": 1}, "c" * 40)),
             mock.patch.object(rb, "only_open_head", return_value=True),
             mock.patch.object(rb.subprocess, "check_output", return_value=policy) as read,
-            mock.patch.object(rb, "gh_request", return_value=pr),
+            mock.patch.object(rb, "gh_request", side_effect=lambda url, _: [] if "/statuses?" in url else pr),
             mock.patch.object(rb, "resolve_merge_base", return_value=BASE),
             mock.patch.object(rb, "list_all_comments", return_value=comments),
             mock.patch.object(rb, "post_status") as post,
