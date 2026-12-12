@@ -1,5 +1,6 @@
 name: Review Bound
 
+# These events run on the default branch. Neither job checks out a pull request.
 on:
   workflow_run:
     workflows: ["CI"]
@@ -7,12 +8,14 @@ on:
   issue_comment:
     types: [created, edited, deleted]
 
-permissions:
-  contents: read
+permissions: {}
+
+env:
+  PR_NUMBER: ${{ github.event.issue.number }}
+  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
 
 jobs:
   resolve:
-    name: Resolve target pull request(s)
     if: >-
       (github.event_name == 'issue_comment' && github.event.issue.pull_request) ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')
@@ -20,50 +23,39 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-      issues: read
     outputs:
-      pr_numbers: ${{ steps.resolve.outputs.pr_numbers }}
+      numbers: ${{ steps.targets.outputs.numbers }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - id: resolve
-        name: Resolve pull request number(s)
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - id: targets
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.issue.number }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          PR_NUMBERS="$(python3 -B .github/scripts/check_review_bound.py --resolve-only)"
-          echo "pr_numbers=${PR_NUMBERS}" >> "${GITHUB_OUTPUT}"
+          numbers="$(python3 -I -B .github/scripts/check_review_bound.py --resolve-only)"
+          echo "numbers=$numbers" >> "$GITHUB_OUTPUT"
 
   evaluate:
-    name: Evaluate cross-family review verdicts
     needs: resolve
-    if: needs.resolve.outputs.pr_numbers != '[]' && needs.resolve.outputs.pr_numbers != ''
+    if: needs.resolve.outputs.numbers != '[]' && needs.resolve.outputs.numbers != ''
     runs-on: ubuntu-latest
+    # The same sorted PR list serializes comments and CI completions, including forks.
+    concurrency:
+      group: review-bound-${{ needs.resolve.outputs.numbers }}
+      cancel-in-progress: false
     permissions:
       contents: read
       pull-requests: read
       issues: read
       statuses: write
-    strategy:
-      fail-fast: false
-      matrix:
-        pr_number: ${{ fromJson(needs.resolve.outputs.pr_numbers) }}
-    concurrency:
-      group: review-bound-${{ matrix.pr_number }}
-      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Check review-bound verdicts for PR #${{ matrix.pr_number }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Recheck live targets and owner receipts from the default revision
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ matrix.pr_number }}
-        run: python3 -B .github/scripts/check_review_bound.py
+        run: python3 -I -B .github/scripts/check_review_bound.py

@@ -39,7 +39,7 @@ class CurrentPolicy(unittest.TestCase):
             mock.patch.object(rb, "post_status") as post,
         ):
             rb.evaluate_pr("owner/repo", "owner", 1, "")
-        self.assertEqual(read.call_args.args[0], ["git", "show", "origin/main:.github/review-models.json"])
+        self.assertEqual(read.call_args.args[0], ["git", "show", "HEAD:.github/review-models.json"])
         post.assert_called_once()
         self.assertEqual(post.call_args.args[1], HEAD)
         return post.call_args.args[3]
@@ -66,12 +66,13 @@ class CurrentPolicy(unittest.TestCase):
         self.assertEqual(self.evaluate(pair + [review(ASTRA, verdict="CHANGES")]), "failure")
 
     def test_author_threshold_and_two_independent_families(self):
-        pair = [review(OPUS, author_model=ASTRA), review(NEON, author_model=ASTRA)]
+        pair = [review(model, author_model=ASTRA, author_effort="high") for model in (OPUS, NEON)]
         for effort in ("high", "xhigh"):
-            self.assertEqual(self.evaluate(pair, ASTRA, f"Build-effort: {effort}"), "success")
+            confirmed = [review(model, author_model=ASTRA, author_effort=effort) for model in (OPUS, NEON)]
+            self.assertEqual(self.evaluate(confirmed, ASTRA, f"Build-effort: {effort}"), "success")
         for extra in ("", "Build-effort: medium", "Build-effort: high\nBuild-effort: low"):
             self.assertEqual(self.evaluate(pair, ASTRA, extra), "failure")
-        same = [pair[0], review(ASTRA, author_model=ASTRA)]
+        same = [pair[0], review(ASTRA, author_model=ASTRA, author_effort="high")]
         self.assertEqual(self.evaluate(same, ASTRA, "Build-effort: high"), "failure")
         for author in (LEGACY, "gpt-6", ASTRA + "-high"):
             self.assertEqual(self.evaluate(pair, author, "Build-effort: high"), "failure")
@@ -79,7 +80,7 @@ class CurrentPolicy(unittest.TestCase):
     def test_rejects_ambiguous_authors_before_selecting_a_family(self):
         for first, second in ((NEON, ASTRA), (ASTRA, NEON), (NEON, NEON), (ASTRA, ASTRA)):
             other = NEON if first == ASTRA else ASTRA
-            pair = [review(OPUS, author_model=first), review(other, author_model=first)]
+            pair = [review(model, author_model=first, author_effort="high") for model in (OPUS, other)]
             with self.subTest(first=first, second=second):
                 self.assertEqual(self.evaluate(pair, first, "Build-effort: high"), "success")
                 extra = f"Build-effort: high\nBuilt-by: {second}"
