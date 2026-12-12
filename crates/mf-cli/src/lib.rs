@@ -12,6 +12,7 @@ pub enum CutError {
     NotAdjacent,
 }
 
+/// Experimental timing projection for the offline review example.
 /// Select two clips by playback order. Report exact timing even when an
 /// existing cut is off grid. A candidate still needs timeline validation.
 /// This projection is neither a revision identifier nor permission to edit.

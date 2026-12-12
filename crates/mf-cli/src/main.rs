@@ -29,9 +29,94 @@ fn errors(error: ProjectError) -> Vec<Value> {
     }
 }
 
+// Serde also accepts positional arrays for named structs. Check object
+// boundaries from the v1 schema, stopping at opaque plugin parameters.
+// Typed parsing and Project::validate handle scalar and semantic rules.
+fn check_objects(value: &Value, schema: &Value, path: &str) -> Result<(), Vec<Value>> {
+    match schema["type"].as_str() {
+        Some("object") => {
+            let Some(fields) = value.as_object() else {
+                return Err(vec![diagnostic(
+                    "expected_object",
+                    path,
+                    "Expected a JSON object with named fields.",
+                )]);
+            };
+            if let Some(props) = schema["properties"].as_object() {
+                for (name, child) in fields {
+                    if let Some(rule) = props.get(name) {
+                        check_objects(child, rule, &format!("{path}.{name}"))?;
+                    }
+                }
+            }
+        }
+        Some("array") => {
+            if let Some(rows) = value.as_array() {
+                for (i, row) in rows.iter().enumerate() {
+                    check_objects(row, &schema["items"], &format!("{path}[{i}]"))?;
+                }
+            }
+        }
+        _ => (),
+    }
+    Ok(())
+}
+
+fn load(path: &Path) -> Result<Project, Vec<Value>> {
+    let raw = std::fs::read_to_string(path).map_err(|e| errors(e.into()))?;
+    let schema: Value =
+        serde_json::from_str(include_str!("../../../schemas/project.v1.schema.json"))
+            .expect("checked-in v1 schema");
+    let value: Value = serde_json::from_str(&raw).map_err(|e| errors(e.into()))?;
+    check_objects(&value, &schema, "$")?;
+    // Decode the original bytes so duplicate typed fields still fail.
+    Project::from_json_str(&raw).map_err(errors)
+}
+
+// The library returns prose. Identify broken references and bad trims
+// directly. Keep the original diagnostics for compound failures, including
+// any downstream transition errors, without guessing from their wording.
+fn semantic_errors(p: &Project, error: ProjectError) -> Vec<Value> {
+    let original = errors(error);
+    let assets: std::collections::HashMap<_, _> =
+        p.assets.iter().map(|a| (&a.id, a.duration_ticks)).collect();
+    if assets.len() != p.assets.len() {
+        return original;
+    }
+    let mut ds = Vec::new();
+    for (i, track) in p.tracks.iter().enumerate() {
+        for (j, clip) in track.clips.iter().enumerate() {
+            let (code, field, hint) = match assets.get(&clip.asset_id) {
+                None => ("unknown_asset", "asset_id", "Select a declared asset."),
+                Some(&duration) if clip.source_out_ticks > duration => (
+                    "source_out_of_bounds",
+                    "source_out_ticks",
+                    "Trim within the source duration.",
+                ),
+                _ => continue,
+            };
+            ds.push(diagnostic(
+                code,
+                &format!("$.tracks[{i}].clips[{j}].{field}"),
+                hint,
+            ));
+        }
+    }
+    if ds.len() == 1 && original.len() == 1 {
+        ds[0]["message"] = original[0]["message"].clone();
+    } else {
+        ds.extend(original);
+    }
+    ds
+}
+
 fn check(path: &Path, inspect: bool, media: bool) -> Result<Value, Vec<Value>> {
-    let p = Project::load_from_path(path).map_err(errors)?;
-    let mut diagnostics = p.validate().err().map(errors).unwrap_or_default();
+    let p = load(path)?;
+    let mut diagnostics = p
+        .validate()
+        .err()
+        .map(|e| semantic_errors(&p, e))
+        .unwrap_or_default();
     if media {
         for asset in p.check_media(path.parent().unwrap_or(Path::new("."))) {
             let (code, hint) = match asset.status {
@@ -71,18 +156,18 @@ fn check(path: &Path, inspect: bool, media: bool) -> Result<Value, Vec<Value>> {
     }
 }
 
-fn execute(args: &[OsString]) -> Result<Value, Vec<Value>> {
+fn execute(args: &[OsString], machine: &mut bool) -> Result<Value, Vec<Value>> {
     let usage = || vec![diagnostic("usage", "$", USAGE)];
-    let inspect = match args.first().and_then(|s| s.to_str()) {
-        Some("inspect") => true,
-        Some("validate") => false,
-        _ => return Err(usage()),
+    let Some((command, options)) = args.split_first() else {
+        return Err(usage());
     };
+    let inspect = command == "inspect";
+    let mut bad = !inspect && command != "validate";
     let mut media = false;
     let mut path = None;
     let mut flags = true;
     let mut cut = None;
-    let mut iter = args[1..].iter();
+    let mut iter = options.iter();
     while let Some(arg) = iter.next() {
         match arg.to_str().filter(|_| flags) {
             Some("--cut") if inspect && cut.is_none() => {
@@ -90,17 +175,20 @@ fn execute(args: &[OsString]) -> Result<Value, Vec<Value>> {
                 cut = Some((id()?, id()?));
             }
             Some("--") => flags = false,
-            Some("--json") => (),
+            Some("--json") => *machine = true,
             Some("--check-media") if !inspect => media = true,
-            Some(s) if s.starts_with('-') => return Err(usage()),
+            Some(s) if s.starts_with('-') => bad = true,
             _ if path.is_none() => path = Some(Path::new(arg)),
-            _ => return Err(usage()),
+            _ => bad = true,
         }
+    }
+    if bad {
+        return Err(usage());
     }
     let path = path.ok_or_else(usage)?;
     if let Some((left, right)) = cut {
         // A failed selection must not echo private project fields either.
-        return Project::load_from_path(path)
+        return load(path)
             .map_err(|_| CutError::InvalidProject)
             .and_then(|project| inspect_cut(&project, left, right))
             .map_err(|error| {
@@ -127,11 +215,8 @@ fn run(mut out: impl Write) -> io::Result<ExitCode> {
         writeln!(out, "{USAGE}")?;
         return Ok(ExitCode::SUCCESS);
     }
-    let machine = args
-        .iter()
-        .take_while(|a| *a != "--")
-        .any(|a| a == "--json");
-    let result = execute(&args);
+    let mut machine = false;
+    let result = execute(&args, &mut machine);
     let success = result.is_ok();
     match result {
         Ok(value) if machine => writeln!(out, "{value}")?,

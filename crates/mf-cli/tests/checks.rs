@@ -31,8 +31,8 @@ fn report(p: &Path, args: &[&str], ok: bool) -> Value {
 
 #[test]
 fn media_is_relative_to_project_and_recoverable() {
-    let root = std::env::temp_dir().join(format!("mf media {}", std::process::id()));
-    fs::create_dir(&root).unwrap();
+    let dir = Temp::create();
+    let root = &dir.0;
     let p = root.join("demo.json");
     let original = fs::read(fixture("one-minute-story.valid.json")).unwrap();
     fs::write(&p, &original).unwrap();
@@ -64,7 +64,6 @@ fn media_is_relative_to_project_and_recoverable() {
         );
         assert!(run(&p, &[cmd], false).contains("json"));
     }
-    fs::remove_dir_all(root).unwrap();
 }
 
 #[test]
@@ -193,4 +192,104 @@ fn refuse_non_cuts_and_never_echo_project_content_in_a_failed_cut_report() {
         ],
         false,
     );
+}
+
+struct Temp(PathBuf);
+
+impl Temp {
+    fn create() -> Self {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        loop {
+            let id = NEXT.fetch_add(1, Ordering::Relaxed);
+            let path = std::env::temp_dir().join(format!("mf media {} {id}", std::process::id()));
+            match fs::create_dir(&path) {
+                Ok(()) => return Self(path),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(e) => panic!("{e}"),
+            }
+        }
+    }
+}
+impl Drop for Temp {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn story() -> Value {
+    serde_json::from_slice(&fs::read(fixture("one-minute-story.valid.json")).unwrap()).unwrap()
+}
+
+#[test]
+fn positional_structs_are_not_project_objects() {
+    let root = Temp::create();
+    let p = root.0.join("story.json");
+    for (pointer, array, expected) in [
+        ("/resolution", json!([1920, 1080]), "$.resolution"),
+        (
+            "/tracks/0/clips/0/audio",
+            json!([1.0, false, 0, 0]),
+            "$.tracks[0].clips[0].audio",
+        ),
+        (
+            "/assets/0",
+            json!(["vid-intro", "video", "private.mp4", 2100000, null, null]),
+            "$.assets[0]",
+        ),
+        ("/timebase", json!([60000]), "$.timebase"),
+    ] {
+        let mut v = story();
+        *v.pointer_mut(pointer).unwrap() = array;
+        fs::write(&p, v.to_string()).unwrap();
+        for cmd in ["validate", "inspect"] {
+            let d = &report(&p, &[cmd, "--json"], false)["diagnostics"][0];
+            assert_eq!(d["path"], expected);
+            assert_eq!(d["code"], "expected_object");
+        }
+        let v = report(
+            &p,
+            &["inspect", "--cut", "clip-1", "clip-2", "--json"],
+            false,
+        );
+        assert_eq!(v["diagnostics"][0]["code"], "invalid_project");
+        assert!(!v.to_string().contains("private"));
+    }
+}
+
+#[test]
+fn selection_operands_are_never_parsed_as_options() {
+    let root = Temp::create();
+    let p = root.0.join("story.json");
+    for id in ["--json", "--"] {
+        let mut v = story();
+        v["tracks"][0]["clips"][0]["id"] = json!(id);
+        v["transitions"][0]["from_clip_id"] = json!(id);
+        fs::write(&p, v.to_string()).unwrap();
+        assert!(run(&p, &["inspect", "--cut", id, "clip-2"], true).starts_with("# Cut review"));
+        assert_eq!(
+            report(&p, &["inspect", "--cut", id, "clip-2", "--json"], true)["cut_ticks"],
+            1800000
+        );
+    }
+}
+
+#[test]
+fn clip_diagnostics_point_to_the_field_to_fix() {
+    for (file, code, path) in [
+        (
+            "unknown-asset.semantic-invalid.json",
+            "unknown_asset",
+            "$.tracks[0].clips[1].asset_id",
+        ),
+        (
+            "out-of-bounds-trim.semantic-invalid.json",
+            "source_out_of_bounds",
+            "$.tracks[0].clips[0].source_out_ticks",
+        ),
+    ] {
+        let v = report(&fixture(file), &["validate", "--json"], false);
+        assert_eq!(v["diagnostics"][0]["code"], code);
+        assert_eq!(v["diagnostics"][0]["path"], path);
+    }
 }
