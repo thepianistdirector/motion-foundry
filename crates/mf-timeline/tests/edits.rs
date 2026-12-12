@@ -271,3 +271,48 @@ fn snapped_start_moves_source_in_and_checks_handles_atomically() {
     assert!(t.apply(SnapTrim("new", Edge::Start, None, 1)).is_err());
     assert_eq!(bytes(&t), before);
 }
+
+#[test]
+fn trim_and_snap_preserves_a_crossfade_in_one_undo_step() {
+    let mut t = Timeline::new(story()).unwrap();
+    let before = bytes(&t);
+    let transition = t.project().transitions.clone();
+    assert!(!transition.is_empty());
+    assert!(t.apply(Trim("clip-1", 10, 1800009)).is_err());
+    assert_eq!(bytes(&t), before);
+    let proposed = |source_out, tolerance| TrimAndSnap {
+        id: "clip-1",
+        source_in: 10,
+        source_out,
+        edge: Edge::End,
+        playhead: None,
+        tolerance,
+    };
+    for refused in [
+        proposed(1800009, 0),
+        proposed(10, 1),
+        proposed(u64::MAX, u64::MAX),
+    ] {
+        assert!(t.apply(refused).is_err());
+        assert_eq!(bytes(&t), before);
+    }
+    let preview = t.preview(proposed(1800009, 1)).unwrap();
+    assert_eq!(bytes(&t), before);
+    assert!(t.accept(preview).unwrap());
+    let c = &t.project().tracks[0].clips[0];
+    assert_eq!(
+        (
+            c.source_in_ticks,
+            c.source_out_ticks,
+            c.timeline_end_ticks()
+        ),
+        (10, 1800010, Some(1800000))
+    );
+    assert_eq!(t.project().transitions, transition);
+    let after = bytes(&t);
+    assert!(t.undo());
+    assert_eq!(bytes(&t), before);
+    assert!(!t.undo());
+    assert!(t.redo());
+    assert_eq!(bytes(&t), after);
+}

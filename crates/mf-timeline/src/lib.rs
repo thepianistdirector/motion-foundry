@@ -17,6 +17,16 @@ pub enum Edit<'a> {
     Import(&'a str, Clip),
     /// Clip id and half-open source range. Keep the timeline start fixed.
     Trim(&'a str, u64, u64),
+    /// Trim a source range and snap the requested edge in one edit.
+    /// Check transition adjacency only after resolving the snap.
+    TrimAndSnap {
+        id: &'a str,
+        source_in: u64,
+        source_out: u64,
+        edge: Edge,
+        playhead: Option<u64>,
+        tolerance: u64,
+    },
     /// Roll a cut between two touching video clips to an absolute frame
     /// boundary. Keep both outer edges and all other tracks fixed.
     Roll(&'a str, &'a str, u64),
@@ -178,6 +188,29 @@ impl Edit<'_> {
                 let clip = &mut p.tracks[t].clips[i];
                 clip.source_in_ticks = start;
                 clip.source_out_ticks = end;
+            }
+            Self::TrimAndSnap {
+                id,
+                source_in,
+                source_out,
+                edge,
+                playhead,
+                tolerance,
+            } => {
+                let (t, i) = locate(p, id)?;
+                let asset = &p.tracks[t].clips[i].asset_id;
+                // Reject invalid input before computing a provisional end.
+                // Both the timeline start and source duration are bounded by MAX_TICKS.
+                if source_in >= source_out
+                    || !p
+                        .assets
+                        .iter()
+                        .any(|a| a.id == *asset && source_out <= a.duration_ticks)
+                {
+                    return Err(invalid("trim needs a nonempty range within the source"));
+                }
+                Self::Trim(id, source_in, source_out).run(p)?;
+                Self::SnapTrim(id, edge, playhead, tolerance).run(p)?;
             }
             Self::Roll(left, right, at) => {
                 let (t, i) = locate(p, left)?;
