@@ -32,6 +32,8 @@ pub struct Key {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Error {
     Empty,
+    /// The sample rate and project timebase must both be positive.
+    Clock,
     Order(usize),
     Value(usize),
     Curve(usize),
@@ -74,45 +76,86 @@ impl Channel {
     /// Interpolate after subtracting the integer origin. Exact keyframe
     /// values never go through the interpolation math.
     pub fn at(&self, tick: u64) -> f64 {
+        self.evaluate(tick, 0.)
+    }
+
+    /// Evaluate a gain channel at a zero-based PCM sample. Keep keys in
+    /// project ticks. Split absolute time into whole ticks and a remainder
+    /// before interpolation so seeking never accumulates rounding error.
+    pub fn at_sample(
+        &self,
+        sample: u64,
+        rate_hz: u32,
+        ticks_per_second: u32,
+    ) -> Result<f64, Error> {
+        if rate_hz == 0 || ticks_per_second == 0 {
+            return Err(Error::Clock);
+        }
+        let time = u128::from(sample) * u128::from(ticks_per_second);
+        let rate = u128::from(rate_hz);
+        let Ok(tick) = u64::try_from(time / rate) else {
+            // Beyond every representable key, including the final hold.
+            return Ok(self.at(u64::MAX));
+        };
+        Ok(self.evaluate(tick, (time % rate) as f64 / f64::from(rate_hz)))
+    }
+
+    fn evaluate(&self, tick: u64, fraction: f64) -> f64 {
         let i = self.0.partition_point(|k| k.tick <= tick);
         if i == 0 {
             return self.0[0].value;
         }
         let a = self.0[i - 1];
-        if tick == a.tick || i == self.0.len() {
+        if (tick == a.tick && fraction == 0.) || i == self.0.len() {
             return a.value;
         }
         let b = self.0[i];
         let dt = tick - a.tick;
-        let t = dt as f64 / (b.tick - a.tick) as f64;
+        let span = (b.tick - a.tick) as f64;
+        let elapsed = dt as f64 + fraction;
+        let remaining = (b.tick - tick) as f64 - fraction;
+        let t = elapsed / span;
         let progress = match a.curve {
             Curve::Hold => return a.value,
             Curve::Linear => t,
             Curve::Bezier { x1, y1, x2, y2 } => {
                 // Invert x before sampling y. Fixed bisection also works
                 // where a Newton step would encounter a zero derivative.
+                // Near a flat tail x rounds to one too soon. Solve the
+                // reflected curve from the closer endpoint instead.
+                let reverse = remaining < elapsed;
+                let (x1, x2, target) = if reverse {
+                    (1. - x2, 1. - x1, remaining / span)
+                } else {
+                    (x1, x2, t)
+                };
                 let (mut lo, mut hi) = (0., 1.);
                 for _ in 0..60 {
                     let u = (lo + hi) * 0.5;
                     let x = cubic(u, x1, x2);
-                    if x == t {
+                    if x == target {
                         lo = u;
                         hi = u;
                         break;
                     }
-                    if x < t {
+                    if x < target {
                         lo = u
                     } else {
                         hi = u
                     }
                 }
-                cubic((lo + hi) * 0.5, y1, y2)
+                let u = (lo + hi) * 0.5;
+                if reverse {
+                    1. - cubic(u, 1. - y2, 1. - y1)
+                } else {
+                    cubic(u, y1, y2)
+                }
             }
             Curve::Spring { settle_ticks } => {
                 if dt >= settle_ticks {
                     return b.value;
                 }
-                let u = dt as f64 / settle_ticks as f64;
+                let u = elapsed / settle_ticks as f64;
                 let omega = 2. * std::f64::consts::TAU;
                 let phase = omega * u;
                 1. - (-8. * u).exp() * (phase.cos() + 8. / omega * phase.sin())

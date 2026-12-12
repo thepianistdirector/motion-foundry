@@ -108,3 +108,51 @@ fn invalid_tracks_report_the_offending_index() {
         );
     }
 }
+
+#[test]
+fn flat_bezier_tail_keeps_its_last_tick() {
+    // x(u) = 1 - (1-u)^3, y(u) = u.
+    let end = 8_000_000_000_000_000;
+    let c = Channel::new(vec![
+        key(
+            0,
+            0.,
+            Bezier {
+                x1: 1.,
+                y1: 1. / 3.,
+                x2: 1.,
+                y2: 2. / 3.,
+            },
+        ),
+        key(end, 1., Hold),
+    ])
+    .unwrap();
+    close(c.at(end - 1), 0.999995);
+}
+
+#[test]
+fn gain_follows_exact_audio_positions_between_ticks() {
+    let c = Channel::new(vec![key(0, 0., Linear), key(10, 1., Hold)]).unwrap();
+    // At 60,000 ticks per second sample 1 is at 1.25 ticks.
+    close(c.at_sample(1, 48000, 60000).unwrap(), 0.125);
+    close(c.at_sample(1, 44100, 60000).unwrap(), 6000. / 44100.);
+    assert_eq!(c.at_sample(1, 0, 60000), Err(Error::Clock));
+    assert_eq!(c.at_sample(1, 48000, 0), Err(Error::Clock));
+    assert_eq!(c.at_sample(u64::MAX, 1, u32::MAX), Ok(1.));
+}
+
+#[test]
+fn picture_and_sound_land_on_the_same_beat() {
+    let c = Channel::new(vec![key(0, 1., Hold), key(120000, 0.5, Hold)]).unwrap();
+    for (sample, expected) in [(95999, 1.), (96000, 0.5), (96001, 0.5)] {
+        assert_eq!(c.at_sample(sample, 48000, 60000), Ok(expected));
+    }
+    assert_eq!(c.at(60 * 2000), c.at_sample(96000, 48000, 60000).unwrap());
+    let spring = Channel::new(vec![
+        key(120000, 0., Spring { settle_ticks: 100 }),
+        key(120200, 1., Hold),
+    ])
+    .unwrap();
+    assert_ne!(spring.at_sample(96079, 48000, 60000), Ok(1.));
+    assert_eq!(spring.at_sample(96080, 48000, 60000), Ok(1.));
+}
