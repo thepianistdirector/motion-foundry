@@ -78,7 +78,7 @@ impl Channel {
     /// Interpolate after subtracting the integer origin. Exact keyframe
     /// values never go through the interpolation math.
     pub fn at(&self, tick: u64) -> f64 {
-        self.evaluate(tick, 0.)
+        self.evaluate(tick, 0, 1)
     }
 
     /// Evaluate a gain channel at a zero-based PCM sample. Keep keys in
@@ -99,16 +99,16 @@ impl Channel {
             // Beyond every representable key, including the final hold.
             return Ok(self.at(u64::MAX));
         };
-        Ok(self.evaluate(tick, (time % rate) as f64 / f64::from(rate_hz)))
+        Ok(self.evaluate(tick, (time % rate) as u32, rate_hz))
     }
 
-    fn evaluate(&self, tick: u64, fraction: f64) -> f64 {
+    fn evaluate(&self, tick: u64, remainder: u32, rate: u32) -> f64 {
         let i = self.0.partition_point(|k| k.tick <= tick);
         if i == 0 {
             return self.0[0].value;
         }
         let a = self.0[i - 1];
-        if (tick == a.tick && fraction == 0.) || i == self.0.len() {
+        if (tick == a.tick && remainder == 0) || i == self.0.len() {
             return a.value;
         }
         let b = self.0[i];
@@ -116,13 +116,19 @@ impl Channel {
             return a.value;
         }
         let dt = tick - a.tick;
+        let fraction = f64::from(remainder) / f64::from(rate);
         let span = (b.tick - a.tick) as f64;
         let elapsed = dt as f64 + fraction;
         let remaining = (b.tick - tick) as f64 - fraction;
         let t = elapsed / span;
         let progress = match a.curve {
             Curve::Hold => return a.value,
-            Curve::Linear => t,
+            Curve::Linear => {
+                // Express both distances in the same integral sub-tick units.
+                let elapsed = u128::from(dt) * u128::from(rate) + u128::from(remainder);
+                let total = u128::from(b.tick - a.tick) * u128::from(rate);
+                return linear(a.value, b.value, elapsed, total);
+            }
             Curve::Bezier { x1, y1, x2, y2 } => {
                 // Near the midpoint, subtract the integer origin before
                 // converting to f64. Keep small control offsets separate
@@ -190,6 +196,44 @@ impl Channel {
         };
         value.clamp(f64::MIN, f64::MAX)
     }
+}
+
+fn linear(a: f64, b: f64, elapsed: u128, total: u128) -> f64 {
+    let remaining = total - elapsed;
+    if a.is_sign_positive() == b.is_sign_positive() {
+        // Same-sign differences cannot overflow. Interpolate from the
+        // nearer endpoint so a tiny remaining weight does not round away.
+        let (start, end, weight) = if elapsed <= remaining {
+            (a, b, elapsed)
+        } else {
+            (b, a, remaining)
+        };
+        return (end - start).mul_add(weight as f64 / total as f64, start);
+    }
+
+    // A u64 tick distance times a u32 rate fits in 96 bits. Scale the
+    // weights by an exact power of two only when products risk overflow.
+    let scale = if a.abs().max(b.abs()) > f64::MAX / total as f64 / 2. {
+        2.0_f64.powi(-96)
+    } else {
+        1.
+    };
+    // Retain the low integer bits and the multiplication residual so
+    // opposite products can cancel before dividing by the interval.
+    let product = |value: f64, weight: u128| {
+        let hi = weight as f64;
+        let lo = (weight as i128 - hi as i128) as f64;
+        let rounded = value * (hi * scale);
+        let error = value.mul_add(hi * scale, -rounded) + value * (lo * scale);
+        (rounded, error)
+    };
+    let (left, left_error) = product(a, remaining);
+    let (right, right_error) = product(b, elapsed);
+    let sum = left + right;
+    let right_part = sum - left;
+    let sum_error = (left - (sum - right_part)) + (right - right_part);
+    let result = (sum + (sum_error + (left_error + right_error))) / (total as f64 * scale);
+    result.clamp(a.min(b), a.max(b))
 }
 
 fn cubic(u: f64, p: f64, q: f64) -> f64 {

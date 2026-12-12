@@ -233,3 +233,30 @@ fn almost_stationary_midpoints_preserve_small_control_offsets() {
         assert!(channel.at(49) < expected && channel.at(51) > expected);
     }
 }
+
+#[test]
+fn linear_opposing_keys_cancel_on_tick_and_sample_boundaries() {
+    let a = 2.0_f64.powi(54);
+    let linear =
+        |end, left, right| Channel::new(vec![key(0, left, Linear), key(end, right, Hold)]).unwrap();
+    let c = linear(3, a, -2. * a);
+    assert_eq!(c.at(1), 0.);
+    assert_eq!(c.at(2), -a);
+    assert_eq!(linear(3, -2. * a, a).at(2), 0.);
+    assert_eq!(linear(1, a, -2. * a).at_sample(1, 3, 1), Ok(0.));
+    assert_eq!(linear(3, f64::MAX / 2., -f64::MAX).at(1), 0.);
+    let extreme = linear(4, f64::MAX, -f64::MAX);
+    assert_eq!(extreme.at(2), 0.);
+    assert_eq!(extreme.at(1), f64::MAX / 2.);
+    assert_eq!(extreme.at(3), -f64::MAX / 2.);
+}
+
+#[test]
+fn linear_weights_distinguish_adjacent_ticks_on_long_spans() {
+    let mid = 1_u64 << 60;
+    let a = mid as f64;
+    let c = Channel::new(vec![key(0, a, Linear), key(2 * mid, -a, Hold)]).unwrap();
+    assert_eq!(c.at(mid - 1), 1.);
+    assert_eq!(c.at(mid + 1), -1.);
+    assert_eq!(c.at_sample(2 * mid - 1, 2, 1), Ok(0.5));
+}
