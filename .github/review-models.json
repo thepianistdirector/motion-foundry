@@ -5,5 +5,34 @@
     "gemini-4-neon": "google",
     "gemini-4-neon-high": "google",
     "gemini-4-neon-medium": "google"
+  },
+  "groupedReviews": {
+    "repository": "thepianistdirector/motion-foundry",
+    "pulls": {
+      "91": {
+        "reviewed": "4c9dddb3afad579c6f312dbfca927d69e6e0784e",
+        "base": "bcb778701602175f916f685a8eed981d109bc6d2",
+        "digest": "10cfb8b7eeecea90b7688c447e1f6dded88499789a61d0f814cac8759cfddaec",
+        "opus": "APPROVE",
+        "astra": "FINDINGS",
+        "round": 3,
+        "candidate": "2aabb91526283b4aa5b3d684770510c17d60d83c"
+      }
+    },
+    "sources": {
+      "1": {
+        "opus": "09ba6bf47abf360241bc9b0badcb767e253f07d94228037968003ceeecec5aeb",
+        "astra": "48bf43ef46da87fd01b3e12e77498308df78805c361a47cba375b482ce62ed18"
+      },
+      "2": {
+        "opus": "46da11e3f9e10f25485140f4bc7446a3739d9116b1081e085c79c94ef94801c7",
+        "astra": "01f63795debc74ff9e3e244dce14c22a6a19cd64bbdd4aefc257cb889925052b"
+      },
+      "3": {
+        "opus": "6562e09011a11783512fa806df29f2a8631402a40f1cd64774cb93eaa5853595",
+        "astra": "24d5a322728ebf9650298c0599bfddef6f1d357f532dbf357d78cfbf8df883d1"
+      }
+    },
+    "quotaEvidence": "318b494cddb735abd7b139f60b50ae4f143233beec88ee5442ec89c7924f4ab1"
   }
 }

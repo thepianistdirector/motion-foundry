@@ -51,58 +51,84 @@ declarations unchanged.
 
 ## Review preflight
 
-Run this check in a clean checkout of the current default branch, under the
-repository owner's existing authenticated environment. It reads the standard
-`GITHUB_REPOSITORY`, `PR_NUMBER` and `GITHUB_TOKEN` environment variables.
-Never supply credentials in a command or run candidate code with write access.
-For an eligible Astra author, the independent pair would be
+Before spending a review round, start in a clean checkout of the deployed
+default branch. Use the owner's existing authenticated environment with
+`GITHUB_REPOSITORY`, `PR_NUMBER` and `GITHUB_TOKEN`. Never paste credentials
+into commands or execute candidate code with write access. Supply the true
+author and two independent reviewers, for example
 
 ```sh
-python3 -I -B .github/scripts/check_review_bound.py --preflight claude-opus-5-5:high gemini-4-neon:high
+python3 -I -B .github/scripts/check_review_bound.py --preflight gpt-6.3-astra@high claude-opus-5-5@high gemini-4-neon@high
 ```
 
-Use the real reviewer IDs and effort. A zero exit means the current head has a
-status linked to a successful run of the installed consumer, the model pair
-is eligible, and the owner can read the unlocked PR's receipt channel.
-The status itself can still be red while approvals are missing. The check
-makes no writes and cannot prove that a future write will succeed. Stop on
-failure, missing access, an unsupported author or an unverified delivery path.
-Do not request another review to test the setup.
+Use `external` only for a non-owner contributor without model or effort lines.
+Use `@high` for Opus and Neon. Astra 6.3 also accepts `@xhigh`. A new model
+author declares the same effort in one `Build-effort` line. The reader also
+recognizes the Build Commons spelling `Built-by-effort`. Never use both.
+
+The read-only check requires three different families, owner access to the
+unlocked comment channel, matching deployed files, a live target and a status
+from a completed run of the installed reader on the default revision. A
+successful reader job may report missing approvals as a red commit status.
+Stop on any preflight failure. Repeat after changes to the PR, target or
+reader. A preflight grants no approval.
 
 ## Review receipts
 
-The default branch handles CI completion and PR comment changes. The trusted
-checkout supplies both the checker and its model map, including for stacked
-and fork PRs. The PR description is a consistency check only. Keep historical
-model IDs unchanged. A newer policy cannot relabel earlier work.
+Motion Foundry adapts the [Build Commons evidence contract](https://github.com/thepianistdirector/build-commons/blob/83ac4e327a241276479d77bacda5b25272d54f85/.github/review-bound.md)
+locally in Python. The default branch handles `issue_comment` creation,
+edits and deletions on open PRs, plus completion of the read-only CI workflow.
+CI already listens for PR edits. Only the trusted evaluation job writes the
+`review-bound` status. Candidate code, artifacts and description summaries
+cannot supply approvals. Ordinary CI and integration requirements still apply.
 
-Only the repository owner's PR issue comments beginning with
-`<!-- review-bound v1 -->` and containing one fenced JSON object are read.
-Each current receipt binds `author_model`, `head_sha`, `base_sha` (the actual
-merge base) and integer `round` from 1 through 3. Include `author_effort` when
-the PR declares build effort. A vote also needs `reviewer_model`, `effort`
-and `verdict`. Only two explicit current `APPROVE` votes from different
-families independent of the author can pass. Use high effort for Opus and
-Neon, and high or xhigh for Astra 6.3. A later change request revokes its
-family's approval.
+Only original, unedited owner comments starting with
+`<!-- review-bound v1 -->` and containing one fenced JSON object count.
+Use a new record for a correction or objection. Keep prior records intact.
+Never publish private reports or session links.
 
-For a correction after the third round, the owner can record a single
-`BUILDER_FIXED` receipt with the same binding, `round` 3, `pr_number`, and
-`evidence_id` (16 or 64 lowercase hex digits). Include all of the following.
+- Bind `head_sha`, `base_sha` (merge base with the live target), integer
+  `round` from 1 to 3, `author_model`, and `author_effort` if declared.
+  Include `pr_body_sha256`, the lowercase SHA-256 of the trimmed UTF-8 body.
+  Use full commit IDs and full 64-character digests. Preserve literal historical
+  identities. Neither `gpt-6` nor `gpt-6.2-astra` identifies Astra 6.3.
+- Each vote carries `reviewer_model`, `effort` and `verdict`. Two independent
+  families outside the author's family must approve the current revision.
+  Later objections revoke votes. A supplemental `CLEAR` never supplies a vote.
+- For a third-round correction, record `verdict` as `BUILDER_FIXED` with
+  `evidence_sha256` and no reviewer model. In `rounds`, list each numbered
+  `round`, its `head_sha`, the same verified `base_sha`, and the numeric
+  `technical` and `supplementary` IDs of the two earlier owner comments.
+  The original comments bind the reviewed body, actual verdicts and
+  `findings` arrays. Preserve every finding ID. Unverified results cannot
+  qualify. For each ID include one entry in `fixes` with `id`, `finding`,
+  `correction`, `test`, `before` starting with `FAIL ` and `after` starting
+  with `PASS `. Include distinct observations. Ordinary corrections still
+  require two separate current round-three approvals after the correction
+  receipt. Never substitute inline verdicts or launch a fourth audit.
 
-- `rounds` lists rounds 1, 2 and 3 in order with each reviewed `head_sha`,
-  the same verified `base_sha`, `round`, and `findings` IDs. Each `reviews`
-  pair preserves the technical verdict (`APPROVE`, `CHANGES` or
-  `NEEDS_EVIDENCE`) and supplementary outcome (`FINDINGS` or `CLEAR`), each
-  with the actual reviewer model and effort. The reviewed commits must form
-  an ancestry chain ending before the corrected head.
-- `corrections` covers every finding once with `finding`, `correction`,
-  `command`, `before` beginning with `FAIL ` and `after` beginning with
-  `PASS `, including observed results. Keep unresolved or disputed items open.
-- `final_reviews` contains two independently obtained approval records bound
-  to the corrected head, merge base, author and round 3. Earlier decisions,
-  supplementary findings and the builder's correction never supply approvals.
+### Pinned historical evidence
 
-The checker verifies structure, identity, ancestry and scope. The owner must
-verify the underlying reports and test results. Never fabricate missing
-rounds or votes, post private material, or treat a preflight as approval.
+The default revision's `groupedReviews` registry limits recovery to its exact
+repository, PR, candidate, reviewed parent, merge base, outcomes and digests.
+Only an owner-authored, same-repository PR with verified Astra 6.3 attribution
+can qualify. The policy draft is excluded. An absent archive grants nothing.
+A digest cannot establish authorship or verify a report's contents.
+
+For the historical batch, bind each original pair to the pinned Opus and
+Astra `review_id` digests. The final owner record adds `repo`, `pull_number`,
+`target_sha` (live branch tip), `mode` set to `neon-quota-outage`,
+`quota_evidence_sha256` and `evidence_sha256`. No intervening owner record
+or later withdrawal can be omitted.
+
+- An unchanged candidate needs Opus `APPROVE` and Astra `CLEAR`, both with
+  empty findings and the evidence digest. The last record uses
+  `kind` `grouped_review`, `verdict` `RECORDED` and both comment IDs.
+- A correction uses `kind` `builder_correction` and the three-round
+  `BUILDER_FIXED` format above. The final Opus result must approve the sole
+  parent without findings. Include `reviewed_parent`, `checks` and
+  `check_run_id` (the Actions workflow run ID). The reader checks parentage and
+  a successful Motion Foundry pull-request CI run for that exact corrected SHA.
+
+The owner verifies private provenance and observed test results. The reader
+does not execute evidence commands. Missing or disputed evidence stays open.

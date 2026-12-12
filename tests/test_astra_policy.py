@@ -23,19 +23,26 @@ def review(model, **changes):
     record = dict(head_sha=HEAD, base_sha=BASE, round=1, author_model=NEON,
                   reviewer_model=model, verdict="APPROVE", effort="high")
     record.update(changes)
-    body = rb.MARKER + "\n```json\n" + json.dumps(record) + "\n```"
-    return {"user": {"login": "owner"}, "body": body}
+    return record
 
 
 class CurrentPolicy(unittest.TestCase):
     def evaluate(self, reviews, author=NEON, extra="", policy=POLICY):
         pr = {"head": {"sha": HEAD}, "base": {"ref": "main", "sha": "c" * 40},
               "body": f"Built-by: {author}\n{extra}"}
+        pr["state"] = "open"
+        comments = []
+        for i, record in enumerate(reviews, 1):
+            bound = dict(record, pr_body_sha256=rb.body_hash(pr))
+            comments.append(dict(user={"id": 1, "login": "owner"}, id=i, created_at="now", updated_at="now",
+                                 body=rb.MARKER + "\n```json\n" + json.dumps(bound) + "\n```"))
         with (
+            mock.patch.object(rb, "trusted_target", return_value=({"login": "owner", "id": 1}, "c" * 40)),
+            mock.patch.object(rb, "only_open_head", return_value=True),
             mock.patch.object(rb.subprocess, "check_output", return_value=policy) as read,
             mock.patch.object(rb, "gh_request", return_value=pr),
             mock.patch.object(rb, "resolve_merge_base", return_value=BASE),
-            mock.patch.object(rb, "list_all_comments", return_value=reviews),
+            mock.patch.object(rb, "list_all_comments", return_value=comments),
             mock.patch.object(rb, "post_status") as post,
         ):
             rb.evaluate_pr("owner/repo", "owner", 1, "")

@@ -17,7 +17,7 @@ env:
 jobs:
   resolve:
     if: >-
-      (github.event_name == 'issue_comment' && github.event.issue.pull_request) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request != null) ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')
     runs-on: ubuntu-latest
     permissions:
@@ -49,6 +49,7 @@ jobs:
       contents: read
       pull-requests: read
       issues: read
+      actions: read
       statuses: write
     steps:
       - uses: actions/checkout@v4

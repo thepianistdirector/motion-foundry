@@ -16,7 +16,7 @@ OPUS, ASTRA, NEON = "claude-opus-5-5", "gpt-6.3-astra", "gemini-4-neon"
 REPO = "owner/repo"
 TIP, BASE, HEAD = ("e" * 40, "b" * 40, "a" * 40)
 POLICY = (ROOT / ".github/review-models.json").read_text()
-PR = {"number": 7, "state": "open", "locked": False,
+PR = {"number": 7, "user": {"id": 1}, "state": "open", "locked": False,
       "head": {"sha": HEAD}, "base": {"ref": "untrusted-stack", "sha": TIP},
       "body": f"Built-by: {NEON}\n"}
 
@@ -35,15 +35,15 @@ def receipt():
                    findings=["F1"])
               for i, verdict in enumerate(("CHANGES", "APPROVE", "NEEDS_EVIDENCE"), 1)]
     return dict(pr_number=7, head_sha=HEAD, base_sha=BASE, author_model=NEON,
-                round=3, verdict="BUILDER_FIXED", evidence_id="1234abcd" * 2, rounds=rounds,
+                round=3, verdict="BUILDER_FIXED", evidence_id="1234abcd" * 8, rounds=rounds,
                 corrections=[dict(finding="F1", correction="Preserve the clip start",
-                                  command="cargo test start", before="FAIL at tick 2",
-                                  after="PASS at tick 2")],
+                                  command="cargo test start", before="FAIL offset by one tick",
+                                  after="PASS exact tick 2")],
                 final_reviews=[approval(OPUS), approval(ASTRA)])
 
 
 def comment(record, login="owner"):
-    return {"user": {"login": login},
+    return {"user": {"login": login, "id": 1},
             "body": rb.MARKER + "\n```json\n" + json.dumps(record) + "\n```"}
 
 
@@ -51,13 +51,54 @@ def ancestry(repo, base, head, token):
     return BASE if base == TIP else base
 
 
+def bind_comments(rows, pr):
+    """Materialize the original fixture matrix as individually identified owner comments."""
+    result = []
+
+    def emit(record, user):
+        body = rb.MARKER + "\n```json\n" + json.dumps(record) + "\n```"
+        result.append(dict(body=body, user=user))
+
+    for row in rows:
+        user = row["user"]
+        try:
+            data = json.loads(row["body"].split("```json")[1].split("```")[0], object_pairs_hook=rb.unique_fields)
+        except ValueError:
+            result.append(row)
+            continue
+        if isinstance(data, dict):
+            data["pr_body_sha256"] = rb.body_hash(pr)
+            if data.get("verdict") == "BUILDER_FIXED":
+                for step in data["rounds"]:
+                    pair = step.pop("reviews")
+                    ids = step.pop("findings")
+                    for role, review in zip(("technical", "supplementary"), pair):
+                        step[role] = len(result) + 1
+                        emit(dict(review, author_model=data["author_model"], head_sha=step["head_sha"],
+                                  round=step["round"], base_sha=step["base_sha"], pr_body_sha256=rb.body_hash(pr),
+                                  findings=[] if review["verdict"] == "APPROVE" else ids), user)
+                data["fixes"] = [dict(id=c["finding"], finding="Short handle", correction=c["correction"],
+                                      test=c["command"], before=c["before"], after=c["after"])
+                                 for c in data.pop("corrections")]
+                data["evidence_sha256"] = data.pop("evidence_id")
+                votes = data.pop("final_reviews")
+                emit(data, user)
+                for vote in votes:
+                    emit(dict(vote, pr_body_sha256=rb.body_hash(pr)), user)
+                continue
+        emit(data, user)
+    return [dict(row, id=i, created_at="now", updated_at="now") for i, row in enumerate(result, 1)]
+
+
 class Receipts(unittest.TestCase):
     def outcome(self, comments, pr=PR, ancestor=ancestry):
         with (
+            mock.patch.object(rb, "trusted_target", return_value=({"login": "owner", "id": 1}, TIP)),
+            mock.patch.object(rb, "only_open_head", return_value=True),
             mock.patch.object(rb.subprocess, "check_output", return_value=POLICY) as read,
             mock.patch.object(rb, "gh_request", return_value=pr),
             mock.patch.object(rb, "resolve_merge_base", side_effect=ancestor),
-            mock.patch.object(rb, "list_all_comments", return_value=comments),
+            mock.patch.object(rb, "list_all_comments", return_value=bind_comments(comments, pr)),
             mock.patch.object(rb, "post_status") as post,
         ):
             rb.evaluate_pr(REPO, "owner", 7, "")
@@ -147,10 +188,12 @@ class Receipts(unittest.TestCase):
     def test_publication_rechecks_current_target(self):
         changed = dict(PR, base=dict(PR["base"], sha="f" * 40))
         with (
+            mock.patch.object(rb, "trusted_target", return_value=({"login": "owner", "id": 1}, TIP)),
+            mock.patch.object(rb, "only_open_head", return_value=True),
             mock.patch.object(rb.subprocess, "check_output", return_value=POLICY),
             mock.patch.object(rb, "gh_request", side_effect=[PR, changed]),
             mock.patch.object(rb, "resolve_merge_base", return_value=BASE),
-            mock.patch.object(rb, "list_all_comments", return_value=[comment(approval(OPUS)), comment(approval(ASTRA))]),
+            mock.patch.object(rb, "list_all_comments", return_value=bind_comments([comment(approval(OPUS)), comment(approval(ASTRA))], PR)),
             mock.patch.object(rb, "post_status") as post,
         ):
             rb.evaluate_pr(REPO, "owner", 7, "")
@@ -176,7 +219,7 @@ class Preflight(unittest.TestCase):
             mock.patch("builtins.print"),
         ):
             self.assertEqual(rb.evaluate(preflight_reviewers=[]), 1)
-            self.assertEqual(rb.evaluate(preflight_reviewers=[OPUS + ":high", ASTRA + ":high"]), 0)
+            self.assertEqual(rb.evaluate(preflight_reviewers=[OPUS + "@high", ASTRA + "@high"]), 0)
             publish.assert_not_called()
 
     def test_status_links_back_to_consumer(self):
@@ -189,29 +232,33 @@ class Preflight(unittest.TestCase):
     def test_no_writes_and_no_launch_without_deployed_consumer_and_receipt_path(self):
         api = f"https://api.github.com/repos/{REPO}"
         run = f"https://github.com/{REPO}/actions/runs/27"
+        workflow = ".github/workflows/review-bound.yml"
+        actor = {"login": "owner", "id": 1}
+        author = dict(PR, body=PR["body"] + "Build-effort: high")
         answers = {
-            "https://api.github.com/user": {"login": "owner"},
-            api: {"default_branch": "main", "archived": False},
-            api + "/commits/main": {"sha": TIP},
-            api + "/pulls/7": PR,
-            api + "/actions/workflows/review-bound.yml": {"id": 9, "state": "active"},
+            "https://api.github.com/user": actor,
+            api: {"default_branch": "main", "archived": False, "owner": actor, "permissions": {"push": True}},
+            api + "/branches/main": {"commit": {"sha": TIP}},
+            api + "/branches/untrusted-stack": {"commit": {"sha": TIP}},
+            api + "/pulls/7": author,
+            api + "/actions/workflows/review-bound.yml": {"id": 9, "state": "active", "path": workflow},
             api + f"/commits/{HEAD}/statuses?per_page=100": [
-                {"context": "review-bound", "target_url": run, "state": "failure",
+                {"context": "review-bound", "target_url": run, "state": "failure", "description": rb.PENDING,
                  "creator": {"login": "github-actions[bot]"}}],
-            api + "/actions/runs/27": {"head_sha": TIP, "workflow_id": 9, "conclusion": "success",
+            api + "/actions/runs/27": {"head_sha": TIP, "status": "completed", "path": workflow, "workflow_id": 9, "conclusion": "success",
                                         "event": "workflow_run"},
             api + "/issues/7/comments?per_page=1": [],
         }
 
-        def check(overrides=None, models=(OPUS + ":high", ASTRA + ":high")):
+        def check(overrides=None, models=(NEON+"@high", OPUS+"@high", ASTRA+"@high")):
             responses = copy.deepcopy(answers)
             for suffix, answer in (overrides or {}).items():
                 responses[suffix if suffix.startswith("https:") else api + suffix] = answer
             with (
                 mock.patch.object(rb, "gh_request", side_effect=lambda url, token: responses[url]),
-                mock.patch.object(rb, "load_allowlist", return_value=json.loads(POLICY)["models"]),
+                mock.patch.object(rb, "load_policy", return_value=json.loads(POLICY)),
                 mock.patch.object(rb, "resolve_merge_base", return_value=BASE),
-                mock.patch.object(rb.subprocess, "check_output", return_value=TIP),
+                mock.patch.object(rb.subprocess, "check_output", side_effect=[TIP, ""]),
                 mock.patch.object(rb, "post_status") as post,
             ):
                 result = rb.preflight(REPO, 7, "", models)
@@ -219,6 +266,11 @@ class Preflight(unittest.TestCase):
             return result
 
         self.assertTrue(check())
+        external = dict(PR, user={"id": 8}, body="External contribution")
+        plan = ("external", OPUS+"@high", ASTRA+"@high")
+        self.assertTrue(check({"/pulls/7": external}, plan))
+        self.assertFalse(check({"/pulls/7": dict(external, user=actor)}, plan))
+        self.assertFalse(check(models=(NEON+"@xhigh", OPUS+"@high", ASTRA+"@high")))
         for change in [
             {"/actions/workflows/review-bound.yml": {"state": "disabled_manually"}},
             {"/actions/runs/27": {"workflow_id": 9, "head_sha": TIP, "conclusion": "startup_failure"}},
@@ -226,12 +278,12 @@ class Preflight(unittest.TestCase):
                                   "event": "workflow_run"}},
             {"/actions/runs/27": {"workflow_id": 9, "head_sha": HEAD, "conclusion": "success",
                                   "event": "workflow_run"}},
-            {"/commits/main": {"sha": HEAD}}, {f"/commits/{HEAD}/statuses?per_page=100": []},
-            {"/issues/7/comments?per_page=1": None}, {"https://api.github.com/user": {"login": "visitor"}},
+            {"/branches/main": {"commit": {"sha": HEAD}}}, {f"/commits/{HEAD}/statuses?per_page=100": []},
+            {"/issues/7/comments?per_page=1": None}, {"https://api.github.com/user": {"login": "visitor", "id": 2}},
             {"/pulls/7": dict(PR, locked=True)}, {"/pulls/7": dict(PR, body="Built-by: gpt-6")},
         ]:
             with self.subTest(change=change):
                 self.assertFalse(check(change))
-        for pair in [(OPUS + ":high", ASTRA + ":low"), (OPUS + ":high", NEON + ":high"),
-                     (OPUS + ":high", "unknown:high"), (OPUS + ":high",)]:
-            self.assertFalse(check(models=pair))
+        for pair in [(OPUS + "@high", ASTRA + "@low"), (OPUS + "@high", NEON + "@high"),
+                     (OPUS + "@high", "unknown:high"), (OPUS + "@high",)]:
+            self.assertFalse(check(models=(NEON+"@high",) + pair))

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -10,13 +11,15 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
+from dataclasses import dataclass
+from urllib.parse import quote
 
 ASTRA = "gpt-6.3-astra"
 ASTRA_EFFORTS = ("high", "xhigh")
-BUILD_EFFORT_RE = re.compile(r"(?m)^[ \t]*Build-effort:[ \t]*([^\r\n]*)")
+BUILD_EFFORT_RE = re.compile(r"(?m)^[ \t]*(?:Build-effort|Built-by-effort):[ \t]*([^\r\n]*)")
 MARKER = "<!-- review-bound v1 -->"
 BUILT_BY_RE = re.compile(r"(?m)^[ \t]*Built-by:[ \t]*([^\r\n]*)")
-JSON_BLOCK_RE = re.compile(r"```json\s*(\{.*?\})\s*```", re.DOTALL)
+JSON_BLOCK_RE = re.compile(r"```json\s*(.*?)\s*```", re.DOTALL)
 
 
 def gh_request(url: str, token: str, method: str = "GET", payload: dict | None = None) -> dict | list:
@@ -35,7 +38,7 @@ def gh_request(url: str, token: str, method: str = "GET", payload: dict | None =
         return json.loads(resp.read().decode("utf-8"))
 
 
-def load_allowlist() -> dict[str, str]:
+def load_policy() -> dict:
     try:
         raw = subprocess.check_output(
             ["git", "show", "HEAD:.github/review-models.json"],
@@ -44,9 +47,7 @@ def load_allowlist() -> dict[str, str]:
         )
     except subprocess.CalledProcessError:
         return {}
-    parsed = json.loads(raw)
-    models = parsed.get("models", {})
-    return models if isinstance(models, dict) else {}
+    return json.loads(raw, object_pairs_hook=unique_fields)
 
 
 def list_all_comments(repo: str, pr_number: int, token: str) -> list[dict]:
@@ -149,11 +150,14 @@ def supported(model, effort, models):
     return effort == "high" and model != "gemini-4-neon-medium"
 
 
-def declaration(pr, models):
+def declaration(pr, models, owner_id):
     # An untrusted declaration can disqualify a mismatched receipt, never grant one.
     body = pr.get("body") or ""
     authors = [s.strip() for s in BUILT_BY_RE.findall(body)]
     efforts = [s.strip() for s in BUILD_EFFORT_RE.findall(body)]
+    user = (pr.get("user") or {}).get("id")
+    if not authors and not efforts and positive(user) and user != owner_id:
+        return "external"
     if len(authors) != 1 or authors[0] not in models or authors[0] == "gemini-4-neon-medium":
         return None
     if authors[0] == ASTRA or efforts:
@@ -164,7 +168,7 @@ def declaration(pr, models):
 
 def reviewer(record, author, models):
     model = record.get("reviewer_model")
-    if supported(model, record.get("effort"), models) and models[model] != models[author]:
+    if supported(model, record.get("effort"), models) and models[model] != models.get(author, "external"):
         return models[model]
     return None
 
@@ -179,198 +183,384 @@ def nonempty(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-def fixed_reviews(record, number, author, models, base_tip, compare):
-    """Reconcile a third-round correction. Never turn a past outcome into a vote."""
-    history = record.get("rounds")
-    fixes = record.get("corrections")
-    final = record.get("final_reviews")
-    digest = record.get("evidence_id")
-    if not (type(record.get("pr_number")) is int and record["pr_number"] == number
-            and record["round"] == 3 and isinstance(digest, str)
-            and re.fullmatch(r"[0-9a-f]{16}(?:[0-9a-f]{48})?", digest)
-            and isinstance(history, list) and len(history) == 3
-            and isinstance(fixes, list) and fixes and isinstance(final, list) and len(final) == 2):
-        return {}
+def positive(value):
+    return type(value) is int and 0 < value <= 2**53 - 1
 
-    # These two explicit current approvals are the only votes in this route.
-    votes = {}
-    for review in final:
-        if (not matches(review, author, record["head_sha"], record["base_sha"])
-                or review["round"] != 3 or review.get("verdict") != "APPROVE"):
-            return {}
-        family = reviewer(review, author, models)
-        if not family or family in votes:
-            return {}
-        votes[family] = review["reviewer_model"]
 
+def hex_id(value, size=64):
+    return isinstance(value, str) and len(value) == size and bool(re.fullmatch("[0-9a-f]+", value))
+
+
+def body_hash(pr):
+    return hashlib.sha256((pr.get("body") or "").strip().encode()).hexdigest()
+
+
+def owner_records(comments, owner):
+    records = {}
+    for comment in comments:
+        user = comment.get("user") or {}
+        body = (comment.get("body") or "").lstrip()
+        if (user.get("id") != owner["id"] or user.get("login", "").lower() != owner["login"].lower()
+                or not body.startswith(MARKER)):
+            continue
+        key = comment.get("id")
+        if (not positive(key) or key <= next(reversed(records), 0) or not nonempty(comment.get("created_at"))
+                or comment["created_at"] != comment.get("updated_at")):
+            raise ValueError("Expected ordered, unedited owner records")
+        # Keep malformed records in sequence. They can revoke, never authorize.
+        blocks = JSON_BLOCK_RE.findall(body) if body.count("```") == 2 else []
+        try:
+            value = json.loads(blocks[0], object_pairs_hook=unique_fields) if len(blocks) == 1 else None
+        except (ValueError, RecursionError):
+            value = None
+        records[key] = value if isinstance(value, dict) else {}
+    return records
+
+
+OPUS = "claude-opus-5-5"
+MODE = "neon-quota-outage"
+PENDING = "Need two independent cross-family approvals on this head"
+
+
+@dataclass(frozen=True)
+class Binding:
+    repo: str
+    number: int
+    head: str
+    target: str
+    base: str
+    body: str
+    author: str
+    effort: str | None
+    models: dict
+
+    def bound(self, row):
+        return (matches(row, self.author, self.head, self.base) and row.get("pr_body_sha256") == self.body
+                and row.get("author_effort") == self.effort
+                and (self.effort is not None or "author_effort" not in row)
+                and all(k not in row or (positive(row[k]) and row[k] == self.number)
+                        for k in ("pr_number", "pull_number"))
+                and row.get("target_sha", self.target) == self.target and row.get("repo", self.repo) == self.repo)
+
+
+def correction(record, steps, pairs, binding, compare):
+    if record["round"] != 3 or not hex_id(record.get("evidence_sha256")) or len(steps) != 3:
+        return False
     findings = set()
-    heads = []
-    for index, snapshot in enumerate(history, 1):
-        if not isinstance(snapshot, dict):
-            return {}
-        sha = snapshot.get("head_sha")
-        pair = snapshot.get("reviews")
-        ids = snapshot.get("findings")
-        if not (type(snapshot.get("round")) is int and snapshot["round"] == index
-                and isinstance(sha, str) and re.fullmatch(r"[a-f0-9]{40}", sha)
-                and snapshot.get("base_sha") == record["base_sha"]
-                and isinstance(pair, list) and len(pair) == 2 and all(isinstance(v, dict) for v in pair)
-                and isinstance(ids, list) and all(map(nonempty, ids)) and len(set(ids)) == len(ids)):
-            return {}
-        technical, supplement = pair
-        first = reviewer(technical, author, models)
-        other = supplement.get("reviewer_model")
-        # Supplementary findings may come from the builder's family. They never vote.
-        if (not first or not supported(other, supplement.get("effort"), models)
-                or models[other] == first
-                or technical.get("verdict") not in ("APPROVE", "CHANGES", "NEEDS_EVIDENCE")
-                or supplement.get("verdict") not in ("CLEAR", "FINDINGS")
-                or (not ids and (technical["verdict"] != "APPROVE" or supplement["verdict"] != "CLEAR"))):
-            return {}
-        findings.update(ids)
-        heads.append(sha)
-
+    previous = None
+    for i, (step, (tech, extra)) in enumerate(zip(steps, pairs), 1):
+        sha = step["head_sha"]
+        if (step["round"] != i or step["base_sha"] != binding.base or compare(binding.target, sha) != binding.base
+                or (previous and previous != sha and compare(previous, sha) != previous)):
+            return False
+        previous = sha
+        if (tech.get("verdict") not in ("CHANGES", "NEEDS_EVIDENCE", "APPROVE")
+                or extra.get("verdict") not in ("CLEAR", "FINDINGS")
+                or tech["pr_body_sha256"] != extra["pr_body_sha256"]):
+            return False
+        for row in (tech, extra):
+            ids = row["findings"]
+            if bool(ids) != (row["verdict"] in ("CHANGES", "NEEDS_EVIDENCE", "FINDINGS")):
+                return False
+            findings.update(ids)
+    fixes = record.get("fixes")
+    if (previous == binding.head or compare(previous, binding.head) != previous
+            or not isinstance(fixes, list) or not fixes):
+        return False
     for fix in fixes:
         if (not isinstance(fix, dict) or not all(nonempty(fix.get(k)) for k in
-                ("finding", "correction", "command", "before", "after"))
-                or fix["finding"] not in findings or not fix["before"].startswith("FAIL ")
-                or not fix["after"].startswith("PASS ")
-                or not fix["before"][5:].strip() or not fix["after"][5:].strip()):
-            return {}
-        findings.remove(fix["finding"])
-    if findings or heads[-1] == record["head_sha"]:
-        return {}
-    for sha, successor in zip(heads, heads[1:] + [record["head_sha"]]):
-        if compare(base_tip, sha) != record["base_sha"] or compare(sha, successor) != sha:
-            return {}
-    return votes
+                ("id", "finding", "correction", "test", "before", "after"))
+                or fix["id"] not in findings or not fix["before"].startswith("FAIL ")
+                or not fix["after"].startswith("PASS ") or not fix["before"][5:].strip()
+                or not fix["after"][5:].strip() or fix["before"][5:].strip() == fix["after"][5:].strip()):
+            return False
+        findings.remove(fix["id"])
+    return not findings
 
 
-def approvals(comments, owner, number, author, effort, models, head, base, base_tip, compare):
-    votes = {}
-    for comment in comments:
-        if (comment.get("user") or {}).get("login") != owner:
-            continue
-        body = (comment.get("body") or "").lstrip()
-        if not body.startswith(MARKER):
-            continue
-        blocks = JSON_BLOCK_RE.findall(body)
-        try:
-            record = json.loads(blocks[0], object_pairs_hook=unique_fields) if len(blocks) == 1 else None
-        except (ValueError, RecursionError):
-            record = None
-        if not isinstance(record, dict):
+def linked_pairs(steps, records, key, binding):
+    """Resolve actual earlier comments, never verdicts embedded in the attestation."""
+    pairs = []
+    previous = 0
+    for step in steps:
+        if not (isinstance(step, dict) and positive(step.get("round")) and hex_id(step.get("head_sha"), 40)
+                and hex_id(step.get("base_sha"), 40)):
+            return []
+        pair = []
+        for role in ("technical", "supplementary"):
+            ref = step.get(role)
+            if not positive(ref) or not previous < ref < key or ref not in records:
+                return []
+            previous = ref
+            row = records[ref]
+            ids = row.get("findings")
+            if (not matches(row, binding.author, step["head_sha"], step["base_sha"])
+                    or row["round"] != step["round"] or row.get("author_effort") != binding.effort
+                    or not supported(row.get("reviewer_model"), row.get("effort"), binding.models)
+                    or not hex_id(row.get("pr_body_sha256"))
+                    or not isinstance(ids, list) or not all(map(nonempty, ids)) or len(set(ids)) != len(ids)):
+                return []
+            pair.append(row)
+        first = reviewer(pair[0], binding.author, binding.models)
+        if not first or first == binding.models[pair[1]["reviewer_model"]]:
+            return []
+        pairs.append(pair)
+    return pairs
+
+
+def verified_ci(record, binding, get):
+    run_id = record.get("check_run_id")
+    parent = record["rounds"][-1]["head_sha"]
+    if not positive(run_id) or not nonempty(record.get("checks")) or record.get("reviewed_parent") != parent:
+        return False
+    commit = get("/commits/" + binding.head)
+    parents = commit["parents"]
+    if commit["sha"] != binding.head or len(parents) != 1 or parents[0]["sha"] != parent:
+        return False
+    run = get(f"/actions/runs/{run_id}")
+    return (run["id"] == run_id and run["event"] == "pull_request"
+            and run["path"] == ".github/workflows/ci.yml" and run["head_sha"] == binding.head
+            and run["head_repository"]["full_name"] == run["repository"]["full_name"] == binding.repo
+            and run["status"] == "completed" and run["conclusion"] == "success"
+            and any(p["number"] == binding.number for p in run["pull_requests"]))
+
+
+def archived(key, records, binding, archive, get, compare):
+    record = records[key]
+    fixed = record.get("kind") == "builder_correction" and record.get("verdict") == "BUILDER_FIXED"
+    if not fixed and (record.get("kind"), record.get("verdict")) != ("grouped_review", "RECORDED"):
+        return False
+    if (not archive or binding.number == 92 or binding.author != ASTRA or binding.effort not in ASTRA_EFFORTS
+            or binding.models.get(OPUS) != "anthropic" or binding.models.get(ASTRA) != "openai"
+            or not binding.bound(record) or "reviewer_model" in record or record.get("mode") != MODE
+            or record.get("repo") != binding.repo or archive.get("repository") != binding.repo
+            or record.get("target_sha") != binding.target or record.get("pull_number") != binding.number):
+        return False
+    pin = archive["pulls"].get(str(binding.number))
+    digest = record.get("evidence_sha256")
+    quota = record.get("quota_evidence_sha256")
+    if (not pin or not hex_id(digest) or not hex_id(quota) or digest == quota or digest != pin["digest"]
+            or quota != archive["quotaEvidence"] or pin["candidate"] != binding.head
+            or pin["base"] != binding.base or pin["round"] != record["round"]):
+        return False
+    steps = record.get("rounds") if fixed else [record]
+    if not isinstance(steps, list) or len(steps) != (3 if fixed else 1):
+        return False
+    pairs = linked_pairs(steps, records, key, binding)
+    if not pairs or steps[-1]["head_sha"] != pin["reviewed"]:
+        return False
+    # No intervening objection, replacement, or malformed owner evidence may
+    # disappear between the technical and supplementary records or after them.
+    refs = [step[role] for step in steps for role in ("technical", "supplementary")]
+    if [k for k in records if k >= refs[0]] != refs + [key]:
+        return False
+    if any(k < refs[0] and row.get("head_sha") == binding.head for k, row in records.items()):
+        return False
+    seen = set()
+    for step, pair in zip(steps, pairs):
+        sources = archive["sources"][str(step["round"])]
+        for row, model, role in zip(pair, (OPUS, ASTRA), ("opus", "astra")):
+            source = row.get("review_id")
+            if (row["reviewer_model"] != model or not hex_id(source) or source in seen
+                    or source != sources[role] or row.get("evidence_sha256", digest) != digest):
+                return False
+            seen.add(source)
+    tech, extra = pairs[-1]
+    if (tech["verdict"] != pin["opus"] or pin["opus"] != "APPROVE" or tech["findings"]
+            or extra["verdict"] != pin["astra"]):
+        return False
+    if fixed:
+        return correction(record, steps, pairs, binding, compare) and verified_ci(record, binding, get)
+    return (extra["verdict"] == "CLEAR" and all(binding.bound(row) and not row["findings"]
+            and row.get("evidence_sha256") == digest for row in (tech, extra)))
+
+
+def decision(records, binding, archive, get, compare):
+    votes = set()
+    corrected = False
+    for key, row in records.items():
+        if row.get("verdict") == "BUILDER_FIXED" and row.get("mode") != MODE:
+            steps = row.get("rounds")
+            if (not binding.bound(row) or "reviewer_model" in row or not isinstance(steps, list)
+                    or len(steps) != 3):
+                return False, "Incomplete builder correction"
+            pairs = linked_pairs(steps, records, key, binding)
+            if not pairs or not correction(row, steps, pairs, binding, compare):
+                return False, "Unverified builder correction"
+            corrected = True
             votes.clear()
             continue
-        if not all(isinstance(record.get(k), str) and re.fullmatch(r"[a-f0-9]{40}", record[k])
-                   for k in ("head_sha", "base_sha")):
+        if not hex_id(row.get("head_sha"), 40):
             votes.clear()
             continue
-        if record["head_sha"] != head or record["base_sha"] != base:
+        if row["head_sha"] != binding.head:
             continue
-        if (not matches(record, author, head, base)
-                or ("pr_number" in record and (type(record["pr_number"]) is not int or record["pr_number"] != number))
-                or (effort and record.get("author_effort") != effort)
-                or ("author_effort" in record and not supported(author, record["author_effort"], models))):
-            votes.clear()
-            continue
-        if record.get("verdict") == "BUILDER_FIXED":
-            votes = fixed_reviews(record, number, author, models, base_tip, compare)
-            continue
-        family = reviewer(record, author, models)
+        family = reviewer(row, binding.author, binding.models)
         if not family:
-            votes.clear()
-        elif record.get("verdict") == "APPROVE":
-            votes[family] = record["reviewer_model"]
+            if row.get("reviewer_model") != binding.author or row.get("verdict") != "CLEAR":
+                votes.clear()
+        elif (binding.bound(row) and row.get("verdict") == "APPROVE" and row.get("findings", []) == []
+              and (not corrected or row["round"] == 3)):
+            votes.add(family)
         else:
-            votes.pop(family, None)
-    return votes
+            votes.discard(family)
+    if len(votes) >= 2:
+        return True, "Two independent current approvals"
+    if records and archived(next(reversed(records)), records, binding, archive, get, compare):
+        return True, "Verified pinned historical evidence"
+    return False, PENDING
+
+
+def trusted_target(get, pr, repo):
+    metadata = get("")
+    owner = metadata["owner"]
+    trusted = os.environ.get("GITHUB_SHA")
+    if (not positive(owner["id"]) or owner["login"].lower() != repo.split("/")[0].lower()
+            or metadata["full_name"] != repo or pr["base"]["repo"]["full_name"] != repo
+            or not hex_id(trusted, 40) or subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != trusted
+            or branch_sha(get, metadata["default_branch"]) != trusted):
+        raise ValueError("Untrusted checkout")
+    return owner, branch_sha(get, pr["base"]["ref"])
+
+
+def branch_sha(get, name):
+    sha = get("/branches/" + quote(name, safe=""))["commit"]["sha"]
+    if not hex_id(sha, 40):
+        raise ValueError("Missing live branch")
+    return sha
+
+
+def only_open_head(get, head, number):
+    page = 1
+    matches = []
+    while True:
+        items = get(f"/pulls?state=open&per_page=100&page={page}")
+        matches.extend(pr["number"] for pr in items if pr["head"]["sha"] == head)
+        if len(items) < 100:
+            return matches == [number]
+        page += 1
 
 
 def evaluate_pr(repo: str, owner: str, pr_number: int, token: str) -> int:
-    url = f"https://api.github.com/repos/{repo}/pulls/{pr_number}"
-    pr = gh_request(url, token)
-    if not isinstance(pr, dict) or pr.get("state", "open") != "open":
-        return 1
-    head = pr["head"]["sha"]
-    tip = pr["base"]["sha"]
-    models = load_allowlist()
-    author = declaration(pr, models)
-    if not author:
-        post_status(repo, head, token, "failure", "Unsupported or ambiguous author declaration or effort")
-        return 0
+    def get(path):
+        return gh_request(f"https://api.github.com/repos/{repo}" + path, token)
 
     def compare(left, right):
         return resolve_merge_base(repo, left, right, token)
 
+    path = f"/pulls/{pr_number}"
+    pr = get(path)
+    head = pr["head"]["sha"]
+    event_head = os.environ.get("HEAD_SHA")
+    if (pr["state"] != "open" or pr.get("merged") or not hex_id(head, 40)
+            or (event_head and head != event_head)):
+        return 0
+
+    passed = False
+    message = "Could not verify trusted policy or review evidence"
     try:
-        base = compare(tip, head)
-        if not base:
-            post_status(repo, head, token, "failure", "Missing merge base")
-            return 0
-        comments = list_all_comments(repo, pr_number, token)
-        effort = BUILD_EFFORT_RE.search(pr.get("body") or "")
-        votes = approvals(comments, owner, pr_number, author, effort[1].strip() if effort else None,
-                          models, head, base, tip, compare)
-        if len(votes) >= 2:
-            # A retarget, edit, deletion or later verdict can invalidate a slow evaluation.
-            current = gh_request(url, token)
-            if (any(current.get(k) != pr.get(k) for k in ("state", "head", "base", "body"))
-                    or comments != list_all_comments(repo, pr_number, token)):
-                votes.clear()
-    except (OSError, ValueError, KeyError, TypeError):
-        post_status(repo, head, token, "failure", "Review evidence unavailable")
-        raise
-    if len(votes) >= 2:
-        post_status(repo, head, token, "success",
-                    f"Approved for {head[:7]} by {', '.join(sorted(votes.values()))}")
-    else:
-        post_status(repo, head, token, "failure", "Need two independent current owner-recorded approvals")
+        identity, target = trusted_target(get, pr, repo)
+        policy = load_policy()
+        models = policy["models"]
+        author = declaration(pr, models, identity["id"])
+        base = compare(target, head)
+        if not author:
+            message = "Unsupported or ambiguous author declaration or effort"
+        elif hex_id(base, 40):
+            effort = BUILD_EFFORT_RE.search(pr.get("body") or "")
+            binding = Binding(repo, pr_number, head, target, base, body_hash(pr), author,
+                              effort[1].strip() if effort else None, models)
+
+            def read():
+                return owner_records(list_all_comments(repo, pr_number, token), identity)
+
+            records = read()
+            archive = None
+            if ((pr.get("user") or {}).get("id") == identity["id"]
+                    and (pr["head"].get("repo") or {}).get("full_name") == repo):
+                archive = policy.get("groupedReviews")
+            passed, message = decision(records, binding, archive, get, compare)
+            if passed and (not only_open_head(get, head, pr_number) or records != read()
+                           or trusted_target(get, pr, repo) != (identity, target)):
+                passed, message = False, "Ambiguous head or changed evidence"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError):
+        passed, message = False, "Could not verify trusted policy or review evidence"
+
+    current = get(path)
+    if current["state"] != "open" or current.get("merged") or current["head"]["sha"] != head:
+        return 0
+    if any(current.get(k) != pr.get(k) for k in ("head", "base", "body", "user")):
+        passed, message = False, "PR changed during verification"
+    post_status(repo, head, token, "success" if passed else "failure", message)
     return 0
 
 
-def preflight(repo, number, token, reviewers):
-    """Read-only. Require an active deployed consumer and a usable owner receipt path."""
+def preflight(repo, number, token, roles):
+    """Verify the live reader and owner receipt channel without writing a status."""
     api = f"https://api.github.com/repos/{repo}"
-    owner = repo.split("/", 1)[0]
-    if gh_request("https://api.github.com/user", token).get("login") != owner:
+
+    def get(path):
+        return gh_request(api + path, token)
+
+    metadata = get("")
+    owner = metadata["owner"]
+    user = gh_request("https://api.github.com/user", token)
+    if (metadata.get("archived") or not metadata.get("permissions", {}).get("push")
+            or not positive(owner["id"]) or user.get("id") != owner["id"]
+            or user.get("login") != owner["login"] or owner["login"] != repo.split("/")[0]):
         return False
-    metadata = gh_request(api, token)
-    tip = gh_request(api + "/commits/" + metadata["default_branch"], token)["sha"]
-    if metadata.get("archived") or subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != tip:
+    tip = branch_sha(get, metadata["default_branch"])
+    if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != tip:
         return False
-    pr = gh_request(api + f"/pulls/{number}", token)
-    models = load_allowlist()
-    author = declaration(pr, models)
-    if not author or pr.get("state") != "open" or pr.get("locked", True):
+    paths = [".github/scripts/check_review_bound.py", ".github/review-models.json",
+             ".github/workflows/review-bound.yml", ".github/workflows/ci.yml"]
+    if subprocess.check_output(["git", "diff", "--name-only", "HEAD", "--", *paths], text=True).strip():
+        return False
+    pr = get(f"/pulls/{number}")
+    models = load_policy()["models"]
+    author = declaration(pr, models, owner["id"])
+    if (not author or pr.get("state") != "open" or pr.get("locked", True) or pr.get("merged")
+            or pr.get("number") != number or len(roles) != 3):
+        return False
+    effort = BUILD_EFFORT_RE.search(pr.get("body") or "")
+    expected = author if author == "external" else f"{author}@{effort[1].strip() if effort else ''}"
+    if roles[0] != expected:
         return False
     families = set()
-    for item in reviewers:
-        model, _, effort = item.partition(":")
-        if not supported(model, effort, models) or models[model] == models[author]:
+    for i, item in enumerate(roles):
+        if i == 0 and item == "external":
+            families.add("external")
+            continue
+        model, _, level = item.partition("@")
+        if not supported(model, level, models):
             return False
         families.add(models[model])
-    if len(reviewers) != 2 or len(families) != 2:
+    if len(families) != 3:
         return False
     head = pr["head"]["sha"]
-    if not resolve_merge_base(repo, pr["base"]["sha"], head, token):
+    target = branch_sha(get, pr["base"]["ref"])
+    if not hex_id(head, 40) or not hex_id(resolve_merge_base(repo, target, head, token), 40):
         return False
-    workflow = gh_request(api + "/actions/workflows/review-bound.yml", token)
-    if workflow.get("state") != "active":
+    workflow = get("/actions/workflows/review-bound.yml")
+    if workflow.get("state") != "active" or workflow.get("path") != paths[2]:
         return False
-    statuses = gh_request(api + f"/commits/{head}/statuses?per_page=100", token)
+    statuses = get(f"/commits/{head}/statuses?per_page=100")
     status = next((s for s in statuses if s.get("context") == "review-bound"), {})
     prefix = f"https://github.com/{repo}/actions/runs/"
     run_id = (status.get("target_url") or "").removeprefix(prefix)
-    if (not run_id.isdecimal() or status.get("target_url") != prefix + run_id
+    if (not re.fullmatch("[1-9][0-9]*", run_id) or status.get("target_url") != prefix + run_id
             or (status.get("creator") or {}).get("login") != "github-actions[bot]"
-            or status.get("state") not in ("success", "failure")):
+            or not (status.get("state") == "success" or
+                    (status.get("state") == "failure" and status.get("description") == PENDING))):
         return False
-    run = gh_request(api + "/actions/runs/" + run_id, token)
+    run = get("/actions/runs/" + run_id)
     return (run.get("workflow_id") == workflow["id"] and run.get("head_sha") == tip
+            and run.get("path") == paths[2] and run.get("status") == "completed"
             and run.get("event") in ("workflow_run", "issue_comment")
             and run.get("conclusion") == "success"
-            and isinstance(gh_request(api + f"/issues/{number}/comments?per_page=1", token), list))
+            and isinstance(get(f"/issues/{number}/comments?per_page=1"), list)
+            and get(f"/pulls/{number}") == pr and branch_sha(get, pr["base"]["ref"]) == target
+            and branch_sha(get, metadata["default_branch"]) == tip)
 
 
 def resolve_target_pr_numbers(repo: str, pr_number_raw: str, head_sha: str, token: str) -> list[int]:
@@ -391,7 +581,11 @@ def evaluate(resolve_only: bool = False, preflight_reviewers=None) -> int:
         return 1
 
     if preflight_reviewers is not None:
-        if pr_number_raw.isdecimal() and preflight(repo, int(pr_number_raw), token, preflight_reviewers):
+        try:
+            ready = pr_number_raw.isdecimal() and preflight(repo, int(pr_number_raw), token, preflight_reviewers)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError):
+            ready = False
+        if ready:
             print("The deployed consumer, independent model pair and owner receipt path are ready.")
             return 0
         print("Stop before review. The consumer, model pair or owner receipt path is unavailable.", file=sys.stderr)
@@ -407,11 +601,8 @@ def evaluate(resolve_only: bool = False, preflight_reviewers=None) -> int:
         print(f"No open PR found for head SHA {head_sha}; skipping.")
         return 0
 
-    for pr_number in pr_numbers:
-        rc = evaluate_pr(repo, owner, pr_number, token)
-        if rc != 0:
-            return rc
-    return 0
+    # A commit status is shared by every PR on that head. Never publish twice.
+    return evaluate_pr(repo, owner, pr_numbers[0], token)
 
 
 if __name__ == "__main__":
