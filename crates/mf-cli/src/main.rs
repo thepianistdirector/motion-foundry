@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //! Read-only project checks. Machine-readable results go to stdout even on error.
+use mf_cli::{inspect_cut, CutError};
 use mf_project::{MediaStatus, Project, ProjectError};
 use serde_json::{json, Value};
 use std::{
@@ -11,7 +12,7 @@ use std::{
 };
 
 const USAGE: &str =
-    "mf validate [--json] [--check-media] <project.json>\nmf inspect [--json] <project.json>";
+    "mf validate [--json] [--check-media] <project.json>\nmf inspect [--json] [--cut LEFT RIGHT] <project.json>";
 
 fn diagnostic(code: &str, path: &str, message: &str) -> Value {
     json!({"code":code,"path":path,"message":message})
@@ -80,8 +81,14 @@ fn execute(args: &[OsString]) -> Result<Value, Vec<Value>> {
     let mut media = false;
     let mut path = None;
     let mut flags = true;
-    for arg in &args[1..] {
+    let mut cut = None;
+    let mut iter = args[1..].iter();
+    while let Some(arg) = iter.next() {
         match arg.to_str().filter(|_| flags) {
+            Some("--cut") if inspect && cut.is_none() => {
+                let mut id = || iter.next().and_then(|s| s.to_str()).ok_or_else(usage);
+                cut = Some((id()?, id()?));
+            }
             Some("--") => flags = false,
             Some("--json") => (),
             Some("--check-media") if !inspect => media = true,
@@ -90,7 +97,28 @@ fn execute(args: &[OsString]) -> Result<Value, Vec<Value>> {
             _ => return Err(usage()),
         }
     }
-    check(path.ok_or_else(usage)?, inspect, media)
+    let path = path.ok_or_else(usage)?;
+    if let Some((left, right)) = cut {
+        // A failed selection must not echo private project fields either.
+        return Project::load_from_path(path)
+            .map_err(|_| CutError::InvalidProject)
+            .and_then(|project| inspect_cut(&project, left, right))
+            .map_err(|error| {
+                vec![match error {
+                    CutError::InvalidProject => diagnostic(
+                        "invalid_project",
+                        "$",
+                        "Run mf validate locally before sharing this cut.",
+                    ),
+                    CutError::NotAdjacent => diagnostic(
+                        "invalid_cut",
+                        "$",
+                        "Choose adjacent clips on one video track in playback order.",
+                    ),
+                }]
+            });
+    }
+    check(path, inspect, media)
 }
 
 fn run(mut out: impl Write) -> io::Result<ExitCode> {
@@ -107,6 +135,41 @@ fn run(mut out: impl Write) -> io::Result<ExitCode> {
     let success = result.is_ok();
     match result {
         Ok(value) if machine => writeln!(out, "{value}")?,
+        Ok(value) if value["format"] == "mf.cut.v1" => {
+            let cut = value["cut_ticks"].as_u64().unwrap();
+            let step = value["ticks_per_frame"].as_u64().unwrap();
+            writeln!(out, "# Cut review · mf.cut.v1\n")?;
+            if cut.is_multiple_of(step) {
+                writeln!(out, "Frame {} · {cut} ticks", cut / step)?;
+            } else {
+                writeln!(
+                    out,
+                    "Between frames {} and {} · {cut} ticks",
+                    cut / step,
+                    cut / step + 1
+                )?;
+            }
+            writeln!(out,"\n{}/{} fps · {} ticks per second · {step} ticks per frame · {} transition ticks\n",
+                value["frame_rate"]["num"],value["frame_rate"]["den"],value["ticks_per_second"],value["transition_ticks"])?;
+            writeln!(
+                out,
+                "| Shot | Timeline start | Source in | Source out (exclusive) | Source length |"
+            )?;
+            writeln!(out, "| --- | ---: | ---: | ---: | ---: |")?;
+            for (label, shot) in [
+                ("Outgoing", &value["outgoing"]),
+                ("Incoming", &value["incoming"]),
+            ] {
+                writeln!(
+                    out,
+                    "| {label} | {} | {} | {} | {} |",
+                    shot["start_ticks"],
+                    shot["source_in_ticks"],
+                    shot["source_out_ticks"],
+                    shot["source_duration_ticks"]
+                )?;
+            }
+        }
         Ok(value) if value["valid"] == true => writeln!(out, "valid")?,
         Ok(value) => {
             for (key, v) in value.as_object().unwrap() {

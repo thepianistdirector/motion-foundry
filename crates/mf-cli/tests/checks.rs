@@ -124,3 +124,73 @@ fn rejects_bad_projects_and_unknown_options() {
         run(&p, &args, false);
     }
 }
+
+#[test]
+fn a_cut_report_shares_only_the_two_selected_timing_ranges() {
+    let p = fixture("one-minute-story.valid.json");
+    let v = report(
+        &p,
+        &["inspect", "--json", "--cut", "clip-1", "clip-2"],
+        true,
+    );
+    assert_eq!(
+        v,
+        json!({
+            "format":"mf.cut.v1", "cut_ticks":1800000,"ticks_per_second":60000,
+            "frame_rate":{"num":30,"den":1},"ticks_per_frame":2000,
+            "outgoing":{"start_ticks":0,"source_in_ticks":0,"source_out_ticks":1800000,"source_duration_ticks":2100000},
+            "incoming":{"start_ticks":1800000,"source_in_ticks":120000,"source_out_ticks":1920000,"source_duration_ticks":2100000},
+            "transition_ticks":60000
+        })
+    );
+    let text = run(&p, &["inspect", "--cut", "clip-1", "clip-2"], true);
+    assert!(text.starts_with("# Cut review"));
+    assert!(text.contains("Frame 900"));
+    assert!(text.contains("1800000"));
+    assert!(text.contains("| Outgoing | 0 | 0 | 1800000 | 2100000 |"));
+    for private in [
+        "video-1",
+        "clip-1",
+        "vid-intro",
+        "mp4",
+        "music",
+        "Motion Foundry",
+    ] {
+        assert!(!text.contains(private));
+    }
+}
+
+#[test]
+fn refuse_non_cuts_and_never_echo_project_content_in_a_failed_cut_report() {
+    for (a, b) in [
+        ("clip-2", "clip-1"),
+        ("clip-1", "music-1"),
+        ("private", "clip-2"),
+        ("clip-1", "clip-1"),
+    ] {
+        let v = report(
+            &fixture("one-minute-story.valid.json"),
+            &["inspect", "--json", "--cut", a, b],
+            false,
+        );
+        assert_eq!(v["diagnostics"][0]["code"], "invalid_cut");
+        assert!(!v.to_string().contains(a));
+    }
+    let v = report(
+        &fixture("unknown-asset.semantic-invalid.json"),
+        &["inspect", "--json", "--cut", "clip-1", "clip-2"],
+        false,
+    );
+    assert_eq!(v["diagnostics"][0]["code"], "invalid_project");
+    assert!(!v.to_string().contains("clip-1"));
+    let p = fixture("one-minute-story.valid.json");
+    run(&p, &["inspect", "--cut", "clip-1"], false);
+    run(&p, &["validate", "--cut", "clip-1", "clip-2"], false);
+    run(
+        &p,
+        &[
+            "inspect", "--cut", "clip-1", "clip-2", "--cut", "clip-1", "clip-2",
+        ],
+        false,
+    );
+}
