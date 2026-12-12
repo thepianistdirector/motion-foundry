@@ -9,42 +9,42 @@
     {
       "id": "W1",
       "name": "Wave 1 · Dec 8–21: read media and check projects",
-      "outcome": "Index local clips and sound. Remove two test inputs, report both paths and restore them. Check a motion curve and an undoable trim. Share only the selected cut timing with an assistant.",
+      "outcome": "Media files are read safely and exactly, every format feature has an example and a reference, and CI tests against real video and audio. The first publication also covers validation and inspection, reversible timeline edits and scalar motion curves.",
       "window": "8-21 December 2026",
       "demo": "Find the beat and inspect the source"
     },
     {
       "id": "W2",
       "name": "Wave 2 · Dec 22–Jan 4: build a video from the terminal",
-      "outcome": "Import two shots, ripple a trim and check the linked audio. Compare a suggested cut at frame 59 with a manual cut at 60. Add a caption, lower the bed and relink a moved source.",
+      "outcome": "A person or an AI agent can start a project, import media, arrange clips, and add titles, crossfades and sound levels with mf commands, always getting a valid project back.",
       "window": "22 December 2026 - 4 January 2027",
       "demo": "Cut without losing sync"
     },
     {
       "id": "W3",
       "name": "Wave 3 · Jan 5–18: safe edits, an exact render plan and a plugin sandbox",
-      "outcome": "Dry-run competing suggestions, edit by hand while they run and reject the stale result. Accept one fresh diff, undo it and compare saved bytes. Inspect the plan and reject a plugin requesting file access.",
+      "outcome": "Every edit can be previewed, batched and undone; every project compiles into one exact render plan you can read; and plugins run in a sandbox proven against hostile code.",
       "window": "5-18 January 2027",
       "demo": "Compare three editable cuts"
     },
     {
       "id": "W4",
       "name": "Wave 4 · Jan 19–Feb 1: animated titles and exact picture export",
-      "outcome": "Inspect two title packs, sample opacity on both sides of the beat and compare the crossfade boundaries. Cancel a picture job and check for a partial file.",
+      "outcome": "Two animated title styles ship as checked plugins, title settings animate along curves, and the render plan becomes an exact FFmpeg picture export that can be cancelled cleanly.",
       "window": "19 January - 1 February 2027",
       "demo": "Animate a title over the beat"
     },
     {
       "id": "W5",
       "name": "Wave 5 · Feb 2–15: render a playable MP4",
-      "outcome": "Play the MP4 and inspect all 120 frames for dropped, repeated or misplaced shots and captions. Measure the beat on both channels. Compare a lossless excerpt against the full plan.",
+      "outcome": "mf render turns a project into a checked MP4 with cuts, crossfades, animated titles and the exact sound mix, with partial renders, presets and snapshot frames for fast review.",
       "window": "2-15 February 2027",
       "demo": "Decode the short"
     },
     {
       "id": "W6",
       "name": "Wave 6 · Feb 16–Mar 1: proven in CI and ready to try",
-      "outcome": "Interrupt a save, reopen and compare the chosen performance, timing and mix. Rebuild four stories in CI, check a variable-rate flash and beep, verify package checksums and inspect the edit in a read-only desktop window.",
+      "outcome": "CI renders four stories repeatably on every change, broken renders and screen recordings are handled, test builds can be downloaded, and a tutorial gets newcomers to a first video. A read-only desktop window opens projects.",
       "window": "16 February - 1 March 2027",
       "demo": "Recover the approved cut"
     }
@@ -379,7 +379,8 @@
       "status": "open",
       "tanduna_task_id": "tsk_0ed9fef85248f43a204739e9f2a54e69",
       "first_test": "Compare the read-only story summary to inspect JSON and focus the second clip using only arrow keys.",
-      "excludes": "Mutations, media playback and privileged WebView APIs"
+      "excludes": "Mutations, media playback and privileged WebView APIs",
+      "review_note": "Return the same aggregate summary as mf inspect --json. For keyboard navigation, include a separate ordered clip list from the same Rust load in the IPC response. Compare two edits with equal counts and different boundaries."
     },
     {
       "id": "MF-Q11",
@@ -2327,7 +2328,8 @@
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/74",
       "first_test": "Place a cut at f375 and at 12.5s in separate 30 fps edits. Compare the resulting ticks.",
       "excludes": "New timeline math, transitions and undo history",
-      "review_example": "Compare an offered frame with the frame chosen by hand. The same edit in ticks must land at the identical position."
+      "review_example": "Compare an offered frame with the frame chosen by hand. The same edit in ticks must land at the identical position.",
+      "review_note": "Keep the CLI move restriction. A video asset can supply audio in the library. Isolate the media-kind failure by placing an audio-only asset in an empty range on a video track."
     },
     {
       "id": "MF-Q65",
@@ -2376,7 +2378,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/75",
       "first_test": "Try fades longer than the clip and assert a diagnostic with both lengths and no write.",
-      "excludes": "Mixing samples or rasterizing titles"
+      "excludes": "Mixing samples or rasterizing titles",
+      "review_note": "Proposed CLI clarification for review. Pass --text explicitly to set titles[].text separately from --param entries. Rebuild the sample and compare both fields. Only clips support fades in v1. The master supports gain and mute."
     },
     {
       "id": "MF-Q66",
@@ -2436,7 +2439,8 @@
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/76",
       "first_test": "Fail the second operation of a batch and compare the project and history before and after.",
       "excludes": "Reimplementing the timeline engine or adding edit types",
-      "review_example": "Dry-run the proposed edit, then a manual correction. Undo the correction and compare the original project bytes. Revision checks belong to the caller until separately approved."
+      "review_example": "Dry-run the proposed edit, then a manual correction. Undo the correction and compare the original project bytes. Revision checks belong to the caller until separately approved.",
+      "review_note": "Diff the original JSON value against the canonical result so the patch applies to the file that was read. Preserve the exact input and saved bytes for history. The optional-nulls fixture loses explicit nulls on canonical save. Check undo and redo against the corresponding byte snapshots. Callers must reject outdated suggestions before writing."
     },
     {
       "id": "MF-Q67",
@@ -2553,7 +2557,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/72",
       "first_test": "Break a documented source range. Make the example test identify its field and the matching diagnostic.",
-      "excludes": "Schema changes and new validation rules"
+      "excludes": "Schema changes and new validation rules",
+      "review_note": "Blocked on a published criterion. The v1 master only supports volume and mute. A valid master fade-out cannot pass the frozen schema. Seek approval for a clip fade-out with a master gain setting instead. Keep the six-fixture minimum and both validation checks."
     },
     {
       "id": "MF-Q69",
@@ -2610,7 +2615,8 @@
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/78",
       "first_test": "Check the story at frames 884, 885, 914 and 915 and compare a second compilation byte for byte.",
       "excludes": "Audio mixing and encoder arguments",
-      "review_example": "Trace source frames on either side of a transition back to their exact ranges after reopening."
+      "review_example": "Trace source frames on either side of a transition back to their exact ranges after reopening.",
+      "review_note": "Both sources cover all 60,000 transition ticks. At 30 fps the blend spans frames 885 through 914. Read outgoing [1770000, 1830000) and incoming [90000, 150000). The two 30000-tick halves describe handle requirements on either side of the edit."
     },
     {
       "id": "MF-Q70",
@@ -2779,7 +2785,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/81",
       "first_test": "Render the first, middle and last frame of both styles in one run. Compare their independent hashes.",
-      "excludes": "Host changes and export integration"
+      "excludes": "Host changes and export integration",
+      "review_note": "The published path list includes the root Cargo.lock. Leave it unchanged as required by the pack instructions. Check the diff after building the independent workspaces."
     },
     {
       "id": "MF-Q73",
@@ -3009,7 +3016,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/85",
       "first_test": "Compare the frames adjacent to a cut in a lossless range with the same full render.",
-      "excludes": "New encoder backends and timeline mutations"
+      "excludes": "New encoder backends and timeline mutations",
+      "review_note": "Keep the listed CLI command. When the export crate exists, also run cargo test -p mf-export to exercise its range renderer."
     },
     {
       "id": "MF-Q77",

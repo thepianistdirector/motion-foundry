@@ -4,7 +4,7 @@ Start with the [working example](docs/first-cut.md) and the [six delivery window
 
 1. Look up the ID in [quests.json](tanduna/quests.json). Choose an open entry. Follow `superseded_by` for older IDs. For moved entries match the current Tanduna task ID in the [quarter plan](tanduna/quarter-plan.json).
 2. Read the [Tanduna project](https://tanduna.com/projects/motion-foundry), issue and latest comments. Check all prerequisites against merged code. Respect existing claims. Claim the issue with a comment before coding. Pause on conflicts.
-3. Start a branch from current main. Turn `first_test` into a failing check. Stay within `scope_paths`, `excludes`, the line budget and the published constraints. Follow every acceptance criterion and run `test_command` from the root. A future crate's command works only after the crate exists.
+3. Start a branch from current main. Write a failing test first. The suggested `first_test` and `excludes` are review notes. The published scope, `scope_paths`, instructions and budget apply. Flag conflicts before starting. Follow every acceptance criterion and run `test_command` from the root. A future crate's command works only after the crate exists.
 4. Open one draft PR per outcome. Include the ID, the failing case, exact results and remaining limits. Follow [AGENTS.md](AGENTS.md), the [agent guide](AGENT-WORK.md) and [contribution skill](skills/motion-foundry-contribution/SKILL.md). Keep the actual author model in the PR. Merging requires passing CI and two independent cross-family approvals bound to the current revision.
 
 ## Run the baseline checks

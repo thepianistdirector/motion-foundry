@@ -42,22 +42,23 @@ This is an acceptance example for the [roadmap](../ROADMAP.md). The library alon
 
 ## Compare two cuts
 
-These exercises run on separate drafts from the same baseline. Use a fresh directory for each worktree. The sample has no bundled footage. You can inspect its edit decisions and keep editable JSON without rendering anything.
+These experiments run on two separate draft branches. The baseline on main does not include either command. Record the fetched revision with each result. Use a fresh directory for each worktree. The sample has no bundled footage. You can inspect its edit decisions and keep editable JSON without rendering anything.
 
 ### Keep the human edit
 
-From the root of a clean clone, check out the [timeline example](https://github.com/thepianistdirector/motion-foundry/pull/89) at the tested revision.
+From the root of a clean clone, check out the [timeline example](https://github.com/thepianistdirector/motion-foundry/pull/89) at its current draft head.
 
 ```bash
 git fetch origin refs/pull/89/head
-git worktree add --detach ../mf-audition 09b3fa1a548b36947f6fbc4b2108abc5525483e2
+git rev-parse FETCH_HEAD
+git worktree add --detach ../mf-audition FETCH_HEAD
 cd ../mf-audition
 printf 'offer 899\noffer 901\nroll 902\nkeep 1\nshow\n' | cargo run --quiet --locked -p mf-timeline --example audition -- fixtures/projects/one-minute-story.valid.json clip-1 clip-2
 ```
 
 A roll extends one shot and shortens its neighbour by the same amount. Here the editor tries two suggestions, then makes a manual cut at frame 902. Accepting the first offer must fail as stale. The edited project on stdout should place the second clip at tick 1,804,000. The music and total duration stay fixed. The original file is unchanged.
 
-Try the example interactively without the pipe. Enter `offer 899`, `keep 1`, `undo`, then `show` on separate lines. Expect the original JSON. The example holds suggestions and undo history in memory. These typed offers simulate an assistant. No model runs.
+Try the example interactively without the pipe. Enter `offer 899`, `keep 1`, `undo`, then `show` on separate lines. Expect the original JSON. Keep at most 32 pending offers. After a change, ask for a fresh offer. Old numbers are never reused. Undo history keeps full projects in memory until the session ends. These typed offers simulate an assistant. No model runs.
 
 ### Share only the selected timing
 
@@ -65,7 +66,8 @@ From the original clone, use the [inspection draft](https://github.com/thepianis
 
 ```bash
 git fetch origin refs/pull/90/head
-git worktree add --detach ../mf-inspection de5e95976fe294a3a81fa4128152dcab522c2ac6
+git rev-parse FETCH_HEAD
+git worktree add --detach ../mf-inspection FETCH_HEAD
 cd ../mf-inspection
 cargo run --quiet --locked -p mf-cli -- inspect --cut clip-1 clip-2 fixtures/projects/one-minute-story.valid.json
 cargo run --quiet --locked -p mf-cli -- inspect --json --cut clip-1 clip-2 fixtures/projects/one-minute-story.valid.json

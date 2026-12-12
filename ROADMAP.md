@@ -4,7 +4,18 @@ Our ambition is to build the world's best open AI-native professional video edit
 
 **Proposed targets from adoption.** The dates and identifiers below preserve the published quarter. This proposal adds demonstrations across existing briefs. The [merged baseline](PROGRESS.md) remains a Rust project library. The [four-second test](docs/first-cut.md) isolates timing. The [one-minute project](fixtures/projects/one-minute-story.valid.json) adds animation, mixing and transitions.
 
+## Approved direction
+
+The owner recorded the following decisions in [AGENTS.md](AGENTS.md#ratified-project-direction) on 8 December 2026.
+
+- **12-month north star:** Become the open-source, local-first video, motion-graphics, and audio studio pairing a native desktop app (`Tauri 2 + Rust + React/TypeScript + FFmpeg`) with a first-class headless CLI engine (`mf`) over one inspectable, git-native JSON/render-graph contract so engineering teams, AI agents, and creators share the exact same projects seamlessly `(owner: 2026-12-08-motion-foundry-motion-foundry-north-star-5bfbdc, 2026-12-08-motion-foundry-motion-foundry-ambition-direct-20d44a)`.
+- **Primary users & contributors:** Engineering teams and AI agents automating product demos and release videos from code with an inspectable format, plus open-source Rust, TypeScript, graphics, and media contributors `(owner: 2026-12-08-motion-foundry-motion-foundry-audience-7ff0fd)`.
+- **v0.1 release proof (Q2 M4 gate after Q1 headless preview):** End-to-end 1-minute story — import 2 video clips + audio, arrange/trim on timeline, synchronized preview, 1 animated title + 1 crossfade + audio volume/fade controls, export playable MP4 matching preview, and reopen/recover cleanly `(owner: 2026-12-08-motion-foundry-motion-foundry-first-release-9dbbf4)`.
+- **Year-1 scope boundaries:** Exclude cloud backends, user accounts, live multiplayer collaboration, and paid AI video/audio generation APIs; **enable sandboxed WebAssembly/JS plugins from day one** with strict capability isolation (zero direct filesystem, network, or process authority) `(owner: 2026-12-08-motion-foundry-motion-foundry-out-of-scope-9e7218)`.
+
 ## The destination
+
+These longer-term proposals do not change the approved year-one scope.
 
 **By 2036, finish a feature in the same open editor a beginner uses for a first short.** Audition several AI cuts of hours of footage while an editor continues working. Preserve the chosen performance through grading, compositing, mixing and final delivery. Reproduce an independently judged feature workflow without AI. Compare quality and editor preference against professional alternatives.
 
@@ -16,11 +27,11 @@ Our ambition is to build the world's best open AI-native professional video edit
 
 Six intervals run from 8 December 2026 through 1 March 2027. [Tanduna](https://tanduna.com/projects/motion-foundry) shows eight wave groups across three publications. Two groups share W1 and two share W6. We group by date here and keep every [publication and task ID](tanduna/quarter-plan.json).
 
-The following demos guide sequencing. Published quest paths, dependencies, budgets and acceptance checks stay in force. Additional work such as ripple editing and AI inference needs its own reviewed brief. Optional review examples in the JSON are exercises, never extra merge gates.
+The following demos guide sequencing. Published quest paths, dependencies, budgets and acceptance checks stay in force. Ripple trims, linked sound, caption tools, automatic recovery and AI inference need separate review. The caller checks the revision before accepting a suggestion. Q66 covers dry runs, batches and history. Optional review examples in the JSON are exercises, never extra merge gates.
 
 ### W1 · Find the beat and inspect the source
 
-8-21 December 2026 · Index local clips and sound. Remove two test inputs, report both paths and restore them. Check a motion curve and an undoable trim. Share only the selected cut timing with an assistant.
+8-21 December 2026 · Validate the one-minute story. Probe the media, report two missing sources, restore them, undo a trim and sample gain at a known tick. Check the format reference and the media tests in CI.
 
 - [MF-Q04](https://github.com/thepianistdirector/motion-foundry/issues/6) Check any project from the terminal with mf validate and mf inspect
 - [MF-Q05](https://github.com/thepianistdirector/motion-foundry/issues/7) Edit timelines exactly, with undo and redo, in the mf-timeline engine
@@ -31,7 +42,7 @@ The following demos guide sequencing. Published quest paths, dependencies, budge
 
 ### W2 · Cut without losing sync
 
-22 December 2026 - 4 January 2027 · Import two shots, ripple a trim and check the linked audio. Compare a suggested cut at frame 59 with a manual cut at 60. Add a caption, lower the bed and relink a moved source.
+22 December 2026 - 4 January 2027 · Import and arrange two shots. Trim at a beat, add a title and a crossfade, lower the music and relink a moved source. Check the saved project.
 
 - [MF-Q62](https://github.com/thepianistdirector/motion-foundry/issues/73) Start a project, import media and reconnect moved files from the terminal · after Q61, Q04
 - [MF-Q64](https://github.com/thepianistdirector/motion-foundry/issues/74) Arrange clips from the terminal: place, trim, split, move and delete, with snapping and human time formats · after Q62, Q04, Q05
@@ -39,7 +50,7 @@ The following demos guide sequencing. Published quest paths, dependencies, budge
 
 ### W3 · Compare three editable cuts
 
-5-18 January 2027 · Dry-run competing suggestions, edit by hand while they run and reject the stale result. Accept one fresh diff, undo it and compare saved bytes. Inspect the plan and reject a plugin requesting file access.
+5-18 January 2027 · Compare dry runs of three candidate batches. Apply one, undo it and compare the original bytes. Inspect the render plan and reject an unauthorized plugin operation.
 
 - [MF-Q66](https://github.com/thepianistdirector/motion-foundry/issues/76) Make edits safe for people and agents: dry runs, all-or-nothing batches, undo and redo · after Q64, Q65, Q04
 - [MF-Q67](https://github.com/thepianistdirector/motion-foundry/issues/77) See the timeline and the render plan as text with mf inspect --timeline and mf graph · after Q64, Q69, Q04
@@ -57,7 +68,7 @@ The following demos guide sequencing. Published quest paths, dependencies, budge
 
 ### W5 · Decode the short
 
-2-15 February 2027 · Play the MP4 and inspect all 120 frames for dropped, repeated or misplaced shots and captions. Measure the beat on both channels. Compare a lossless excerpt against the full plan.
+2-15 February 2027 · Decode a four-second MP4. Compare all 120 frames with the plan, check the title at frame 60 and locate the cue at sample 96,000 on both 48 kHz channels. Compare a lossless excerpt with the full render.
 
 - [MF-Q38](https://github.com/thepianistdirector/motion-foundry/issues/44) Draw plugin titles into the rendered video · after Q72, Q69, Q75, Q53
 - [MF-Q74](https://github.com/thepianistdirector/motion-foundry/issues/83) Hear the exact mix in every export: volume, mutes and fades from plan to file · after Q67, Q69, Q73, Q04
@@ -66,7 +77,7 @@ The following demos guide sequencing. Published quest paths, dependencies, budge
 
 ### W6 · Recover the approved cut
 
-16 February - 1 March 2027 · Interrupt a save, reopen and compare the chosen performance, timing and mix. Rebuild four stories in CI, check a variable-rate flash and beep, verify package checksums and inspect the edit in a read-only desktop window.
+16 February - 1 March 2027 · Render four stories in CI. Run lint, check a variable-rate recording, verify package checksums and follow the first-video guide. Open a project in the read-only desktop viewer.
 
 - [MF-Q10](https://github.com/thepianistdirector/motion-foundry/issues/12) Open a project in a first desktop window (read-only) · after Q04
 - [MF-Q41](https://github.com/thepianistdirector/motion-foundry/issues/47) Catch broken renders automatically with mf lint · after Q75, Q04
@@ -81,9 +92,22 @@ Use the [full briefs](tanduna/quests.json) for tests, exclusions, allowed paths,
 
 M1 covers the portable contract (MF-01, merged Q01–03). M2 adds editing and the first plugin host (MF-02 and MF-04). M3 adds the headless export (MF-05). M4 brings the desktop and synchronized preview (MF-03 and MF-06), followed by M5 motion and audio, M6 GPU preview and QA, M7 recording tracks and SDK, M8 multi-format delivery and M9 signed packages.
 
+### Points to resolve before implementation
+
+The `review_note` entries in [the queue](tanduna/quests.json) explain these differences. They do not amend published gates.
+
+- **MF-Q10** · Return the same aggregate summary as mf inspect --json. For keyboard navigation, include a separate ordered clip list from the same Rust load in the IPC response. Compare two edits with equal counts and different boundaries.
+- **MF-Q64** · Keep the CLI move restriction. A video asset can supply audio in the library. Isolate the media-kind failure by placing an audio-only asset in an empty range on a video track.
+- **MF-Q65** · Proposed CLI clarification for review. Pass --text explicitly to set titles[].text separately from --param entries. Rebuild the sample and compare both fields. Only clips support fades in v1. The master supports gain and mute.
+- **MF-Q66** · Diff the original JSON value against the canonical result so the patch applies to the file that was read. Preserve the exact input and saved bytes for history. The optional-nulls fixture loses explicit nulls on canonical save. Check undo and redo against the corresponding byte snapshots. Callers must reject outdated suggestions before writing.
+- **MF-Q68** · Blocked on a published criterion. The v1 master only supports volume and mute. A valid master fade-out cannot pass the frozen schema. Seek approval for a clip fade-out with a master gain setting instead. Keep the six-fixture minimum and both validation checks.
+- **MF-Q69** · Both sources cover all 60,000 transition ticks. At 30 fps the blend spans frames 885 through 914. Read outgoing [1770000, 1830000) and incoming [90000, 150000). The two 30000-tick halves describe handle requirements on either side of the edit.
+- **MF-Q72** · The published path list includes the root Cargo.lock. Leave it unchanged as required by the pack instructions. Check the diff after building the independent workspaces.
+- **MF-Q76** · Keep the listed CLI command. When the export crate exists, also run cargo test -p mf-export to exercise its range renderer.
+
 ## How an assistant fits the edit
 
-Use one local Rust model and one render plan. Give the desktop, embedded assistant, CLI, callable library, API and MCP adapters the same operations. A proposal is data. Only a human-approved write can change the project.
+These proposed operations describe future behavior. Use one local Rust model and one render plan. Give the desktop, embedded assistant, CLI, callable library, API and MCP adapters the same operations. A proposal is data. Only a human-approved write can change the project.
 
 1. `media.index` resolves approved local media and proxies. Pin the project revision and source identities. Share only selected ranges. Protect a performance and its sync sound.
 2. `cut.propose` offers several editable alternatives. Let the editor keep working. A suggestion can be wrong even if its timing is valid.
@@ -98,7 +122,7 @@ Default to on-device analysis. Each client keeps its own permitted sign-in. An e
 
 ### Q1 · Dec 2026–Feb 2027 · One timeline from a manual trim to a checked MP4
 
-Build the one-minute story headlessly. Target fast local preview from the same edit model in the CLI and a read-only desktop prototype. Prove a wrong suggestion cannot replace a human cut.
+Build the one-minute story through the CLI. Check an actual four-second export first. Open the story in a read-only desktop viewer.
 
 ### Q2 · Mar–May 2027 · Finish the story on desktop
 

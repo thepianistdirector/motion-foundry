@@ -29,7 +29,7 @@
       "label": "12 months",
       "summary": "Take one film from first assembly through three delivery formats.",
       "goals": [
-        "Build the one-minute story headlessly. Target fast local preview from the same edit model in the CLI and a read-only desktop prototype. Prove a wrong suggestion cannot replace a human cut.",
+        "Build the one-minute story through the CLI. Check an actual four-second export first. Open the story in a read-only desktop viewer.",
         "Cut by transcript or keyboard, audition reversible AI edits and recover a one-minute project after interruption.",
         "Edit 4K originals with proxies. Switch agents midway and finish disconnected with manual controls.",
         "Run a long-form stress trial and compare the same edit in professional tools. Target v1.0 only after review of fidelity, recovery and packaging."
@@ -41,14 +41,14 @@
       "label": "Q1 · Dec 2026–Feb 2027",
       "status": "now",
       "theme": "One timeline from a manual trim to a checked MP4",
-      "summary": "Build the one-minute story headlessly. Target fast local preview from the same edit model in the CLI and a read-only desktop prototype. Prove a wrong suggestion cannot replace a human cut.",
+      "summary": "Build the one-minute story through the CLI. Check an actual four-second export first. Open the story in a read-only desktop viewer.",
       "goals": [
-        "Index local clips and sound. Remove two test inputs, report both paths and restore them. Check a motion curve and an undoable trim. Share only the selected cut timing with an assistant.",
-        "Import two shots, ripple a trim and check the linked audio. Compare a suggested cut at frame 59 with a manual cut at 60. Add a caption, lower the bed and relink a moved source.",
-        "Dry-run competing suggestions, edit by hand while they run and reject the stale result. Accept one fresh diff, undo it and compare saved bytes. Inspect the plan and reject a plugin requesting file access.",
+        "Validate the one-minute story. Probe the media, report two missing sources, restore them, undo a trim and sample gain at a known tick. Check the format reference and the media tests in CI.",
+        "Import and arrange two shots. Trim at a beat, add a title and a crossfade, lower the music and relink a moved source. Check the saved project.",
+        "Compare dry runs of three candidate batches. Apply one, undo it and compare the original bytes. Inspect the render plan and reject an unauthorized plugin operation.",
         "Inspect two title packs, sample opacity on both sides of the beat and compare the crossfade boundaries. Cancel a picture job and check for a partial file.",
-        "Play the MP4 and inspect all 120 frames for dropped, repeated or misplaced shots and captions. Measure the beat on both channels. Compare a lossless excerpt against the full plan.",
-        "Interrupt a save, reopen and compare the chosen performance, timing and mix. Rebuild four stories in CI, check a variable-rate flash and beep, verify package checksums and inspect the edit in a read-only desktop window."
+        "Decode a four-second MP4. Compare all 120 frames with the plan, check the title at frame 60 and locate the cue at sample 96,000 on both 48 kHz channels. Compare a lossless excerpt with the full render.",
+        "Render four stories in CI. Run lint, check a variable-rate recording, verify package checksums and follow the first-video guide. Open a project in the read-only desktop viewer."
       ]
     },
     {

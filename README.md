@@ -4,6 +4,8 @@
 
 Keep the actor’s pause. Try three different cuts. Change the music without losing the performance. We want a first-time storyteller and a professional team to share one editable project, from manual 4K cutting through color, compositing, sound and delivery. AI suggestions should be optional, visible on the timeline and easy to reject.
 
+The [approved first year](AGENTS.md#ratified-project-direction) starts with a local studio for engineering teams, creators and agents making demos from code. The desktop and headless CLI will share one inspectable JSON project and render graph. The professional editor is the longer-term aim.
+
 **On main today** you can validate, save and reopen a sample edit with Rust. The desktop editor, AI assistant and production exporter are planned. See [what has landed](PROGRESS.md).
 
 **In review** you can [audition two cuts and reject a stale suggestion](docs/first-cut.md#compare-two-cuts) or share timing for just one edit. These are separate draft branches. The examples need no model, account or media download.

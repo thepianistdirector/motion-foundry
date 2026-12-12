@@ -1,6 +1,6 @@
 # Progress
 
-Baseline at `bcb7787` on 11 December 2026. Run the [quickstart](README.md#try-the-edit) to check the Rust project library.
+Historical baseline at [bcb7787](https://github.com/thepianistdirector/motion-foundry/commit/bcb778701602175f916f685a8eed981d109bc6d2) on 11 December 2026. Run the [quickstart](README.md#try-the-edit) to check the Rust project library.
 
 ## Implemented
 
@@ -15,17 +15,17 @@ Baseline at `bcb7787` on 11 December 2026. Run the [quickstart](README.md#try-th
 
 ## Published work queue
 
-The [9 December plan record](https://github.com/thepianistdirector/motion-foundry/pull/69) reconciles three Tanduna publications. Of 80 published records, 53 were replaced. Forty-eight earlier briefs became 17, five moved with their identifiers and Q78 was added. The [publication history](tanduna/quarter-plan.json) preserves earlier attempts.
+The [9 December plan record](https://github.com/thepianistdirector/motion-foundry/pull/69) reconciles three Tanduna publications. Of 80 published records, 53 were retired. Forty-eight briefs became 17. Five more retained their quest codes but changed task IDs. The retired set includes Q09 from the first wave and 52 entries from the earlier quarter. Q78 was added. The [publication history](tanduna/quarter-plan.json) preserves earlier attempts. The [live board](https://tanduna.com/projects/motion-foundry) reports planning review status separately from implementation review. On 12 December, all 27 open published records showed PASSED for plan review. The public status alone does not identify a reviewer model.
 
 On 11 December, [Tanduna](https://tanduna.com/projects/motion-foundry) showed 0 of 27 active quests complete. Its eight groups span [six delivery windows](ROADMAP.md#the-next-3-months). Q01–03 landed earlier and sit outside that denominator.
 
 ## What can start?
 
-Q04, Q05, Q11 and Q70 have no outstanding repository prerequisite at this baseline. Check claims first. Tanduna also lists Q10, Q61, Q68 and Q69 as available. Wait for Q04 before matching the inspection output, adding probe or documenting diagnostics. Wait for Q05 before Q69. Cross-publication dependencies can be absent from the public view.
+Q04, Q05, Q11 and Q70 have no outstanding repository prerequisite at this baseline. Check claims first. At the snapshot, Tanduna also listed Q10, Q61, Q68 and Q69 as available. Wait for Q04 before matching the inspection output, adding probe or documenting diagnostics. Wait for Q05 before Q69. Cross-publication dependencies can be absent from the public view.
 
 ## Submitted for review
 
-The GitHub issues for [validation and inspection](https://github.com/thepianistdirector/motion-foundry/pull/90), [timeline edits](https://github.com/thepianistdirector/motion-foundry/pull/89) and [motion curves](https://github.com/thepianistdirector/motion-foundry/pull/91) have work claims and separate draft PRs. Each branch starts at the baseline above. None counts as a completed prerequisite in this snapshot.
+The GitHub issues for [validation and inspection](https://github.com/thepianistdirector/motion-foundry/pull/90), [timeline edits](https://github.com/thepianistdirector/motion-foundry/pull/89) and [motion curves](https://github.com/thepianistdirector/motion-foundry/pull/91) have work claims and separate draft PRs. Check the current head and reservation before working on any branch. None counts as a completed prerequisite in this snapshot.
 
 ## Still planned
 

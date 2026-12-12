@@ -114,6 +114,7 @@ def validate_data(data: object) -> list[str]:
 
     seen_ids: set[str] = set()
     seen_issues: set[str] = set()
+    active_tasks: dict[str, str] = {}
     deps_map: dict[str, list[str]] = {}
     wave_of: dict[str, str] = {}
     open_ids: set[str] = set()
@@ -205,6 +206,11 @@ def validate_data(data: object) -> list[str]:
             wave_of[qid] = q["wave"]
         if isinstance(qid, str) and q.get("status") == "open":
             open_ids.add(qid)
+            task = q.get("tanduna_task_id")
+            if isinstance(task, str):
+                if task in active_tasks:
+                    errors.append(f"{prefix}: duplicate tanduna_task_id shared with {active_tasks[task]}")
+                active_tasks[task] = qid
         if q.get("status") == "superseded":
             if isinstance(qid, str):
                 superseded_by[qid] = q.get("superseded_by")
@@ -255,6 +261,21 @@ def validate_data(data: object) -> list[str]:
             break
 
     return errors
+
+
+def validate_plan(data: dict, plan: dict) -> list[str]:
+    """Compare the active roster with its publication map, including duplicates."""
+    expected = sorted(
+        (q["id"], q["wave"], q["tanduna_task_id"])
+        for q in data["quests"] if q["status"] == "open"
+    )
+    actual = sorted(
+        (q["id"], wave["id"], q["taskId"])
+        for wave in plan["waves"] for q in wave["quests"]
+    )
+    if actual != expected:
+        return ["Quarter plan differs from the open queue in quest id, wave or task id"]
+    return []
 
 
 def validate_file(path: Path) -> list[str]:
