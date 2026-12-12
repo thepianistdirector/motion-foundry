@@ -29,10 +29,20 @@ fn errors(error: ProjectError) -> Vec<Value> {
     }
 }
 
-// Serde also accepts positional arrays for named structs. Check object
-// boundaries from the v1 schema, stopping at opaque plugin parameters.
+// Serde also accepts positional structs and externally tagged unit variants.
+// Enforce v1 object boundaries and enum values on the original JSON.
+// Opaque plugin parameters have no declared properties to recurse into.
 // Typed parsing and Project::validate handle scalar and semantic rules.
-fn check_objects(value: &Value, schema: &Value, path: &str) -> Result<(), Vec<Value>> {
+fn check_shape(value: &Value, schema: &Value, path: &str) -> Result<(), Vec<Value>> {
+    if let Some(choices) = schema["enum"].as_array() {
+        if !choices.contains(value) {
+            return Err(vec![diagnostic(
+                "invalid_enum",
+                path,
+                &format!("Expected one of {}.", schema["enum"]),
+            )]);
+        }
+    }
     match schema["type"].as_str() {
         Some("object") => {
             let Some(fields) = value.as_object() else {
@@ -45,7 +55,7 @@ fn check_objects(value: &Value, schema: &Value, path: &str) -> Result<(), Vec<Va
             if let Some(props) = schema["properties"].as_object() {
                 for (name, child) in fields {
                     if let Some(rule) = props.get(name) {
-                        check_objects(child, rule, &format!("{path}.{name}"))?;
+                        check_shape(child, rule, &format!("{path}.{name}"))?;
                     }
                 }
             }
@@ -53,7 +63,7 @@ fn check_objects(value: &Value, schema: &Value, path: &str) -> Result<(), Vec<Va
         Some("array") => {
             if let Some(rows) = value.as_array() {
                 for (i, row) in rows.iter().enumerate() {
-                    check_objects(row, &schema["items"], &format!("{path}[{i}]"))?;
+                    check_shape(row, &schema["items"], &format!("{path}[{i}]"))?;
                 }
             }
         }
@@ -68,46 +78,76 @@ fn load(path: &Path) -> Result<Project, Vec<Value>> {
         serde_json::from_str(include_str!("../../../schemas/project.v1.schema.json"))
             .expect("checked-in v1 schema");
     let value: Value = serde_json::from_str(&raw).map_err(|e| errors(e.into()))?;
-    check_objects(&value, &schema, "$")?;
+    check_shape(&value, &schema, "$")?;
     // Decode the original bytes so duplicate typed fields still fail.
     Project::from_json_str(&raw).map_err(errors)
 }
 
-// The library returns prose. Identify broken references and bad trims
-// directly. Keep the original diagnostics for compound failures, including
-// any downstream transition errors, without guessing from their wording.
+// The library exposes messages without field metadata. Enrich only exact
+// matches derived from known input fields. Keep one entry per original
+// error, in validator order, with a root fallback if its wording changes.
 fn semantic_errors(p: &Project, error: ProjectError) -> Vec<Value> {
-    let original = errors(error);
-    let assets: std::collections::HashMap<_, _> =
-        p.assets.iter().map(|a| (&a.id, a.duration_ticks)).collect();
-    if assets.len() != p.assets.len() {
-        return original;
-    }
-    let mut ds = Vec::new();
+    use std::collections::{HashMap, HashSet, VecDeque};
+    let ProjectError::Validation(messages) = error else {
+        return errors(error);
+    };
+    let assets: HashMap<_, _> = p
+        .assets
+        .iter()
+        .filter(|a| !a.id.trim().is_empty())
+        .map(|a| (a.id.as_str(), a.duration_ticks))
+        .collect();
+    let mut seen = HashSet::new();
+    let mut fields: HashMap<String, VecDeque<_>> = HashMap::new();
     for (i, track) in p.tracks.iter().enumerate() {
         for (j, clip) in track.clips.iter().enumerate() {
-            let (code, field, hint) = match assets.get(&clip.asset_id) {
-                None => ("unknown_asset", "asset_id", "Select a declared asset."),
-                Some(&duration) if clip.source_out_ticks > duration => (
-                    "source_out_of_bounds",
-                    "source_out_ticks",
-                    "Trim within the source duration.",
-                ),
-                _ => continue,
+            let cid = clip.id.as_str();
+            let asset = clip.asset_id.as_str();
+            let end = clip.source_out_ticks;
+            let (code, field, message) = if cid.trim().is_empty() {
+                (
+                    "empty_clip_id",
+                    "id",
+                    format!("clip in track '{}' has an empty id", track.id),
+                )
+            } else if !seen.insert(cid) {
+                (
+                    "duplicate_clip_id",
+                    "id",
+                    format!("duplicate clip id '{cid}'"),
+                )
+            } else {
+                match assets.get(asset) {
+                    None => (
+                        "unknown_asset",
+                        "asset_id",
+                        format!("clip '{cid}' references unknown asset '{asset}'"),
+                    ),
+                    Some(&duration) if end > duration => (
+                        "source_out_of_bounds",
+                        "source_out_ticks",
+                        format!(
+                            "clip '{cid}' source_out_ticks ({end}) exceeds asset '{asset}' duration ({duration})"
+                        ),
+                    ),
+                    _ => continue,
+                }
             };
-            ds.push(diagnostic(
-                code,
-                &format!("$.tracks[{i}].clips[{j}].{field}"),
-                hint,
-            ));
+            fields
+                .entry(message)
+                .or_default()
+                .push_back((code, format!("$.tracks[{i}].clips[{j}].{field}")));
         }
     }
-    if ds.len() == 1 && original.len() == 1 {
-        ds[0]["message"] = original[0]["message"].clone();
-    } else {
-        ds.extend(original);
-    }
-    ds
+    messages
+        .into_iter()
+        .map(
+            |message| match fields.get_mut(&message).and_then(VecDeque::pop_front) {
+                Some((code, path)) => diagnostic(code, &path, &message),
+                None => diagnostic("validation", "$", &message),
+            },
+        )
+        .collect()
 }
 
 fn check(path: &Path, inspect: bool, media: bool) -> Result<Value, Vec<Value>> {

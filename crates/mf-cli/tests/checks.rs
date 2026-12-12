@@ -293,3 +293,87 @@ fn clip_diagnostics_point_to_the_field_to_fix() {
         assert_eq!(v["diagnostics"][0]["path"], path);
     }
 }
+
+#[test]
+fn enum_kinds_require_schema_strings_even_when_serde_accepts_an_object() {
+    let root = Temp::create();
+    let p = root.0.join("story.json");
+    for (field, path) in [
+        ("/assets/0/kind", "$.assets[0].kind"),
+        ("/tracks/0/kind", "$.tracks[0].kind"),
+        ("/transitions/0/kind", "$.transitions[0].kind"),
+    ] {
+        let mut v = story();
+        let name = v.pointer(field).unwrap().as_str().unwrap().to_owned();
+        *v.pointer_mut(field).unwrap() = json!({(name):null});
+        fs::write(&p, v.to_string()).unwrap();
+        for cmd in ["validate", "inspect"] {
+            let d = &report(&p, &[cmd, "--json"], false)["diagnostics"][0];
+            assert_eq!(d["code"], "invalid_enum");
+            assert_eq!(d["path"], path);
+            assert!(run(&p, &[cmd], false).contains(path));
+        }
+        let err = report(
+            &p,
+            &["inspect", "--json", "--cut", "clip-1", "clip-2"],
+            false,
+        );
+        assert_eq!(err["diagnostics"][0]["code"], "invalid_project");
+        let text = run(&p, &["inspect", "--cut", "clip-1", "clip-2"], false);
+        assert!(text.contains("invalid_project") && !text.contains(path));
+    }
+}
+
+#[test]
+fn invalid_clip_ids_are_not_reported_as_missing_assets() {
+    let root = Temp::create();
+    let p = root.0.join("broken.json");
+    for (id, code, message) in [
+        ("clip-1", "duplicate_clip_id", "duplicate clip id"),
+        ("", "empty_clip_id", "empty id"),
+        ("  ", "empty_clip_id", "empty id"),
+    ] {
+        let mut v = story();
+        let c = &mut v["tracks"][1]["clips"][0];
+        c["id"] = json!(id);
+        c["asset_id"] = json!("missing");
+        fs::write(&p, v.to_string()).unwrap();
+        let result = report(&p, &["validate", "--json"], false);
+        let ds = result["diagnostics"].as_array().unwrap();
+        assert_eq!(ds.len(), 1);
+        assert_eq!(ds[0]["code"], code);
+        assert_eq!(ds[0]["path"], "$.tracks[1].clips[0].id");
+        assert!(ds[0]["message"].as_str().unwrap().contains(message));
+    }
+}
+
+#[test]
+fn compound_failures_retain_one_diagnostic_per_validator_error() {
+    let root = Temp::create();
+    let p = root.0.join("broken.json");
+    let mut v = story();
+    v["transitions"] = json!([]);
+    for i in [0, 1] {
+        v["tracks"][0]["clips"][i]["asset_id"] = json!("gone");
+    }
+    for other in [false, true] {
+        if other {
+            v["name"] = json!("");
+        }
+        fs::write(&p, v.to_string()).unwrap();
+        let result = report(&p, &["validate", "--json"], false);
+        let ds = result["diagnostics"].as_array().unwrap();
+        assert_eq!(ds.len(), 2 + usize::from(other));
+        for i in [0, 1] {
+            let path = format!("$.tracks[0].clips[{i}].asset_id");
+            assert!(ds
+                .iter()
+                .any(|d| d["code"] == "unknown_asset" && d["path"] == path));
+        }
+        if other {
+            assert!(ds
+                .iter()
+                .any(|d| d["message"].as_str().unwrap().contains("name")));
+        }
+    }
+}
