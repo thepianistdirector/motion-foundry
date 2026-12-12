@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/mf-project",
+    "crates/mf-motion",
 ]
 
 [workspace.package]
