@@ -316,3 +316,30 @@ fn trim_and_snap_preserves_a_crossfade_in_one_undo_step() {
     assert!(t.redo());
     assert_eq!(bytes(&t), after);
 }
+
+#[test]
+fn trim_and_snap_start_keeps_the_trimmed_end_and_rejects_source_underflow() {
+    let mut t = Timeline::new(story()).unwrap();
+    t.apply(Import("video-1", shot(4000001))).unwrap();
+    let before = bytes(&t);
+    let trim = |source_in| TrimAndSnap {
+        id: "new",
+        source_in,
+        source_out: 11000,
+        edge: Edge::Start,
+        playhead: None,
+        tolerance: 1,
+    };
+    assert!(t.apply(trim(0)).is_err());
+    assert_eq!(bytes(&t), before);
+    assert!(t.apply(trim(10)).unwrap());
+    let clip = t.project().tracks[0].clips.last().unwrap();
+    assert_eq!(
+        (clip.timeline_start_ticks, clip.source_in_ticks),
+        (4000000, 9)
+    );
+    assert_eq!(clip.source_out_ticks, 11000);
+    assert_eq!(clip.timeline_end_ticks(), Some(4010991));
+    assert!(t.undo());
+    assert_eq!(bytes(&t), before);
+}
