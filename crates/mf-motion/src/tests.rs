@@ -156,3 +156,50 @@ fn picture_and_sound_land_on_the_same_beat() {
     assert_ne!(spring.at_sample(96079, 48000, 60000), Ok(1.));
     assert_eq!(spring.at_sample(96080, 48000, 60000), Ok(1.));
 }
+
+#[test]
+fn stationary_midpoint_retains_single_ticks_and_fractional_samples() {
+    // x(u) = 0.5 + 4(u - 0.5)^3, y(u) = u.
+    for span in [8_000_000_000_000_000_u64, 9_000_000_000_000_000] {
+        let c = Channel::new(vec![
+            key(
+                0,
+                0.,
+                Bezier {
+                    x1: 1.,
+                    x2: 0.,
+                    y1: 1. / 3.,
+                    y2: 2. / 3.,
+                },
+            ),
+            key(span, 1., Hold),
+        ])
+        .unwrap();
+        let mid = span / 2;
+        let delta = (0.25 / span as f64).cbrt();
+        close(c.at(mid - 1), 0.5 - delta);
+        close(c.at(mid), 0.5);
+        close(c.at(mid + 1), 0.5 + delta);
+        close(
+            c.at_sample(span - 1, 2, 1).unwrap(),
+            0.5 - (0.125 / span as f64).cbrt(),
+        );
+    }
+}
+
+#[test]
+fn spring_overshoots_without_infinite_values() {
+    let spring = |a, b| {
+        Channel::new(vec![
+            key(0, a, Spring { settle_ticks: 100 }),
+            key(100, b, Hold),
+        ])
+        .unwrap()
+    };
+    assert!(spring(0., 1.).at(25) > 1.);
+    assert!(spring(1., 0.).at(25) < 0.);
+    assert_eq!(spring(f64::MAX, f64::MAX).at(25), f64::MAX);
+    assert_eq!(spring(-f64::MAX, f64::MAX).at(25), f64::MAX);
+    assert_eq!(spring(f64::MAX, -f64::MAX).at(25), -f64::MAX);
+    assert!(spring(-f64::MAX, f64::MAX).at(5).is_finite());
+}

@@ -15,6 +15,8 @@ pub enum Curve {
         y2: f64,
     },
     /// Damped oscillation with two cycles and eight decay constants.
+    /// Overshoot can exceed both keys, including negative gain. Callers
+    /// enforce channel limits such as opacity in [0, 1] after sampling.
     /// Clamp to the exact target from this offset within the segment.
     Spring {
         settle_ticks: u64,
@@ -110,6 +112,9 @@ impl Channel {
             return a.value;
         }
         let b = self.0[i];
+        if a.value == b.value {
+            return a.value;
+        }
         let dt = tick - a.tick;
         let span = (b.tick - a.tick) as f64;
         let elapsed = dt as f64 + fraction;
@@ -118,6 +123,18 @@ impl Channel {
         let progress = match a.curve {
             Curve::Hold => return a.value,
             Curve::Linear => t,
+            Curve::Bezier {
+                x1: 1.,
+                x2: 0.,
+                y1,
+                y2,
+            } => {
+                // At the stationary midpoint x(u) = 1/2 + 4(u - 1/2)^3.
+                // Subtract before converting to f64 to retain adjacent ticks.
+                let twice_offset = i128::from(dt) - i128::from(b.tick - tick);
+                let offset = 0.5 * twice_offset as f64 + fraction;
+                cubic(0.5 + (offset / (4. * span)).cbrt(), y1, y2)
+            }
             Curve::Bezier { x1, y1, x2, y2 } => {
                 // Invert x before sampling y. Fixed bisection also works
                 // where a Newton step would encounter a zero derivative.
@@ -161,7 +178,18 @@ impl Channel {
                 1. - (-8. * u).exp() * (phase.cos() + 8. / omega * phase.sin())
             }
         };
-        (1. - progress) * a.value + progress * b.value
+        // Extrapolate from the nearer endpoint. Avoid products of large,
+        // almost equal keys with large opposing weights. For opposite signs
+        // even the difference can overflow, so fall back to weighted terms.
+        let delta = b.value - a.value;
+        let value = if progress > 1. && delta.is_finite() {
+            (progress - 1.).mul_add(delta, b.value)
+        } else if progress < 0. && delta.is_finite() {
+            progress.mul_add(delta, a.value)
+        } else {
+            (1. - progress) * a.value + progress * b.value
+        };
+        value.clamp(f64::MIN, f64::MAX)
     }
 }
 
