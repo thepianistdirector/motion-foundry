@@ -42,53 +42,47 @@ This is an acceptance example for the [roadmap](../ROADMAP.md). The library alon
 
 ## Compare two cuts
 
-These experiments run on two separate draft branches. The baseline on main does not include either command. Record the fetched revision with each result. Use a fresh directory for each worktree. The sample has no bundled footage. You can inspect its edit decisions and keep editable JSON without rendering anything.
+The example uses `mf-timeline` and `mf-cli`. If your checkout already contains both crates, start at [Keep the human edit](#keep-the-human-edit) in its root. You can run every example below in that one directory. The sample describes an edit without bundled footage. These commands inspect timing and produce editable JSON.
 
-### Keep the human edit
+### Set up separate drafts if needed
 
-From the root of a clean clone, check out the [timeline example](https://github.com/thepianistdirector/motion-foundry/pull/89) at its current draft head.
+The original baseline lacks both commands. To try the [timeline](https://github.com/thepianistdirector/motion-foundry/pull/89) and [inspection](https://github.com/thepianistdirector/motion-foundry/pull/90) drafts before integration, run this block once from a clean clone. Pick unused worktree directories and record both revisions.
 
 ```bash
 git fetch origin refs/pull/89/head
 git rev-parse FETCH_HEAD
 git worktree add --detach ../mf-audition FETCH_HEAD
-cd ../mf-audition
-printf 'offer 899\noffer 901\nroll 902\nkeep 1\nshow\n' | cargo run --quiet --locked -p mf-timeline --example audition -- fixtures/projects/one-minute-story.valid.json clip-1 clip-2
-```
-
-A roll extends one shot and shortens its neighbour by the same amount. Here the editor tries two suggestions, then makes a manual cut at frame 902. Accepting the first offer must fail as stale. The edited project on stdout should place the second clip at tick 1,804,000. The music and total duration stay fixed. The original file is unchanged.
-
-Try the example interactively without the pipe. Enter `offer 899`, `keep 1`, `undo`, then `show` on separate lines. Expect the original JSON. Keep at most 32 pending offers. After a change, ask for a fresh offer. Old numbers are never reused. Undo history keeps full projects in memory until the session ends. These typed offers simulate an assistant. No model runs.
-
-### Share only the selected timing
-
-From the original clone, use the [inspection draft](https://github.com/thepianistdirector/motion-foundry/pull/90).
-
-```bash
 git fetch origin refs/pull/90/head
 git rev-parse FETCH_HEAD
 git worktree add --detach ../mf-inspection FETCH_HEAD
-cd ../mf-inspection
-cargo run --quiet --locked -p mf-cli -- inspect --cut clip-1 clip-2 fixtures/projects/one-minute-story.valid.json
-cargo run --quiet --locked -p mf-cli -- inspect --json --cut clip-1 clip-2 fixtures/projects/one-minute-story.valid.json
 ```
 
-Expect a Markdown table and a `mf.cut.v1` JSON report at frame 900. The selected source ranges and transition length are visible. Paths, names, caption text and music are omitted. Review timing before sharing. A read-only report cannot authorize an edit or identify which revision is current.
+### Keep the human edit
 
-### Check the manual correction in the other draft
-
-From the inspection worktree, run the audition example against the same source and inspect its output. Keep the temporary JSON separate from the original.
+Use the repository root or, for separate drafts, the root of `mf-audition`. Keep this shell open for the next step.
 
 ```bash
 sample=fixtures/projects/one-minute-story.valid.json
 scratch=$(mktemp -d)
-printf 'offer 899\nroll 902\nkeep 1\nshow\n' | cargo run --quiet --locked --manifest-path ../mf-audition/Cargo.toml -p mf-timeline --example audition -- "$sample" clip-1 clip-2 > "$scratch/manual.json"
-cargo run --quiet --locked -p mf-cli -- inspect --json --cut clip-1 clip-2 "$scratch/manual.json"
-printf 'offer 899\nkeep 1\nundo\nshow\n' | cargo run --quiet --locked --manifest-path ../mf-audition/Cargo.toml -p mf-timeline --example audition -- "$sample" clip-1 clip-2 > "$scratch/undo.json"
+printf 'offer 899\noffer 901\nroll 902\nkeep 1\nshow\n' | cargo run --quiet --locked -p mf-timeline --example audition -- "$sample" clip-1 clip-2 > "$scratch/manual.json"
+printf 'offer 899\nkeep 1\nundo\nshow\n' | cargo run --quiet --locked -p mf-timeline --example audition -- "$sample" clip-1 clip-2 > "$scratch/undo.json"
 cmp "$sample" "$scratch/undo.json"
 ```
 
-Expect a stale offer warning, then `cut_ticks` of 1,804,000 (frame 902). Compare the music track with the original. It should be unchanged. The final comparison should exit successfully without printing differences.
+A roll extends one shot and shortens its neighbour by the same amount. In the first run a manual cut at frame 902 supersedes both offers. Expect a stale offer warning. The second run accepts a fresh offer and undoes it. The comparison should exit successfully without printing differences.
+
+You can also run the example interactively. Keep at most 32 pending offers. After a change, ask for a fresh offer. Old numbers are never reused. Undo history keeps full projects in memory until the session ends. These typed offers simulate an assistant. No model runs.
+
+### Share only the selected timing
+
+In a combined checkout, stay in the same directory. For separate drafts, run `cd ../mf-inspection` in the same shell. Compare the original cut with your saved correction.
+
+```bash
+cargo run --quiet --locked -p mf-cli -- inspect --cut clip-1 clip-2 "$sample"
+cargo run --quiet --locked -p mf-cli -- inspect --json --cut clip-1 clip-2 "$scratch/manual.json"
+```
+
+Expect the original at frame 900 and a `mf.cut.v1` report with `cut_ticks` of 1,804,000 (frame 902). Check that the music track and duration in `manual.json` match the original project. The report includes the selected source ranges and transition length. It omits paths, names, caption text and music. Review timing before sharing. A read-only report cannot authorize an edit or identify which revision is current.
 
 ## Check the decoded picture and mix
 

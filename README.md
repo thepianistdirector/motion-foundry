@@ -8,7 +8,7 @@ The [approved first year](AGENTS.md#ratified-project-direction) starts with a lo
 
 **On main today** you can validate, save and reopen a sample edit with Rust. The desktop editor, AI assistant and production exporter are planned. See [what has landed](PROGRESS.md).
 
-**In review** you can [audition two cuts and reject a stale suggestion](docs/first-cut.md#compare-two-cuts) or share timing for just one edit. These are separate draft branches. The examples need no model, account or media download.
+**Try the editing prototype.** [Audition two cuts and reject a stale suggestion](docs/first-cut.md#compare-two-cuts) or share timing for just one edit. The guide covers a checkout with both crates and the separate PRs while they are in review. The examples need no model, account or media download.
 
 ## Try the edit
 

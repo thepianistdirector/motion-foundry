@@ -139,7 +139,27 @@ class TestQuestWaves(unittest.TestCase):
         self.assertTrue(validate_quests.validate_plan(queue, plan))
         self.assertTrue(validate_quests.validate_data(queue))
 
-    def test_quarter_wave_and_identity_match_the_open_queue(self) -> None:
+    def test_completing_a_wave_member_preserves_its_publication(self) -> None:
+        queue = json.loads((ROOT / "tanduna/quests.json").read_text())
+        plan = json.loads((ROOT / "tanduna/quarter-plan.json").read_text())
+        for code in ("MF-Q04", "MF-Q05", "MF-Q11"):
+            with self.subTest(code=code):
+                quest = next(q for q in queue["quests"] if q["id"] == code)
+                quest["status"] = "done"
+                self.assertEqual(validate_quests.validate_data(queue), [])
+                self.assertEqual(validate_quests.validate_plan(queue, plan), [])
+                truncated = copy.deepcopy(plan)
+                items = truncated["waves"][0]["quests"]
+                items.remove(next(q for q in items if q["id"] == code))
+                self.assertTrue(validate_quests.validate_plan(queue, truncated))
+        quest["tanduna_task_id"] = next(
+            q["tanduna_task_id"] for q in queue["quests"] if q["id"] == "MF-Q04"
+        )
+        self.assertTrue(validate_quests.validate_data(queue))
+        quest["tanduna_task_id"] = None
+        self.assertTrue(validate_quests.validate_data(queue))
+
+    def test_quarter_wave_and_identity_match_the_published_roster(self) -> None:
         queue = json.loads((ROOT / "tanduna/quests.json").read_text())
         plan = json.loads((ROOT / "tanduna/quarter-plan.json").read_text())
         self.assertEqual(validate_quests.validate_plan(queue, plan), [])

@@ -51,6 +51,13 @@ def validate_waves(waves: object, errors: list[str]) -> list[str]:
     return order
 
 
+def in_quarter(q: dict) -> bool:
+    """Completion keeps a published slot. Earlier milestones have no wave."""
+    return q.get("status") == "open" or (
+        q.get("status") == "done" and q.get("wave") is not None
+    )
+
+
 def valid_task_id(value: object) -> bool:
     return isinstance(value, str) and TANDUNA_TASK_ID_RE.fullmatch(value) is not None
 
@@ -58,7 +65,7 @@ def valid_task_id(value: object) -> bool:
 def validate_planning_fields(q: dict, prefix: str, wave_order: list[str], errors: list[str]) -> None:
     """Fields that turn a quest into a schedulable, agent-sized unit of work."""
     task_id = q.get("tanduna_task_id")
-    planned = q.get("status") == "open" and q.get("wave") is not None
+    planned = in_quarter(q) and q.get("wave") is not None
     if (planned or task_id is not None) and not valid_task_id(task_id):
         errors.append(f"{prefix}: tanduna_task_id must match tsk_<32 hex> (got {task_id!r})")
 
@@ -119,7 +126,7 @@ def validate_data(data: object) -> list[str]:
 
     seen_ids: set[str] = set()
     seen_issues: set[str] = set()
-    active_tasks: dict[str, str] = {}
+    published_tasks: dict[str, str] = {}
     deps_map: dict[str, list[str]] = {}
     wave_of: dict[str, str] = {}
     open_ids: set[str] = set()
@@ -211,11 +218,12 @@ def validate_data(data: object) -> list[str]:
             wave_of[qid] = q["wave"]
         if isinstance(qid, str) and q.get("status") == "open":
             open_ids.add(qid)
+        if isinstance(qid, str) and in_quarter(q):
             task = q.get("tanduna_task_id")
             if isinstance(task, str):
-                if task in active_tasks:
-                    errors.append(f"{prefix}: duplicate tanduna_task_id shared with {active_tasks[task]}")
-                active_tasks[task] = qid
+                if task in published_tasks:
+                    errors.append(f"{prefix}: duplicate tanduna_task_id shared with {published_tasks[task]}")
+                published_tasks[task] = qid
         if q.get("status") == "superseded":
             if isinstance(qid, str):
                 superseded_by[qid] = q.get("superseded_by")
@@ -269,10 +277,10 @@ def validate_data(data: object) -> list[str]:
 
 
 def validate_plan(data: dict, plan: dict) -> list[str]:
-    """Compare the active roster with its publication map, including duplicates."""
+    """Compare the quarter roster with its publication map, including duplicates."""
     expected = [
         (q["id"], q.get("wave"), q.get("tanduna_task_id"))
-        for q in data["quests"] if q["status"] == "open"
+        for q in data["quests"] if in_quarter(q)
     ]
     actual = [
         (q["id"], wave["id"], q.get("taskId"))
@@ -285,7 +293,7 @@ def validate_plan(data: dict, plan: dict) -> list[str]:
     expected.sort()
     actual.sort()
     if actual != expected:
-        return ["Quarter plan differs from the open queue in quest id, wave or task id"]
+        return ["Quarter plan differs from the published roster in quest id, wave or task id"]
     return []
 
 

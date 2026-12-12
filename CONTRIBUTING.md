@@ -1,6 +1,6 @@
 # Contribute a change you can demonstrate
 
-Start with the [working example](docs/first-cut.md) and the [six delivery windows](ROADMAP.md#the-next-3-months). For a first review, check the scalar curve tests in the [Q11 draft](https://github.com/thepianistdirector/motion-foundry/pull/91) at the tick before and after a spring settles. For documentation, [Q68](https://github.com/thepianistdirector/motion-foundry/issues/72) follows the validation CLI.
+Start with the [working example](docs/first-cut.md) and the [six delivery windows](ROADMAP.md#the-next-3-months). For a first review, check the scalar curve tests from [Q11](https://github.com/thepianistdirector/motion-foundry/pull/91) at the tick before and after a spring settles. For documentation, [Q68](https://github.com/thepianistdirector/motion-foundry/issues/72) requires the validation CLI and resolution of the [published criteria](ROADMAP.md#points-to-resolve-before-implementation).
 
 1. Look up the ID in [quests.json](tanduna/quests.json). Choose an open entry. Follow `superseded_by` for older IDs. For moved entries match the current Tanduna task ID in the [quarter plan](tanduna/quarter-plan.json).
 2. Read the [Tanduna project](https://tanduna.com/projects/motion-foundry), issue and latest comments. Check all prerequisites against merged code. Respect existing claims. Claim the issue with a comment before coding. Pause on conflicts.
