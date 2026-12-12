@@ -234,13 +234,15 @@ class Binding:
     effort: str | None
     models: dict
 
-    def bound(self, row):
-        return (matches(row, self.author, self.head, self.base) and row.get("pr_body_sha256") == self.body
-                and row.get("author_effort") == self.effort
-                and (self.effort is not None or "author_effort" not in row)
-                and all(k not in row or (positive(row[k]) and row[k] == self.number)
-                        for k in ("pr_number", "pull_number"))
+    def in_scope(self, row):
+        return (all(k not in row or (positive(row[k]) and row[k] == self.number)
+                    for k in ("pr_number", "pull_number"))
                 and row.get("target_sha", self.target) == self.target and row.get("repo", self.repo) == self.repo)
+
+    def bound(self, row):
+        return (self.in_scope(row) and matches(row, self.author, self.head, self.base)
+                and row.get("pr_body_sha256") == self.body and row.get("author_effort") == self.effort
+                and (self.effort is not None or "author_effort" not in row))
 
 
 def correction(record, steps, pairs, binding, compare):
@@ -283,7 +285,8 @@ def linked_pairs(steps, records, key, binding):
     pairs = []
     previous = 0
     for step in steps:
-        if not (isinstance(step, dict) and positive(step.get("round")) and hex_id(step.get("head_sha"), 40)
+        if not (isinstance(step, dict) and binding.in_scope(step) and positive(step.get("round"))
+                and hex_id(step.get("head_sha"), 40)
                 and hex_id(step.get("base_sha"), 40)):
             return []
         pair = []
@@ -294,7 +297,7 @@ def linked_pairs(steps, records, key, binding):
             previous = ref
             row = records[ref]
             ids = row.get("findings")
-            if (not matches(row, binding.author, step["head_sha"], step["base_sha"])
+            if (not binding.in_scope(row) or not matches(row, binding.author, step["head_sha"], step["base_sha"])
                     or row["round"] != step["round"] or row.get("author_effort") != binding.effort
                     or not supported(row.get("reviewer_model"), row.get("effort"), binding.models)
                     or not hex_id(row.get("pr_body_sha256"))
@@ -379,6 +382,9 @@ def decision(records, binding, archive, get, compare):
     votes = set()
     corrected = False
     for key, row in records.items():
+        # Only a well-formed different head establishes that evidence is obsolete.
+        if hex_id(row.get("head_sha"), 40) and row["head_sha"] != binding.head:
+            continue
         if row.get("verdict") == "BUILDER_FIXED" and row.get("mode") != MODE:
             steps = row.get("rounds")
             if (not binding.bound(row) or "reviewer_model" in row or not isinstance(steps, list)
@@ -392,8 +398,6 @@ def decision(records, binding, archive, get, compare):
             continue
         if not hex_id(row.get("head_sha"), 40):
             votes.clear()
-            continue
-        if row["head_sha"] != binding.head:
             continue
         family = reviewer(row, binding.author, binding.models)
         if not family:
@@ -441,6 +445,69 @@ def only_open_head(get, head, number):
         page += 1
 
 
+# The existing status is a deny-only continuity check. It never supplies votes.
+# Bind the ordered prefix of immutable owner comment IDs to this PR and head.
+CHECKPOINT = re.compile(r" \[rb1:([1-9][0-9]*):([1-9][0-9]*):([0-9a-f]{32})\]$")
+
+
+def checkpoint(number, ids):
+    if not ids:
+        return ""
+    ordered = sorted(ids)
+    digest = hashlib.sha256(json.dumps(ordered).encode()).hexdigest()[:32]
+    return f" [rb1:{number}:{ordered[-1]}:{digest}]"
+
+
+def event_record(owner, number):
+    """A withdrawal may have vanished before the first live comment read."""
+    if os.environ.get("GITHUB_EVENT_NAME") != "issue_comment":
+        return None
+    with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as stream:
+        event = json.load(stream)
+    if event["issue"]["number"] != number:
+        raise ValueError("Mismatched issue event")
+    comment = event["comment"]
+    if comment["user"]["id"] != owner["id"]:
+        return None
+    bodies = [comment["body"]]
+    if event["action"] == "edited":
+        bodies.append(event["changes"]["body"]["from"])
+    if any(body.lstrip().startswith(MARKER) for body in bodies):
+        if not positive(comment["id"]):
+            raise ValueError("Invalid owner event ID")
+        return comment["id"]
+    return None
+
+
+def missing_prefix(get, binding, records):
+    """Return the latest broken prefix, even after subsequent runs or pagination."""
+    floor = 0
+    page = 1
+    while True:
+        batch = get(f"/commits/{binding.head}/statuses?per_page=100&page={page}")
+        if not isinstance(batch, list):
+            raise ValueError("Missing status history")
+        for status in batch:
+            if status["context"] != "review-bound":
+                continue
+            description = status.get("description") or ""
+            match = CHECKPOINT.search(description)
+            if not match:
+                if " [rb1:" in description:
+                    raise ValueError("Invalid history checkpoint")
+                continue
+            if int(match[1]) != binding.number:
+                continue
+            through = int(match[2])
+            if through > floor:
+                prefix = [key for key in records if key <= through]
+                if checkpoint(binding.number, prefix) != match[0]:
+                    floor = through
+        if len(batch) < 100:
+            return floor
+        page += 1
+
+
 def evaluate_pr(repo: str, owner: str, pr_number: int, token: str) -> int:
     def get(path):
         return gh_request(f"https://api.github.com/repos/{repo}" + path, token)
@@ -456,10 +523,14 @@ def evaluate_pr(repo: str, owner: str, pr_number: int, token: str) -> int:
             or (event_head and head != event_head)):
         return 0
 
+    observed = set()
     passed = False
     message = "Could not verify trusted policy or review evidence"
     try:
         identity, target = trusted_target(get, pr, repo)
+        event_id = event_record(identity, pr_number)
+        if event_id:
+            observed.add(event_id)
         policy = load_policy()
         models = policy["models"]
         author = declaration(pr, models, identity["id"])
@@ -472,7 +543,9 @@ def evaluate_pr(repo: str, owner: str, pr_number: int, token: str) -> int:
                               effort[1].strip() if effort else None, models)
 
             def read():
-                return owner_records(list_all_comments(repo, pr_number, token), identity)
+                rows = owner_records(list_all_comments(repo, pr_number, token), identity)
+                observed.update(rows)
+                return rows
 
             records = read()
             archive = None
@@ -480,6 +553,17 @@ def evaluate_pr(repo: str, owner: str, pr_number: int, token: str) -> int:
                     and (pr["head"].get("repo") or {}).get("full_name") == repo):
                 archive = policy.get("groupedReviews")
             passed, message = decision(records, binding, archive, get, compare)
+            if passed:
+                floor = missing_prefix(get, binding, records)
+                if event_id and event_id not in records:
+                    floor = max(floor, max(observed))
+                if floor:
+                    # Require an independent new pair in addition to all normal
+                    # checks. No archive or previous status can replace either vote.
+                    fresh = {k: row for k, row in records.items() if k > floor}
+                    passed, _ = decision(fresh, binding, None, get, compare)
+                    if not passed:
+                        message = "Owner evidence removed. Need fresh independent approvals"
             if passed and (not only_open_head(get, head, pr_number) or records != read()
                            or trusted_target(get, pr, repo) != (identity, target)):
                 passed, message = False, "Ambiguous head or changed evidence"
@@ -491,7 +575,8 @@ def evaluate_pr(repo: str, owner: str, pr_number: int, token: str) -> int:
         return 0
     if any(current.get(k) != pr.get(k) for k in ("head", "base", "body", "user")):
         passed, message = False, "PR changed during verification"
-    post_status(repo, head, token, "success" if passed else "failure", message)
+    suffix = checkpoint(pr_number, observed)
+    post_status(repo, head, token, "success" if passed else "failure", message[:140 - len(suffix)] + suffix)
     return 0
 
 
@@ -548,10 +633,14 @@ def preflight(repo, number, token, roles):
     status = next((s for s in statuses if s.get("context") == "review-bound"), {})
     prefix = f"https://github.com/{repo}/actions/runs/"
     run_id = (status.get("target_url") or "").removeprefix(prefix)
+    description = status.get("description") or ""
+    marker = CHECKPOINT.search(description)
+    if (marker and int(marker[1]) != number) or (not marker and " [rb1:" in description):
+        return False
     if (not re.fullmatch("[1-9][0-9]*", run_id) or status.get("target_url") != prefix + run_id
             or (status.get("creator") or {}).get("login") != "github-actions[bot]"
             or not (status.get("state") == "success" or
-                    (status.get("state") == "failure" and status.get("description") == PENDING))):
+                    (status.get("state") == "failure" and CHECKPOINT.sub("", description) == PENDING))):
         return False
     run = get("/actions/runs/" + run_id)
     return (run.get("workflow_id") == workflow["id"] and run.get("head_sha") == tip

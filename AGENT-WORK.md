@@ -107,6 +107,22 @@ Never publish private reports or session links.
   require two separate current round-three approvals after the correction
   receipt. Never substitute inline verdicts or launch a fourth audit.
 
+### Withdrawal history
+
+Keep withdrawals visible. Each evaluation with owner records adds an
+`rb1` suffix to its existing status, identifying the PR, last observed
+comment ID and a fingerprint of the ordered IDs. The reader also checks
+the original marker on edit and deletion events. If a previously observed
+record disappears, older votes cannot restore a pass. Only fresh independent
+approvals after the affected history can satisfy this additional check.
+A status never supplies a vote. Unreadable history blocks a pass. A deletion
+that predates both an observed record and a delivered event cannot be
+reconstructed from the remaining comments.
+
+A correction for a different full head SHA stays in history. Malformed
+corrections still block. Each linked record and round must agree with any
+repository, PR and live target identifiers it carries.
+
 ### Pinned historical evidence
 
 The default revision's `groupedReviews` registry limits recovery to its exact
