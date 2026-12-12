@@ -9,38 +9,44 @@
     {
       "id": "W1",
       "name": "Wave 1 · Dec 8–21: read media and check projects",
-      "outcome": "Media files are read safely and exactly, every format feature has an example and a reference, and CI tests against real video and audio.",
-      "window": "8-21 December 2026"
+      "outcome": "Media files are read safely and exactly, every format feature has an example and a reference, and CI tests against real video and audio. The first publication also covers validation and inspection, reversible timeline edits and scalar motion curves.",
+      "window": "8-21 December 2026",
+      "demo": "Find the beat and inspect the source"
     },
     {
       "id": "W2",
       "name": "Wave 2 · Dec 22–Jan 4: build a video from the terminal",
       "outcome": "A person or an AI agent can start a project, import media, arrange clips, and add titles, crossfades and sound levels with mf commands, always getting a valid project back.",
-      "window": "22 December 2026 - 4 January 2027"
+      "window": "22 December 2026 - 4 January 2027",
+      "demo": "Cut without losing sync"
     },
     {
       "id": "W3",
       "name": "Wave 3 · Jan 5–18: safe edits, an exact render plan and a plugin sandbox",
       "outcome": "Every edit can be previewed, batched and undone; every project compiles into one exact render plan you can read; and plugins run in a sandbox proven against hostile code.",
-      "window": "5-18 January 2027"
+      "window": "5-18 January 2027",
+      "demo": "Compare three editable cuts"
     },
     {
       "id": "W4",
       "name": "Wave 4 · Jan 19–Feb 1: animated titles and exact picture export",
       "outcome": "Two animated title styles ship as checked plugins, title settings animate along curves, and the render plan becomes an exact FFmpeg picture export that can be cancelled cleanly.",
-      "window": "19 January - 1 February 2027"
+      "window": "19 January - 1 February 2027",
+      "demo": "Animate a title over the beat"
     },
     {
       "id": "W5",
       "name": "Wave 5 · Feb 2–15: render a playable MP4",
       "outcome": "mf render turns a project into a checked MP4 with cuts, crossfades, animated titles and the exact sound mix, with partial renders, presets and snapshot frames for fast review.",
-      "window": "2-15 February 2027"
+      "window": "2-15 February 2027",
+      "demo": "Decode the short"
     },
     {
       "id": "W6",
       "name": "Wave 6 · Feb 16–Mar 1: proven in CI and ready to try",
-      "outcome": "CI renders four stories repeatably on every change, broken renders and screen recordings are handled, test builds can be downloaded, and a tutorial gets newcomers to a first video.",
-      "window": "16 February - 1 March 2027"
+      "outcome": "CI renders four stories repeatably on every change, broken renders and screen recordings are handled, test builds can be downloaded, and a tutorial gets newcomers to a first video. A read-only desktop window opens projects.",
+      "window": "16 February - 1 March 2027",
+      "demo": "Recover the approved cut"
     }
   ],
   "quests": [
@@ -165,7 +171,10 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/6",
       "status": "open",
-      "tanduna_task_id": "tsk_50fd1b07be9046ad47a686e0fcecbc58"
+      "tanduna_task_id": "tsk_50fd1b07be9046ad47a686e0fcecbc58",
+      "first_test": "Run validate from another directory with two missing files. Require both paths and unchanged project bytes.",
+      "excludes": "Media probing, relinking and writes",
+      "review_example": "Inspect the join between two shots. Review what leaves the machine, including diagnostics on invalid input."
     },
     {
       "id": "MF-Q05",
@@ -205,7 +214,10 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/7",
       "status": "open",
-      "tanduna_task_id": "tsk_2268731ef7c39d24b1d2dbb923ed5791"
+      "tanduna_task_id": "tsk_2268731ef7c39d24b1d2dbb923ed5791",
+      "first_test": "Split a clip at its end. Check rejection, the unchanged undo stack and the exact saved bytes.",
+      "excludes": "Persistent command history and CLI parsing",
+      "review_example": "Preview two trims, change a cut manually and verify that accepting the earlier preview leaves the manual result intact."
     },
     {
       "id": "MF-Q06",
@@ -365,7 +377,10 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/12",
       "status": "open",
-      "tanduna_task_id": "tsk_0ed9fef85248f43a204739e9f2a54e69"
+      "tanduna_task_id": "tsk_0ed9fef85248f43a204739e9f2a54e69",
+      "first_test": "Compare the read-only story summary to inspect JSON and focus the second clip using only arrow keys.",
+      "excludes": "Mutations, media playback and privileged WebView APIs",
+      "review_note": "Return the same aggregate summary as mf inspect --json. For keyboard navigation, include a separate ordered clip list from the same Rust load in the IPC response. Compare two edits with equal counts and different boundaries."
     },
     {
       "id": "MF-Q11",
@@ -404,7 +419,10 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/14",
       "status": "open",
-      "tanduna_task_id": "tsk_dd5686d9183f44e8b789e963df3181d5"
+      "tanduna_task_id": "tsk_dd5686d9183f44e8b789e963df3181d5",
+      "first_test": "Sample a spring one tick before, at and after settlement. Require the exact target from settlement onward.",
+      "excludes": "Drawing, playback clocks and graph integration",
+      "review_example": "Read opacity and gain at the same project tick. Repeat at the next key and check the exact endpoint."
     },
     {
       "id": "MF-Q12",
@@ -1289,7 +1307,9 @@
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/44",
       "status": "open",
       "tanduna_task_id": "tsk_ac42ba7c98dd3b1d2008bad91525c88a",
-      "max_changed_lines": 600
+      "max_changed_lines": 600,
+      "first_test": "Compare lossless frames either side of a title and its first and last visible frames against a title-free control.",
+      "excludes": "New packs and changes to the plugin ABI"
     },
     {
       "id": "MF-Q39",
@@ -1397,7 +1417,9 @@
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/47",
       "status": "open",
       "tanduna_task_id": "tsk_b149671f8ba101cb755f4021d5b7e8b8",
-      "max_changed_lines": 600
+      "max_changed_lines": 600,
+      "first_test": "Run lint on a synthetic black section beside a clean control. Assert the interval and exit codes.",
+      "excludes": "Automatic fixes and subjective quality scores"
     },
     {
       "id": "MF-Q42",
@@ -1507,7 +1529,9 @@
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/50",
       "status": "open",
       "tanduna_task_id": "tsk_f50c8bc43977520ad7d6c043c6d4c1f0",
-      "max_changed_lines": 300
+      "max_changed_lines": 300,
+      "first_test": "Run the tutorial verbatim in a clean directory and fail on an undocumented prerequisite.",
+      "excludes": "Adding commands or redistributing sample binaries"
     },
     {
       "id": "MF-Q45",
@@ -1805,7 +1829,9 @@
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/60",
       "status": "open",
       "tanduna_task_id": "tsk_352c13b3606783ccaae4707d87f857ad",
-      "max_changed_lines": 600
+      "max_changed_lines": 600,
+      "first_test": "Compile an unsorted opacity track. Require the offending parameter path in the diagnostic.",
+      "excludes": "Curve math and pixel compositing"
     },
     {
       "id": "MF-Q54",
@@ -2013,7 +2039,9 @@
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/66",
       "status": "open",
       "tanduna_task_id": "tsk_ae3986a1576f05d8c01dafcd2d9255f7",
-      "max_changed_lines": 300
+      "max_changed_lines": 300,
+      "first_test": "Change one byte after packaging and show that independent checksum verification fails.",
+      "excludes": "Signing, release uploads and bundled codecs"
     },
     {
       "id": "MF-Q60",
@@ -2103,7 +2131,10 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/70"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/70",
+      "first_test": "Probe a two-second clip with quotes and a leading dash in its name. Compare ticks and streams across runs.",
+      "excludes": "Project mutation and transcoding",
+      "review_example": "Move a source between two local inspections. Keep the edit readable and return a distinct missing-file result."
     },
     {
       "id": "MF-Q62",
@@ -2158,7 +2189,9 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/73"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/73",
+      "first_test": "Move a source. Reject an incompatible replacement and compare the project bytes before retrying.",
+      "excludes": "Editing cuts and copying media into JSON"
     },
     {
       "id": "MF-Q63",
@@ -2221,7 +2254,9 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/71"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/71",
+      "first_test": "Hide ffprobe from the required CI check. Require a failure naming the missing tool.",
+      "excludes": "Network downloads, binary fixtures and production rendering"
     },
     {
       "id": "MF-Q64",
@@ -2290,7 +2325,11 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/74"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/74",
+      "first_test": "Place a cut at f375 and at 12.5s in separate 30 fps edits. Compare the resulting ticks.",
+      "excludes": "New timeline math, transitions and undo history",
+      "review_example": "Compare an offered frame with the frame chosen by hand. The same edit in ticks must land at the identical position.",
+      "review_note": "Resolve trim and snap together before validating adjacency. Keep the story crossfade. Trimming clip-1 to [10, 1800009) with one tick of end tolerance must give [10, 1800010) in one undo step. Keep the CLI move restriction. Test an audio-only asset on an empty video range to isolate the media-kind error."
     },
     {
       "id": "MF-Q65",
@@ -2337,7 +2376,10 @@
         "quest",
         "good first issue"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/75"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/75",
+      "first_test": "Try fades longer than the clip and assert a diagnostic with both lengths and no write.",
+      "excludes": "Mixing samples or rasterizing titles",
+      "review_note": "Resolve the missing title input before implementing the CLI. The proposed add-title command uses --text for titles[].text and --param for plugin settings. Compare both with the sample. Only clips support fades in v1. The master supports gain and mute."
     },
     {
       "id": "MF-Q66",
@@ -2394,7 +2436,11 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/76"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/76",
+      "first_test": "Fail the second operation of a batch and compare the project and history before and after.",
+      "excludes": "Reimplementing the timeline engine or adding edit types",
+      "review_example": "Dry-run the proposed edit, then a manual correction. Undo the correction and compare the original project bytes. Revision checks belong to the caller until separately approved.",
+      "review_note": "Resolve the history instructions before implementation. Diff the original JSON value against the canonical result. Apply the patch independently to the input, including explicit nulls in optional-nulls.valid.json. Save exact before and after bytes for history. Compare the original bytes after five undos and the edited bytes after five redos. The caller rejects stale suggestions."
     },
     {
       "id": "MF-Q67",
@@ -2444,7 +2490,10 @@
         "quest",
         "good first issue"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/77"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/77",
+      "first_test": "Compare graph JSON against the compiler golden and the cut tick against the timeline report.",
+      "excludes": "Compiling a second graph or rendering pixels",
+      "review_example": "Compare the cut in the graph with the timeline and flag the first disagreement."
     },
     {
       "id": "MF-Q68",
@@ -2506,7 +2555,10 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/72"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/72",
+      "first_test": "Break a documented source range. Make the example test identify its field and the matching diagnostic.",
+      "excludes": "Schema changes and new validation rules",
+      "review_note": "Resolve two published criteria first. The frozen master supports only volume and mute. Use a clip fade-out and separate master gain example if approved. Keep six valid fixtures and both validation checks. Cover every code with an executable example. Use JSON for project errors, a missing file for io and invalid arguments for usage."
     },
     {
       "id": "MF-Q69",
@@ -2560,7 +2612,11 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/78"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/78",
+      "first_test": "Check the story at frames 884, 885, 914 and 915 and compare a second compilation byte for byte.",
+      "excludes": "Audio mixing and encoder arguments",
+      "review_example": "Trace source frames on either side of a transition back to their exact ranges after reopening.",
+      "review_note": "Resolve the range criterion before freezing the golden file. Both sources contribute for all 60,000 ticks from frame 885 through 914. Read outgoing [1770000, 1830000) and incoming [90000, 150000). Each 30,000-tick half describes a handle requirement."
     },
     {
       "id": "MF-Q70",
@@ -2613,7 +2669,9 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/79"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/79",
+      "first_test": "Run a guest that requests a forbidden import. Check rejection before a frame is drawn.",
+      "excludes": "Plugin distribution, desktop settings and network capabilities"
     },
     {
       "id": "MF-Q71",
@@ -2673,7 +2731,9 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/80"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/80",
+      "first_test": "Modify an installed pack after verification and fail its next integrity check.",
+      "excludes": "Changing sandbox privileges or running a public registry"
     },
     {
       "id": "MF-Q72",
@@ -2723,7 +2783,10 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/81"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/81",
+      "first_test": "Render the first, middle and last frame of both styles in one run. Compare their independent hashes.",
+      "excludes": "Host changes and export integration",
+      "review_note": "The published path list includes the root Cargo.lock. Leave it unchanged as required by the pack instructions. Check the diff after building the independent workspaces."
     },
     {
       "id": "MF-Q73",
@@ -2772,7 +2835,9 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/82"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/82",
+      "first_test": "Cancel a three-second picture job in flight. Check child exit, cleanup and absence of a finished file.",
+      "excludes": "Mix decisions and the final render CLI"
     },
     {
       "id": "MF-Q74",
@@ -2827,7 +2892,10 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/83"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/83",
+      "first_test": "Sample both endpoints of a fade and a muted interval in decoded PCM. Compare against the planned gains.",
+      "excludes": "Loudness normalization and changing the video cut",
+      "review_example": "Listen for a beat at sample 96000 and compare both decoded channels against the plan."
     },
     {
       "id": "MF-Q75",
@@ -2885,7 +2953,10 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/84"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/84",
+      "first_test": "Supply a stream with the wrong frame rate. Reject it before replacing an existing export.",
+      "excludes": "Plugin overlays, snapshots and new profiles beyond the brief",
+      "review_example": "Inspect the first incoming frame after decoding a two-shot file. Keep the prior output on failure."
     },
     {
       "id": "MF-Q76",
@@ -2943,7 +3014,10 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/85"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/85",
+      "first_test": "Compare the frames adjacent to a cut in a lossless range with the same full render.",
+      "excludes": "New encoder backends and timeline mutations",
+      "review_note": "Keep the listed CLI command. When the export crate exists, also run cargo test -p mf-export to exercise its range renderer."
     },
     {
       "id": "MF-Q77",
@@ -3006,7 +3080,10 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/86"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/86",
+      "first_test": "Render twice, change a single title parameter and compare only the affected lossless frame hashes.",
+      "excludes": "Container byte guarantees and cross-build performance claims",
+      "review_example": "Seed one displaced caption and one wrong gain in separate controls. Confirm that the visual and audio oracles fail independently."
     },
     {
       "id": "MF-Q78",
@@ -3049,7 +3126,10 @@
       "labels": [
         "quest"
       ],
-      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/87"
+      "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/87",
+      "first_test": "Align a beep with a flash in irregularly spaced frames. Check the exported alignment after trimming.",
+      "excludes": "Changing the project clock or adding capture software",
+      "review_example": "Prove that proxy relinking preserves the intended source timestamp for a variable-rate clip."
     }
   ]
 }

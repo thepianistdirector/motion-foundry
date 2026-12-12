@@ -1,38 +1,38 @@
 {
-  "vision": "Motion Foundry is building a free, open, local-first video studio for short videos such as product demos, release announcements and explainers. The goal: a video lives in one small, readable project file kept next to the code. A person edits it by eye in a desktop app; a script or an AI assistant edits the same file with the mf command-line tool and renders it. Both get exactly the same picture and sound, every time. Everything runs on your own computer: no account, no upload, no per-minute rendering bill. Animated titles and effects come as small add-ons that run in a sandbox with no direct access to your files, your network or your other programs. When the product changes, you change a line and render again. Today the project format and its library exist; the command-line tool, rendering and the desktop app are built in the quarters below.",
+  "vision": "Our ambition is to build the world's best open AI-native professional video editor. This is a long-term proposal. The approved first year pairs a local desktop studio and a headless CLI over one inspectable project and render graph for engineering teams, creators and agents. See AGENTS.md, Ratified Project Direction (owner record 2026-12-08-motion-foundry-motion-foundry-north-star-5bfbdc). A first-time storyteller and a finishing team should share one project, from manual 4K editing to color, compositing, sound and delivery. Compare several editable cuts while work continues. Keep a performance, change the music and reject stale suggestions. Every step must also work without AI.",
   "horizons": [
     {
-      "label": "5 years",
-      "summary": "By 2031 a video is as easy to keep up to date as a page of text. A product's videos change when the product changes, in every language and screen shape, without anyone re-editing them by hand. Teachers, non-profits and small businesses make professional videos on ordinary laptops with no subscription and no upload. The project format is a shared, documented standard that other tools read and write, and a video made today still renders the same years later.",
+      "label": "10 years",
+      "summary": "By 2036, finish a feature in the same open editor a beginner uses for a first short.",
       "goals": [
-        "The project format is a documented standard that at least two other editors or tools read and write.",
-        "A video made with version 1.0 still opens and renders to the same frames five years later.",
-        "Videos update automatically in every language and screen shape when the product they show changes.",
-        "Professional videos are made on ordinary laptops with no subscription, no account and no upload.",
-        "A healthy commons: many maintainers in several countries, and no single company controls the project."
+        "Audition several AI cuts of hours of footage while an editor continues working. Preserve the chosen performance through grading, compositing, mixing and final delivery.",
+        "Reproduce an independently judged feature workflow without AI. Compare quality and editor preference against professional alternatives."
+      ]
+    },
+    {
+      "label": "5 years",
+      "summary": "By 2031, move a production between studios and hardware without losing intent.",
+      "goals": [
+        "Reopen a v1 archive and exchange it with two independent tools. Verify source links, edit decisions, effects, timing, color and mix automation.",
+        "Rebuild offline with archived tools. Have another maintainer exercise migration and recovery."
       ]
     },
     {
       "label": "3 years",
-      "summary": "By the end of 2029 Motion Foundry is how open-source projects and software teams make their videos. Each release can ship its own demo, changelog video and tutorials, rebuilt from the code and its recordings, reviewed in the same pull request and captioned in many languages. AI assistants use it as their video tool: they make a first cut, check it frame by frame and by ear, and hand a person a project to polish. Hundreds of community titles, transitions and styles exist.",
+      "summary": "By 2029, complete a long-form multicamera production with professional interchange and responsive offline editing.",
       "goals": [
-        "Release videos are rebuilt from code and recordings and reviewed in the same pull request as the code.",
-        "AI assistants make a first cut, check their own output frame by frame and by ear, and fix it.",
-        "Captions in many languages without any paid service.",
-        "A catalogue of hundreds of checked community titles, transitions and visual styles.",
-        "Courses, documentation sites and small studios use the desktop editor instead of paid tools."
+        "Hand picture and sound to another studio, reconform proxies and compare the returned master against the approved timeline.",
+        "Regenerate a multilingual tutorial from a release change and review the affected frames, caption cues and mix."
       ]
     },
     {
       "label": "12 months",
-      "summary": "In one year Motion Foundry reaches version 1.0. First, videos from the command line; then a desktop studio on macOS, Linux and Windows with synced preview and export identical to it; then launch videos made automatically from code changes, screen recordings and voice-overs; and finally wide, vertical and square exports, fast hardware rendering, free captions, signed downloads and a checked catalogue of community add-ons.",
+      "summary": "Take one film from first assembly through three delivery formats.",
       "goals": [
-        "Build and render a one-minute video with two clips, music, an animated title and a crossfade from a few commands.",
-        "Open the same project in a desktop app, play it with sound in sync, edit on a timeline and export what you saw.",
-        "Turn a code change, a screen recording and a voice-over into a launch video automatically.",
-        "Live preview that keeps up at 60 frames per second, and checks that catch a broken video before anyone watches it.",
-        "One project exports wide, vertical and square versions without re-editing.",
-        "Signed downloads and a catalogue of community add-ons that are checked before install."
+        "Build the one-minute story through the CLI. Check an actual four-second export first. Open the story in a read-only desktop viewer.",
+        "Cut by transcript or keyboard, audition reversible AI edits and recover a one-minute project after interruption.",
+        "Edit 4K originals with proxies. Switch agents midway and finish disconnected with manual controls.",
+        "Run a long-form stress trial and compare the same edit in professional tools. Target v1.0 only after review of fidelity, recovery and packaging."
       ]
     }
   ],
@@ -40,54 +40,48 @@
     {
       "label": "Q1 · Dec 2026–Feb 2027",
       "status": "now",
-      "theme": "Videos from the command line",
-      "summary": "Six two-week waves from 8 December to 1 March. Read media and check projects; build a video from the terminal with mf commands; safe edits, an exact render plan and a plugin sandbox; animated titles and exact picture export; a checked, playable MP4 from mf render; and four sample videos rendered repeatably in CI on every change, with screen recordings handled, test builds, a first-video tutorial and a first desktop window. At the end a person or an AI assistant can build and render a one-minute video entirely from the command line.",
+      "theme": "One timeline from a manual trim to a checked MP4",
+      "summary": "Build the one-minute story through the CLI. Check an actual four-second export first. Open the story in a read-only desktop viewer.",
       "goals": [
-        "mf validate, mf inspect and mf probe check projects and read media facts from a terminal.",
-        "mf new, mf import and mf edit place, trim, split, move and delete clips and add a title, a crossfade and volume changes.",
-        "Every edit can be previewed, undone or batched, and every project compiles into one exact render plan.",
-        "Animated titles come from WebAssembly plugins with no access to files, network or other programs.",
-        "mf render produces a checked, playable MP4 with cuts, crossfades, titles and the audio mix.",
-        "CI renders the one-minute story and three more videos on every change, and renders are repeatable."
+        "Validate the one-minute story. Probe the media, report two missing sources, restore them, undo a trim and sample gain at a known tick. Check the format reference and the media tests in CI.",
+        "Import and arrange two shots. Trim at a beat, add a title and a crossfade, lower the music and relink a moved source. Check the saved project.",
+        "Compare dry runs of three candidate batches. Apply one, undo it and compare the original bytes. Inspect the render plan and reject an unauthorized plugin operation.",
+        "Inspect two title packs, sample opacity on both sides of the beat and compare the crossfade boundaries. Cancel a picture job and check for a partial file.",
+        "Decode a four-second MP4. Compare all 120 frames with the plan, check the title at frame 60 and locate the cue at sample 96,000 on both 48 kHz channels. Compare a lossless excerpt with the full render.",
+        "Render four stories in CI. Run lint, check a variable-rate recording, verify package checksums and follow the first-video guide. Open a project in the read-only desktop viewer."
       ]
     },
     {
       "label": "Q2 · Mar–May 2027",
       "status": "next",
-      "theme": "The desktop studio and the first full release",
-      "summary": "The same project opens in a desktop app on macOS, Linux and Windows. You play it with sound in sync, edit on a timeline with keyboard or mouse, add spring and curve animations, mix voice and music with automatic ducking, and export a video identical to the preview. Projects reopen and recover cleanly after a crash. Version 0.1 is the first full release in Q2. Spring animation and automatic ducking follow in 0.2, and version 1.0 follows in Q4.",
+      "theme": "Finish the story on desktop",
+      "summary": "Cut by transcript or keyboard, audition reversible AI edits and recover a one-minute project after interruption.",
       "goals": [
-        "Desktop app on macOS, Linux and Windows opens the same project files as the mf command.",
-        "Preview plays picture and sound in sync and matches the exported MP4.",
-        "Timeline editing by keyboard and mouse: arrange, trim, title, crossfade, volume and fades.",
-        "Voice and music mixing with automatic ducking.",
-        "Projects reopen and recover cleanly after a crash."
+        "For v0.1, import two clips and music. Check synchronized preview and export, animated title, crossfade, volume and fades on Linux, macOS and Windows. Restore a moved source and reopen without timing drift.",
+        "Compare two independent MCP clients using the same local operations. Replay a proposal offline from Markdown, JSON and selected editable ranges. Both routes must reject a changed revision.",
+        "For v0.2, refine keyframes, spring motion, EQ, compression, meters and automatic voice ducking. Compare the envelope with a reference mix."
       ]
     },
     {
       "label": "Q3 · Jun–Aug 2027",
       "status": "later",
-      "theme": "Videos made from your software",
-      "summary": "Turn a code change, a screen or terminal recording and a voice-over into a launch video automatically, with animated code highlights and zooms that follow the cursor. A live preview keeps up at 60 frames per second, and checks catch a broken video before anyone watches it. Add-on authors get a kit to build, test and share effects.",
+      "theme": "Finish a demanding multicamera short",
+      "summary": "Edit 4K originals with proxies. Switch agents midway and finish disconnected with manual controls.",
       "goals": [
-        "Launch videos built automatically from a code change, a recording and a voice-over.",
-        "Animated code highlights and zooms that follow the cursor.",
-        "Live preview at 60 frames per second.",
-        "Automatic checks catch a broken video before anyone watches it.",
-        "An add-on kit to build, test and share effects."
+        "Conform multicamera angles back to originals. Check color, masks, compositing, motion graphics, multitrack automation and accessible captions at each cut.",
+        "Measure 1080p60 preview on named machines, including p95 scrub latency, memory, dropped frames and input latency during background analysis. Compare GPU and software frames.",
+        "Rebuild one release video from a code diff, capture and narration. Trace highlights and cursor zooms to source events. Detect seeded freezes and sync errors. Reload a pack locally and test its permissions."
       ]
     },
     {
       "label": "Q4 · Sep–Nov 2027",
       "status": "later",
-      "theme": "Version 1.0",
-      "summary": "One project exports wide, vertical and square versions without re-editing, renders fast on your graphics hardware, adds captions without any paid service, installs from signed downloads, and offers a catalogue of community add-ons that are checked before you install them.",
+      "theme": "Benchmark a professional finish",
+      "summary": "Run a long-form stress trial and compare the same edit in professional tools. Target v1.0 only after review of fidelity, recovery and packaging.",
       "goals": [
-        "Wide, vertical and square exports from one project without re-editing.",
-        "Fast rendering on the graphics hardware you already have.",
-        "Captions without any paid service.",
-        "Signed downloads for macOS, Linux and Windows.",
-        "A catalogue of community add-ons checked before install."
+        "Compare decoded preview and export frame by frame at 16:9, 9:16 and 1:1. Check SRT and VTT cues at 360 pixels wide, nested edits and sample alignment across layouts.",
+        "Publish the workload and hardware with results before claiming any advantage. Record novice time to first export, expert task time, sustained playback, peak memory, export speed and voluntary preference. Test the software fallback.",
+        "Ask an independent contributor to add an operation through the SDK and replay it offline. Verify signed installers, rebuilds and FFmpeg licensing on three platforms. Reject a tampered catalog pack."
       ]
     }
   ]

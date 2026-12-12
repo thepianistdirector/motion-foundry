@@ -51,10 +51,22 @@ def validate_waves(waves: object, errors: list[str]) -> list[str]:
     return order
 
 
+def in_quarter(q: dict) -> bool:
+    """Completion keeps a published slot. Earlier milestones have no wave."""
+    return q.get("status") == "open" or (
+        q.get("status") == "done" and q.get("wave") is not None
+    )
+
+
+def valid_task_id(value: object) -> bool:
+    return isinstance(value, str) and TANDUNA_TASK_ID_RE.fullmatch(value) is not None
+
+
 def validate_planning_fields(q: dict, prefix: str, wave_order: list[str], errors: list[str]) -> None:
     """Fields that turn a quest into a schedulable, agent-sized unit of work."""
     task_id = q.get("tanduna_task_id")
-    if task_id is not None and (not isinstance(task_id, str) or not TANDUNA_TASK_ID_RE.match(task_id)):
+    planned = in_quarter(q) and q.get("wave") is not None
+    if (planned or task_id is not None) and not valid_task_id(task_id):
         errors.append(f"{prefix}: tanduna_task_id must match tsk_<32 hex> (got {task_id!r})")
 
     budget = q.get("max_changed_lines")
@@ -114,6 +126,7 @@ def validate_data(data: object) -> list[str]:
 
     seen_ids: set[str] = set()
     seen_issues: set[str] = set()
+    published_tasks: dict[str, str] = {}
     deps_map: dict[str, list[str]] = {}
     wave_of: dict[str, str] = {}
     open_ids: set[str] = set()
@@ -205,6 +218,12 @@ def validate_data(data: object) -> list[str]:
             wave_of[qid] = q["wave"]
         if isinstance(qid, str) and q.get("status") == "open":
             open_ids.add(qid)
+        if isinstance(qid, str) and in_quarter(q):
+            task = q.get("tanduna_task_id")
+            if isinstance(task, str):
+                if task in published_tasks:
+                    errors.append(f"{prefix}: duplicate tanduna_task_id shared with {published_tasks[task]}")
+                published_tasks[task] = qid
         if q.get("status") == "superseded":
             if isinstance(qid, str):
                 superseded_by[qid] = q.get("superseded_by")
@@ -255,6 +274,27 @@ def validate_data(data: object) -> list[str]:
             break
 
     return errors
+
+
+def validate_plan(data: dict, plan: dict) -> list[str]:
+    """Compare the quarter roster with its publication map, including duplicates."""
+    expected = [
+        (q["id"], q.get("wave"), q.get("tanduna_task_id"))
+        for q in data["quests"] if in_quarter(q)
+    ]
+    actual = [
+        (q["id"], wave["id"], q.get("taskId"))
+        for wave in plan["waves"] for q in wave["quests"]
+    ]
+    for source, rows in (("queue", expected), ("quarter plan", actual)):
+        for qid, _, task_id in rows:
+            if not valid_task_id(task_id):
+                return [f"{source}: {qid} needs a valid published task id"]
+    expected.sort()
+    actual.sort()
+    if actual != expected:
+        return ["Quarter plan differs from the published roster in quest id, wave or task id"]
+    return []
 
 
 def validate_file(path: Path) -> list[str]:

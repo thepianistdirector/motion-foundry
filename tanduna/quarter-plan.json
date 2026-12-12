@@ -80,7 +80,8 @@
           "published": true,
           "plan": "re-planned quarter plan"
         }
-      ]
+      ],
+      "demo": "Find the beat and inspect the source"
     },
     {
       "id": "W2",
@@ -106,7 +107,8 @@
           "published": true,
           "plan": "re-planned quarter plan"
         }
-      ]
+      ],
+      "demo": "Cut without losing sync"
     },
     {
       "id": "W3",
@@ -138,7 +140,8 @@
           "published": true,
           "plan": "re-planned quarter plan"
         }
-      ]
+      ],
+      "demo": "Compare three editable cuts"
     },
     {
       "id": "W4",
@@ -170,7 +173,8 @@
           "published": true,
           "plan": "re-planned quarter plan"
         }
-      ]
+      ],
+      "demo": "Animate a title over the beat"
     },
     {
       "id": "W5",
@@ -202,7 +206,8 @@
           "published": true,
           "plan": "re-planned quarter plan"
         }
-      ]
+      ],
+      "demo": "Decode the short"
     },
     {
       "id": "W6",
@@ -246,7 +251,8 @@
           "published": true,
           "plan": "re-planned quarter plan"
         }
-      ]
+      ],
+      "demo": "Recover the approved cut"
     }
   ]
 }

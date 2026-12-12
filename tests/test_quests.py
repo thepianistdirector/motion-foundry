@@ -99,6 +99,7 @@ def _wave_payload() -> dict:
         q["id"] = f"MF-Q0{i}"
         q["issue_url"] = f"https://github.com/thepianistdirector/motion-foundry/issues/{20 + i}"
         q["wave"] = wave
+        q["tanduna_task_id"] = f"tsk_{i:032x}"
         quests.append(q)
     quests[2]["depends_on"] = ["MF-Q01"]
     return {
@@ -117,6 +118,58 @@ def _wave_payload() -> dict:
 
 
 class TestQuestWaves(unittest.TestCase):
+    def test_duplicate_live_task_id_fails(self) -> None:
+        payload = _wave_payload()
+        payload["quests"][1]["tanduna_task_id"] = payload["quests"][0]["tanduna_task_id"]
+        errors = validate_quests.validate_data(payload)
+        self.assertTrue(any("duplicate tanduna_task_id" in e for e in errors), errors)
+
+    def test_matching_invalid_publication_ids_are_not_a_match(self) -> None:
+        for invalid in (None, "", "tsk_short", "tsk_" + "0" * 32 + "\n"):
+            queue = json.loads((ROOT / "tanduna/quests.json").read_text())
+            plan = json.loads((ROOT / "tanduna/quarter-plan.json").read_text())
+            item = plan["waves"][0]["quests"][0]
+            quest = next(q for q in queue["quests"] if q["id"] == item["id"])
+            item["taskId"] = quest["tanduna_task_id"] = invalid
+            with self.subTest(invalid=invalid):
+                self.assertTrue(validate_quests.validate_plan(queue, plan))
+                self.assertTrue(validate_quests.validate_data(queue))
+        del item["taskId"]
+        del quest["tanduna_task_id"]
+        self.assertTrue(validate_quests.validate_plan(queue, plan))
+        self.assertTrue(validate_quests.validate_data(queue))
+
+    def test_completing_a_wave_member_preserves_its_publication(self) -> None:
+        queue = json.loads((ROOT / "tanduna/quests.json").read_text())
+        plan = json.loads((ROOT / "tanduna/quarter-plan.json").read_text())
+        for code in ("MF-Q04", "MF-Q05", "MF-Q11"):
+            with self.subTest(code=code):
+                quest = next(q for q in queue["quests"] if q["id"] == code)
+                quest["status"] = "done"
+                self.assertEqual(validate_quests.validate_data(queue), [])
+                self.assertEqual(validate_quests.validate_plan(queue, plan), [])
+                truncated = copy.deepcopy(plan)
+                items = truncated["waves"][0]["quests"]
+                items.remove(next(q for q in items if q["id"] == code))
+                self.assertTrue(validate_quests.validate_plan(queue, truncated))
+        quest["tanduna_task_id"] = next(
+            q["tanduna_task_id"] for q in queue["quests"] if q["id"] == "MF-Q04"
+        )
+        self.assertTrue(validate_quests.validate_data(queue))
+        quest["tanduna_task_id"] = None
+        self.assertTrue(validate_quests.validate_data(queue))
+
+    def test_quarter_wave_and_identity_match_the_published_roster(self) -> None:
+        queue = json.loads((ROOT / "tanduna/quests.json").read_text())
+        plan = json.loads((ROOT / "tanduna/quarter-plan.json").read_text())
+        self.assertEqual(validate_quests.validate_plan(queue, plan), [])
+        for key in ("id", "taskId"):
+            changed = copy.deepcopy(plan)
+            changed["waves"][0]["quests"][0][key] = "changed"
+            self.assertTrue(validate_quests.validate_plan(queue, changed), key)
+        plan["waves"][1]["quests"].append(plan["waves"][0]["quests"].pop())
+        self.assertTrue(validate_quests.validate_plan(queue, plan))
+
     def test_valid_wave_payload_passes(self) -> None:
         self.assertEqual(validate_quests.validate_data(_wave_payload()), [])
 

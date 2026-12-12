@@ -1,6 +1,6 @@
 # Progress
 
-Current factual status of Motion Foundry. Updated on every merged PR.
+Historical baseline at [bcb7787](https://github.com/thepianistdirector/motion-foundry/commit/bcb778701602175f916f685a8eed981d109bc6d2) on 11 December 2026. Run the [quickstart](README.md#try-the-edit) to check the Rust project library.
 
 ## Implemented
 
@@ -11,20 +11,22 @@ Current factual status of Motion Foundry. Updated on every merged PR.
 
 - **T3b (PR #18, merged `84e0429`):** Post-merge sync: quest scope paths include `Cargo.toml` / `Cargo.lock`, Tanduna task ids in `tanduna/quests.json`, README / PROGRESS / BLOCKERS up to date.
 
-## In Progress
+- **Planning** · [#51](https://github.com/thepianistdirector/motion-foundry/pull/51) merged at `8b2992e` and [#68](https://github.com/thepianistdirector/motion-foundry/pull/68) at `bcb7787`. These changes describe targets.
 
-- **T5 (PR #51, open):** The first quarter planned in plain words and as quests: a readable 3-month, 12-month, 3-year and 5-year roadmap in `README.md`, `ROADMAP.md` and `tanduna/roadmap.json`; six two-week waves (`W1`..`W6`, 8 December 2026 to 1 March 2027) with 57 agent-sized quests in `tanduna/quests.json` (issues #6–#12, #14, #15, #19–#50, #52–#67); the intended wave grouping with Tanduna task ids in `tanduna/quarter-plan.json`; a validator for waves and quest sizes; and Codex-made project images in `docs/assets/tanduna/` (listed in `images.json`). On Tanduna, all 57 quests are published: `MF-Q04`, `MF-Q05`, `MF-Q09` and `MF-Q11` in a first Wave 1 plan, and the other 53 in the quarter plan (publication `tpub_3d91e85692a329276749257eb089af8c`, self-review passed). On 9 December 2026 a quality review re-planned the quarter (PR #69, open): 48 quests merged into 17 bigger ones (`MF-Q61`..`MF-Q77`, issues #70–#86), five moved unchanged, and one added (`MF-Q78`, #87). The re-planned quarter plan is published on Tanduna as `tpub_c5f9ec91186b1a96a867d9ef951bae1d` (self-review passed); the 53 replaced quests are superseded there and marked `superseded` in `tanduna/quests.json`. The quarter now has 27 open quests.
+## Published work queue
 
-## Next Up
+The [9 December plan record](https://github.com/thepianistdirector/motion-foundry/pull/69) reconciles three Tanduna publications. Of 80 published records, 53 were retired. Forty-eight briefs became 17. Five more retained their quest codes but changed task IDs. The retired set includes Q09 from the first wave and 52 entries from the earlier quarter. Q78 was added. The [publication history](tanduna/quarter-plan.json) preserves earlier attempts. The [live board](https://tanduna.com/projects/motion-foundry) reports planning review status separately from implementation review. To reproduce the 12 December planning snapshot, list open quests for `motion-foundry` with `tanduna.quests.list`, follow all pages and keep `publication.state == PUBLISHED`. Match each task ID to the [quarter plan](tanduna/quarter-plan.json). All 27 matched records had `publication.reviewStatus == PASSED`. That field describes planning only.
 
-Quests are claimed on their GitHub issue so contributors do not collide. The waves follow [ROADMAP.md](ROADMAP.md#engineering-milestones-and-quests):
+On 11 December, [Tanduna](https://tanduna.com/projects/motion-foundry) showed 0 of 27 active quests complete. Its eight groups span [six delivery windows](ROADMAP.md#the-next-3-months). Q01–03 landed earlier and sit outside that denominator.
 
-- **W1 · Read media and check projects (8–21 Dec):** `MF-Q04` (`mf validate` / `mf inspect`), `MF-Q05` (`mf-timeline`), `MF-Q11` (`mf-motion`), `MF-Q61` (`mf probe`), `MF-Q63` (real media in CI and `dev_doctor`), `MF-Q68` (format reference and examples).
-- **W2–W6:** terminal editing commands, safe edits, the render plan and the plugin sandbox, title plugins and exact export, `mf render`, and CI proof of four sample videos (see [ROADMAP.md](ROADMAP.md#engineering-milestones-and-quests)).
+## What can start?
 
-## Not Yet Implemented
+Q04, Q05, Q11 and Q70 have no outstanding repository prerequisite at this baseline. Check claims first. At the snapshot, Tanduna also listed Q10, Q61, Q68 and Q69 as available. Wait for Q04 before matching the inspection output, adding probe or documenting diagnostics. Wait for Q05 before Q69. Cross-publication dependencies can be absent from the public view.
 
-- Rust crates beyond `mf-project` (`mf-cli`, `mf-timeline`, `mf-render-graph`, `mf-plugin`, `mf-media`)
-- Sandboxed WebAssembly/JS plugin host and sample packs
-- Tauri 2 + React/TypeScript desktop studio and synchronized preview
-- End-to-end 1-minute sample project and playable MP4 export proof
+## Submitted for review
+
+The GitHub issues for [validation and inspection](https://github.com/thepianistdirector/motion-foundry/pull/90), [timeline edits](https://github.com/thepianistdirector/motion-foundry/pull/89) and [motion curves](https://github.com/thepianistdirector/motion-foundry/pull/91) have work claims and separate draft PRs. Check the current head and reservation before working on any branch. None counts as a completed prerequisite in this snapshot.
+
+## Still planned
+
+The only workspace crate at this revision is `mf-project`. The CLI, timeline operations, graph, sandbox, sample generator, synced desktop preview and verified MP4 export remain open. The sample JSON is a timing reference. Its source media is not bundled.
