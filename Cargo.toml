@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/mf-cli",
     "crates/mf-project",
 ]
 
