@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //! Reversible edits in project ticks. History belongs to this session.
 //! Every operation validates a private candidate before publishing it.
-use mf_project::{Clip, Project, ProjectError, MAX_TICKS};
+use mf_project::{Clip, Project, ProjectError, TrackKind, MAX_TICKS};
+use std::sync::Arc;
 
 pub enum Edge {
     Start,
@@ -13,6 +14,9 @@ pub enum Edit<'a> {
     Import(&'a str, Clip),
     /// Clip id and half-open source range. Keep the timeline start fixed.
     Trim(&'a str, u64, u64),
+    /// Roll a cut between two touching video clips to an absolute frame
+    /// boundary. Keep both outer edges and all other tracks fixed.
+    Roll(&'a str, &'a str, u64),
     /// Clip id, absolute timeline tick and new right-hand id.
     Split(&'a str, u64, &'a str),
     /// Reorder on the same track by moving to an absolute start tick.
@@ -24,34 +28,89 @@ pub enum Edit<'a> {
     Snap(&'a str, Edge, Option<u64>, u64),
 }
 
+/// Capture before starting analysis. The editor can keep working while a
+/// worker prepares multiple independent suggestions against this revision.
+#[derive(Clone)]
+pub struct Snapshot {
+    project: Arc<Project>,
+    revision: Arc<()>,
+}
+
+/// An immutable candidate. Drop it to reject the edit.
+pub struct Preview {
+    project: Project,
+    revision: Arc<()>,
+}
+
+impl Preview {
+    pub fn project(&self) -> &Project {
+        &self.project
+    }
+}
+
+impl Snapshot {
+    pub fn project(&self) -> &Project {
+        &self.project
+    }
+
+    pub fn preview(&self, edit: Edit<'_>) -> Result<Preview, ProjectError> {
+        let mut project = self.project().clone();
+        edit.run(&mut project)?;
+        project.validate()?;
+        Ok(Preview {
+            project,
+            revision: self.revision.clone(),
+        })
+    }
+}
+
 pub struct Timeline {
-    current: Project,
-    past: Vec<Project>,
-    future: Vec<Project>,
+    current: Snapshot,
+    past: Vec<Arc<Project>>,
+    future: Vec<Arc<Project>>,
 }
 
 impl Timeline {
     pub fn new(current: Project) -> Result<Self, ProjectError> {
         current.validate()?;
         Ok(Self {
-            current,
+            current: Snapshot {
+                project: Arc::new(current),
+                revision: Arc::new(()),
+            },
             past: vec![],
             future: vec![],
         })
     }
     pub fn project(&self) -> &Project {
-        &self.current
+        self.current.project()
+    }
+    pub fn snapshot(&self) -> Snapshot {
+        self.current.clone()
+    }
+
+    pub fn preview(&self, edit: Edit<'_>) -> Result<Preview, ProjectError> {
+        self.current.preview(edit)
     }
 
     /// Returns false for a no-op. Failed and unchanged commands preserve redo.
     pub fn apply(&mut self, edit: Edit<'_>) -> Result<bool, ProjectError> {
-        let mut next = self.current.clone();
-        edit.run(&mut next)?;
-        next.validate()?;
-        if next == self.current {
+        self.accept(self.preview(edit)?)
+    }
+
+    /// Only an explicit acceptance changes the edit. Identity is local to
+    /// this session, even if undo restored byte-identical project content.
+    pub fn accept(&mut self, candidate: Preview) -> Result<bool, ProjectError> {
+        if !Arc::ptr_eq(&self.current.revision, &candidate.revision) {
+            return Err(invalid(
+                "stale preview, request a fresh cut on the current timeline",
+            ));
+        }
+        if candidate.project == *self.project() {
             return Ok(false);
         }
-        self.past.push(std::mem::replace(&mut self.current, next));
+        self.past
+            .push(self.current.replace(Arc::new(candidate.project)));
         self.future.clear();
         Ok(true)
     }
@@ -63,9 +122,20 @@ impl Timeline {
     }
 }
 
-fn transfer(current: &mut Project, from: &mut Vec<Project>, to: &mut Vec<Project>) -> bool {
+impl Snapshot {
+    fn replace(&mut self, next: Arc<Project>) -> Arc<Project> {
+        self.revision = Arc::new(());
+        std::mem::replace(&mut self.project, next)
+    }
+}
+
+fn transfer(
+    current: &mut Snapshot,
+    from: &mut Vec<Arc<Project>>,
+    to: &mut Vec<Arc<Project>>,
+) -> bool {
     let Some(p) = from.pop() else { return false };
-    to.push(std::mem::replace(current, p));
+    to.push(current.replace(p));
     true
 }
 
@@ -97,6 +167,35 @@ impl Edit<'_> {
                 let clip = &mut p.tracks[t].clips[i];
                 clip.source_in_ticks = start;
                 clip.source_out_ticks = end;
+            }
+            Self::Roll(left, right, at) => {
+                let (t, i) = locate(p, left)?;
+                let (other, j) = locate(p, right)?;
+                if t != other || p.tracks[t].kind != TrackKind::Video {
+                    return Err(invalid("roll needs one video track"));
+                }
+                let clips = &mut p.tracks[t].clips;
+                let cut = clips[j].timeline_start_ticks;
+                if clips[i].timeline_end_ticks() != Some(cut) {
+                    return Err(invalid("roll needs two adjacent clips in playback order"));
+                }
+                if at > MAX_TICKS
+                    || !p
+                        .timebase
+                        .is_frame_aligned(at, p.frame_rate)
+                        .map_err(|e| invalid(e.to_string()))?
+                {
+                    return Err(invalid("roll needs a valid frame boundary"));
+                }
+                // The validated project bounds each operand by MAX_TICKS.
+                let shift = |x: u64| {
+                    (x + at)
+                        .checked_sub(cut)
+                        .ok_or_else(|| invalid("roll would precede the start of a source"))
+                };
+                clips[i].source_out_ticks = shift(clips[i].source_out_ticks)?;
+                clips[j].source_in_ticks = shift(clips[j].source_in_ticks)?;
+                clips[j].timeline_start_ticks = at;
             }
             Self::Split(id, at, right_id) => {
                 let (t, i) = locate(p, id)?;

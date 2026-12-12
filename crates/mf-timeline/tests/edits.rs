@@ -135,3 +135,77 @@ fn nearest_non_frame_edge_and_earlier_tie_win() {
         .unwrap();
     assert_eq!(t.project().tracks[0].clips[3].timeline_start_ticks, 4012170);
 }
+
+#[test]
+fn audition_rolls_without_touching_the_mix_or_the_original() {
+    let mut p = story();
+    p.resolution.width = 3840;
+    p.resolution.height = 2160;
+    // Track storage order is not necessarily playback order.
+    p.tracks[0].clips.reverse();
+    let mut t = Timeline::new(p.clone()).unwrap();
+    let early = t.preview(Roll("clip-1", "clip-2", 1798000)).unwrap();
+    let late = t.preview(Roll("clip-1", "clip-2", 1802000)).unwrap();
+    assert_eq!(t.project(), &p);
+    let clips = &early.project().tracks[0].clips;
+    assert_eq!(clips[1].source_out_ticks, 1798000);
+    assert_eq!(clips[0].source_in_ticks, 118000);
+    assert_eq!(clips[0].timeline_start_ticks, 1798000);
+    assert_eq!(clips[0].timeline_end_ticks(), Some(3600000));
+    let expected = early.project().to_json_string_pretty().unwrap();
+    assert!(t.accept(early).unwrap());
+    assert!(t.accept(late).is_err());
+    assert_eq!(bytes(&t), expected);
+    assert_eq!(t.project().tracks[1], p.tracks[1]);
+    assert_eq!(t.project().transitions, p.transitions);
+    assert!(t.undo());
+    assert_eq!(bytes(&t), p.to_json_string_pretty().unwrap());
+    assert!(t.redo());
+    assert_eq!(bytes(&t), expected);
+}
+
+#[test]
+fn manual_edits_and_history_navigation_expire_suggestions() {
+    let mut t = Timeline::new(story()).unwrap();
+    let suggest = |t: &Timeline| t.preview(Roll("clip-1", "clip-2", 1802000)).unwrap();
+    let old = suggest(&t);
+    let same_bytes = suggest(&t);
+    let foreign = suggest(&Timeline::new(story()).unwrap());
+    assert!(t.accept(foreign).is_err());
+    t.apply(Split("music-1", 120000, "beat")).unwrap();
+    let manual = bytes(&t);
+    assert!(t.accept(old).is_err());
+    assert_eq!(bytes(&t), manual);
+    assert!(t.undo());
+    assert!(t.accept(same_bytes).is_err());
+    let before_redo = suggest(&t);
+    assert!(t.redo());
+    assert!(t.accept(before_redo).is_err());
+    assert_eq!(bytes(&t), manual);
+}
+
+#[test]
+fn invalid_handles_and_off_frame_rolls_cannot_disturb_a_pending_choice() {
+    let mut t = Timeline::new(story()).unwrap();
+    let proposal = t.preview(Roll("clip-1", "clip-2", 1802000)).unwrap();
+    for at in [0, 1690000, 1800001, 2080000, 3600000, u64::MAX] {
+        assert!(t.apply(Roll("clip-1", "clip-2", at)).is_err());
+    }
+    assert!(t.apply(Roll("clip-1", "music-1", 1800000)).is_err());
+    assert!(!t.apply(Roll("clip-1", "clip-2", 1800000)).unwrap());
+    assert!(t.accept(proposal).unwrap());
+}
+
+#[test]
+fn a_worker_can_finish_after_the_human_has_made_a_cut() {
+    let mut t = Timeline::new(story()).unwrap();
+    let snapshot = t.snapshot();
+    t.apply(Split("clip-1", 600000, "new")).unwrap();
+    let late = std::thread::spawn(move || snapshot.preview(Roll("clip-1", "clip-2", 1802000)))
+        .join()
+        .unwrap()
+        .unwrap();
+    assert!(t.accept(late).is_err());
+    assert!(t.undo());
+    assert_eq!(t.project(), &story());
+}
