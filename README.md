@@ -1,8 +1,12 @@
 # Motion Foundry
 
-**Make a product demo you can update with the next release.** Keep the cuts, captions and sound settings in a readable JSON file beside your code. A creator can review the edit and a teammate can check exactly what changed.
+**Our ambition is to build the world's best open AI-native professional video editor.**
 
-Today you can check and reopen a sample edit with the Rust library. The command-line editor, desktop preview and MP4 exporter are planned. The [project status](PROGRESS.md) tracks what has landed.
+Keep the actor’s pause. Try three different cuts. Change the music without losing the performance. We want a first-time storyteller and a professional team to share one editable project, from manual 4K cutting through color, compositing, sound and delivery. AI suggestions should be optional, visible on the timeline and easy to reject.
+
+**On main today** you can validate, save and reopen a sample edit with Rust. The desktop editor, AI assistant and production exporter are planned. See [what has landed](PROGRESS.md).
+
+**In review** you can [audition two cuts and reject a stale suggestion](docs/first-cut.md#compare-two-cuts) or share timing for just one edit. These are separate draft branches. The examples need no model, account or media download.
 
 ## Try the edit
 
@@ -20,7 +24,7 @@ Look for `atomic_save_and_reopen_round_trip_everything` and `missing_media_is_re
 
 ## Make a first contribution
 
-Try to break [the draft media check](https://github.com/thepianistdirector/motion-foundry/pull/90). In a temporary copy of the example, make one source path a directory and leave the other two missing. Check for three separate diagnostics and verify that the project stays unchanged. Compare your result with the [validation brief](https://github.com/thepianistdirector/motion-foundry/issues/6) before proposing a regression test.
+Take the [cut review exercise](docs/first-cut.md#compare-two-cuts). As an editor, describe the moment that must survive a faster cut. As a developer, try to reproduce a lost manual edit or a one-frame slip. As an accessibility reviewer, check caption placement at 360 pixels wide. Include the expected frame, actual frame and project revision in your report. Use only original or cleared material.
 
 For new work, check the [quest list](tanduna/quests.json) and [Tanduna](https://tanduna.com/projects/motion-foundry) for prerequisites and claims. Follow the [contribution guide](CONTRIBUTING.md).
 

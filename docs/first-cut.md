@@ -39,3 +39,46 @@ For the first playback check, use two original generated shots and a 48 kHz beat
 Decode the MP4 and count 120 frames. Compare the picture and sound immediately before, at and after the cut. Record the measured beat offset and codec tolerance. Use lossless samples for exact comparisons. A matching container duration alone cannot prove sync.
 
 This is an acceptance example for the [roadmap](../ROADMAP.md). The library alone cannot create that movie.
+
+## Compare two cuts
+
+These exercises run on separate drafts from the same baseline. Use a fresh directory for each worktree. The sample has no bundled footage. You can inspect its edit decisions and keep editable JSON without rendering anything.
+
+### Keep the human edit
+
+From the root of a clean clone, check out the [timeline example](https://github.com/thepianistdirector/motion-foundry/pull/89) at the tested revision.
+
+```bash
+git fetch origin refs/pull/89/head
+git worktree add --detach ../mf-audition 09b3fa1a548b36947f6fbc4b2108abc5525483e2
+cd ../mf-audition
+printf 'offer 899\noffer 901\nroll 902\nkeep 1\nshow\n' | cargo run --quiet --locked -p mf-timeline --example audition -- fixtures/projects/one-minute-story.valid.json clip-1 clip-2
+```
+
+A roll extends one shot and shortens its neighbour by the same amount. Here the editor tries two suggestions, then makes a manual cut at frame 902. Accepting the first offer must fail as stale. The edited project on stdout should place the second clip at tick 1,804,000. The music and total duration stay fixed. The original file is unchanged.
+
+Try the example interactively without the pipe. Enter `offer 899`, `keep 1`, `undo`, then `show` on separate lines. Expect the original JSON. The example holds suggestions and undo history in memory. These typed offers simulate an assistant. No model runs.
+
+### Share only the selected timing
+
+From the original clone, use the [inspection draft](https://github.com/thepianistdirector/motion-foundry/pull/90).
+
+```bash
+git fetch origin refs/pull/90/head
+git worktree add --detach ../mf-inspection de5e95976fe294a3a81fa4128152dcab522c2ac6
+cd ../mf-inspection
+cargo run --quiet --locked -p mf-cli -- inspect --cut clip-1 clip-2 fixtures/projects/one-minute-story.valid.json
+cargo run --quiet --locked -p mf-cli -- inspect --json --cut clip-1 clip-2 fixtures/projects/one-minute-story.valid.json
+```
+
+Expect a Markdown table and a `mf.cut.v1` JSON report at frame 900. The selected source ranges and transition length are visible. Paths, names, caption text and music are omitted. Review timing before sharing. A read-only report cannot authorize an edit or identify which revision is current.
+
+## Check the decoded picture and mix
+
+For the four-second target above, export 16:9, 9:16 and 1:1 from the same approved timeline. Layout may change. Timing must survive. Use a distinct source-frame marker, an independently known beat and a caption reference.
+
+- Decode each delivery and check all 120 presentation timestamps, frame identities and caption windows. Expect A on 0–59 and B on 60–119. Compare the lettering with the reference at 360 pixels wide and inspect for collisions. Report the first mismatching frame.
+- Correlate a known cue in each 48 kHz channel around sample 96,000. For this fixture allow 48 samples of AAC offset and 0.035 absolute error around the 0.5 amplitude ratio. Report priming or tail padding separately. Compare PCM exactly on lossless runs.
+- Reopen and repeat. Reject a one-frame caption slip, duplicated source frame, delayed cue or omitted gain change even if duration matches. Verify that missing inputs preserve both the prior movie and the edit.
+
+These checks specify a future integrated exporter. Passing a library test or a fixture-specific encode cannot establish preview parity.

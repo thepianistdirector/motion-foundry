@@ -1,30 +1,38 @@
 {
-  "vision": "Give a creator one local edit they can trust. A teammate should be able to replace a recording, reopen the project and see the same cut, caption and beat in the timeline and the exported movie. Today the Rust library checks and saves that edit. Rendering and desktop playback are targets.",
+  "vision": "Our ambition is to build the world's best open AI-native professional video editor. A first-time storyteller and a finishing team should share one project, from manual 4K editing to color, compositing, sound and delivery. Compare several editable cuts while work continues. Keep a performance, change the music and reject stale suggestions. Every step must also work without AI.",
   "horizons": [
     {
-      "label": "5 years",
-      "summary": "By 2031, a creator can reopen an old demo outside the original editor.",
+      "label": "10 years",
+      "summary": "By 2036, finish a feature in the same open editor a beginner uses for a first short.",
       "goals": [
-        "Round-trip a v1 archive through two independent tools and compare decoded timing and media references.",
-        "Rebuild offline with an archived toolchain. Document each migration and exercise recovery with an independent maintainer."
+        "Audition several AI cuts of hours of footage while an editor continues working. Preserve the chosen performance through grading, compositing, mixing and final delivery.",
+        "Reproduce an independently judged feature workflow without AI. Compare quality and editor preference against professional alternatives."
+      ]
+    },
+    {
+      "label": "5 years",
+      "summary": "By 2031, move a production between studios and hardware without losing intent.",
+      "goals": [
+        "Reopen a v1 archive and exchange it with two independent tools. Verify source links, edit decisions, effects, timing, color and mix automation.",
+        "Rebuild offline with archived tools. Have another maintainer exercise migration and recovery."
       ]
     },
     {
       "label": "3 years",
-      "summary": "By 2029, teams can maintain tutorials alongside the products they explain.",
+      "summary": "By 2029, complete a long-form multicamera production with professional interchange and responsive offline editing.",
       "goals": [
-        "Regenerate a localized walkthrough from a release change and review the affected frames and mix in the same pull request.",
-        "Have another creator reproduce the edit offline with licensed community packs and a readable rights manifest."
+        "Hand picture and sound to another studio, reconform proxies and compare the returned master against the approved timeline.",
+        "Regenerate a multilingual tutorial from a release change and review the affected frames, caption cues and mix."
       ]
     },
     {
       "label": "12 months",
-      "summary": "One project should carry a demo from its first cut to three delivery formats.",
+      "summary": "Take one film from first assembly through three delivery formats.",
       "goals": [
-        "Build a one-minute product demo from the terminal. The first test is a four-second cut you can check by eye and ear.",
-        "Open the command-line project in a Tauri studio on Linux, macOS and Windows. Use the keyboard to trim a shot, play it in sync, undo and export.",
-        "Combine a code change, screen or terminal capture and narration. Rebuild after changing one step.",
-        "Target v1.0 with wide, portrait and square exports, offline captions and verified packages."
+        "Build the one-minute story headlessly. Target fast local preview from the same edit model in the CLI and a read-only desktop prototype. Prove a wrong suggestion cannot replace a human cut.",
+        "Cut by transcript or keyboard, audition reversible AI edits and recover a one-minute project after interruption.",
+        "Edit 4K originals with proxies. Switch agents midway and finish disconnected with manual controls.",
+        "Run a long-form stress trial and compare the same edit in professional tools. Target v1.0 only after review of fidelity, recovery and packaging."
       ]
     }
   ],
@@ -32,48 +40,48 @@
     {
       "label": "Q1 · Dec 2026–Feb 2027",
       "status": "now",
-      "theme": "From raw clips to a checked MP4",
-      "summary": "Build a one-minute product demo from the terminal. The first test is a four-second cut you can check by eye and ear.",
+      "theme": "One timeline from a manual trim to a checked MP4",
+      "summary": "Build the one-minute story headlessly. Target fast local preview from the same edit model in the CLI and a read-only desktop prototype. Prove a wrong suggestion cannot replace a human cut.",
       "goals": [
-        "Inspect the story, remove two generated inputs and list both missing paths. Restore them, probe their lengths and undo a test split. Check a motion curve at its endpoints.",
-        "Import two shots and a beat. Cut at frame 60, set a short caption and lower the bed. Reopen the file and inspect the same positions. Relink a moved shot.",
-        "Dry-run a batch, undo a bad trim and compare saved bytes. Check the title window and cut in the graph. Reject a plugin that requests filesystem access.",
-        "Check the two title packs in isolation. Compare the picture before, inside and after the crossfade, then cancel a second job without leaving a final file.",
-        "Decode a two-shot MP4. Check the cut against the beat, title bounds, gain and fades. Compare a lossless excerpt to the full render and inspect the caption at phone size.",
-        "Run the tutorial on a clean checkout. Check four stories in CI, align a flash and beep on variable-rate input, verify test package checksums and open the same edit read-only."
+        "Index local clips and sound. Remove two test inputs, report both paths and restore them. Check a motion curve and an undoable trim. Share only the selected cut timing with an assistant.",
+        "Import two shots, ripple a trim and check the linked audio. Compare a suggested cut at frame 59 with a manual cut at 60. Add a caption, lower the bed and relink a moved source.",
+        "Dry-run competing suggestions, edit by hand while they run and reject the stale result. Accept one fresh diff, undo it and compare saved bytes. Inspect the plan and reject a plugin requesting file access.",
+        "Inspect two title packs, sample opacity on both sides of the beat and compare the crossfade boundaries. Cancel a picture job and check for a partial file.",
+        "Play the MP4 and inspect all 120 frames for dropped, repeated or misplaced shots and captions. Measure the beat on both channels. Compare a lossless excerpt against the full plan.",
+        "Interrupt a save, reopen and compare the chosen performance, timing and mix. Rebuild four stories in CI, check a variable-rate flash and beep, verify package checksums and inspect the edit in a read-only desktop window."
       ]
     },
     {
       "label": "Q2 · Mar–May 2027",
       "status": "next",
-      "theme": "Finish the same edit by hand",
-      "summary": "Open the command-line project in a Tauri studio on Linux, macOS and Windows. Use the keyboard to trim a shot, play it in sync, undo and export.",
+      "theme": "Finish the story on desktop",
+      "summary": "Cut by transcript or keyboard, audition reversible AI edits and recover a one-minute project after interruption.",
       "goals": [
-        "For v0.1, compare preview and decoded output around every cut, animated title, crossfade and volume change in the one-minute story.",
-        "Recover an interrupted save. Restore a moved clip without shifting the next beat. Reopen and compare the edit and decoded boundaries.",
-        "For v0.2, add spring motion, EQ, compression, meters and automatic voice ducking. Compare the gain envelope against a reference mix."
+        "For v0.1, import two clips and music. Check synchronized preview and export, animated title, crossfade, volume and fades on Linux, macOS and Windows. Restore a moved source and reopen without timing drift.",
+        "Compare two independent MCP clients using the same local operations. Replay a proposal offline from Markdown, JSON and selected editable ranges. Both routes must reject a changed revision.",
+        "For v0.2, refine keyframes, spring motion, EQ, compression, meters and automatic voice ducking. Compare the envelope with a reference mix."
       ]
     },
     {
       "label": "Q3 · Jun–Aug 2027",
       "status": "later",
-      "theme": "Make the next release video from a diff",
-      "summary": "Combine a code change, screen or terminal capture and narration. Rebuild after changing one step.",
+      "theme": "Finish a demanding multicamera short",
+      "summary": "Edit 4K originals with proxies. Switch agents midway and finish disconnected with manual controls.",
       "goals": [
-        "Trace each highlight, SVG callout and cursor zoom back to a source event. A seeded freeze or sync slip must fail automated review.",
-        "Test the 1080p60 GPU preview target on named machines and record dropped frames and pixel differences against software output.",
-        "Develop and reload a pack locally. Repeat golden-frame tests and reject an undeclared capability."
+        "Conform multicamera angles back to originals. Check color, masks, compositing, motion graphics, multitrack automation and accessible captions at each cut.",
+        "Measure 1080p60 preview on named machines, including p95 scrub latency, memory, dropped frames and input latency during background analysis. Compare GPU and software frames.",
+        "Rebuild one release video from a code diff, capture and narration. Trace highlights and cursor zooms to source events. Detect seeded freezes and sync errors. Reload a pack locally and test its permissions."
       ]
     },
     {
       "label": "Q4 · Sep–Nov 2027",
       "status": "later",
-      "theme": "Deliver three cuts from one project",
-      "summary": "Target v1.0 with wide, portrait and square exports, offline captions and verified packages.",
+      "theme": "Benchmark a professional finish",
+      "summary": "Run a long-form stress trial and compare the same edit in professional tools. Target v1.0 only after review of fidelity, recovery and packaging.",
       "goals": [
-        "Keep nested edits, beats and SRT or VTT cues aligned at 16:9, 9:16 and 1:1. Inspect each at 360 pixels wide for clipping.",
-        "Compare hardware output to a software reference with documented tolerances. Keep a deterministic fallback.",
-        "Verify signatures, rebuild installers on all three platforms and check FFmpeg licensing. Reject a tampered community pack before install."
+        "Compare decoded preview and export frame by frame at 16:9, 9:16 and 1:1. Check SRT and VTT cues at 360 pixels wide, nested edits and sample alignment across layouts.",
+        "Publish the workload and hardware with results before claiming any advantage. Record novice time to first export, expert task time, sustained playback, peak memory, export speed and voluntary preference. Test the software fallback.",
+        "Ask an independent contributor to add an operation through the SDK and replay it offline. Verify signed installers, rebuilds and FFmpeg licensing on three platforms. Reject a tampered catalog pack."
       ]
     }
   ]

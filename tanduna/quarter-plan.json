@@ -81,7 +81,7 @@
           "plan": "re-planned quarter plan"
         }
       ],
-      "demo": "Check the source before cutting"
+      "demo": "Find the beat and inspect the source"
     },
     {
       "id": "W2",
@@ -108,7 +108,7 @@
           "plan": "re-planned quarter plan"
         }
       ],
-      "demo": "Make the first cut"
+      "demo": "Cut without losing sync"
     },
     {
       "id": "W3",
@@ -141,7 +141,7 @@
           "plan": "re-planned quarter plan"
         }
       ],
-      "demo": "Undo a mistake and inspect the plan"
+      "demo": "Compare three editable cuts"
     },
     {
       "id": "W4",
@@ -174,7 +174,7 @@
           "plan": "re-planned quarter plan"
         }
       ],
-      "demo": "See the transition"
+      "demo": "Animate a title over the beat"
     },
     {
       "id": "W5",
@@ -207,7 +207,7 @@
           "plan": "re-planned quarter plan"
         }
       ],
-      "demo": "Play the exported demo"
+      "demo": "Decode the short"
     },
     {
       "id": "W6",
@@ -252,7 +252,7 @@
           "plan": "re-planned quarter plan"
         }
       ],
-      "demo": "Rebuild the story from scratch"
+      "demo": "Recover the approved cut"
     }
   ]
 }

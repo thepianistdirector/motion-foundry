@@ -9,44 +9,44 @@
     {
       "id": "W1",
       "name": "Wave 1 · Dec 8–21: read media and check projects",
-      "outcome": "Inspect the story, remove two generated inputs and list both missing paths. Restore them, probe their lengths and undo a test split. Check a motion curve at its endpoints.",
+      "outcome": "Index local clips and sound. Remove two test inputs, report both paths and restore them. Check a motion curve and an undoable trim. Share only the selected cut timing with an assistant.",
       "window": "8-21 December 2026",
-      "demo": "Check the source before cutting"
+      "demo": "Find the beat and inspect the source"
     },
     {
       "id": "W2",
       "name": "Wave 2 · Dec 22–Jan 4: build a video from the terminal",
-      "outcome": "Import two shots and a beat. Cut at frame 60, set a short caption and lower the bed. Reopen the file and inspect the same positions. Relink a moved shot.",
+      "outcome": "Import two shots, ripple a trim and check the linked audio. Compare a suggested cut at frame 59 with a manual cut at 60. Add a caption, lower the bed and relink a moved source.",
       "window": "22 December 2026 - 4 January 2027",
-      "demo": "Make the first cut"
+      "demo": "Cut without losing sync"
     },
     {
       "id": "W3",
       "name": "Wave 3 · Jan 5–18: safe edits, an exact render plan and a plugin sandbox",
-      "outcome": "Dry-run a batch, undo a bad trim and compare saved bytes. Check the title window and cut in the graph. Reject a plugin that requests filesystem access.",
+      "outcome": "Dry-run competing suggestions, edit by hand while they run and reject the stale result. Accept one fresh diff, undo it and compare saved bytes. Inspect the plan and reject a plugin requesting file access.",
       "window": "5-18 January 2027",
-      "demo": "Undo a mistake and inspect the plan"
+      "demo": "Compare three editable cuts"
     },
     {
       "id": "W4",
       "name": "Wave 4 · Jan 19–Feb 1: animated titles and exact picture export",
-      "outcome": "Check the two title packs in isolation. Compare the picture before, inside and after the crossfade, then cancel a second job without leaving a final file.",
+      "outcome": "Inspect two title packs, sample opacity on both sides of the beat and compare the crossfade boundaries. Cancel a picture job and check for a partial file.",
       "window": "19 January - 1 February 2027",
-      "demo": "See the transition"
+      "demo": "Animate a title over the beat"
     },
     {
       "id": "W5",
       "name": "Wave 5 · Feb 2–15: render a playable MP4",
-      "outcome": "Decode a two-shot MP4. Check the cut against the beat, title bounds, gain and fades. Compare a lossless excerpt to the full render and inspect the caption at phone size.",
+      "outcome": "Play the MP4 and inspect all 120 frames for dropped, repeated or misplaced shots and captions. Measure the beat on both channels. Compare a lossless excerpt against the full plan.",
       "window": "2-15 February 2027",
-      "demo": "Play the exported demo"
+      "demo": "Decode the short"
     },
     {
       "id": "W6",
       "name": "Wave 6 · Feb 16–Mar 1: proven in CI and ready to try",
-      "outcome": "Run the tutorial on a clean checkout. Check four stories in CI, align a flash and beep on variable-rate input, verify test package checksums and open the same edit read-only.",
+      "outcome": "Interrupt a save, reopen and compare the chosen performance, timing and mix. Rebuild four stories in CI, check a variable-rate flash and beep, verify package checksums and inspect the edit in a read-only desktop window.",
       "window": "16 February - 1 March 2027",
-      "demo": "Rebuild the story from scratch"
+      "demo": "Recover the approved cut"
     }
   ],
   "quests": [
@@ -173,7 +173,8 @@
       "status": "open",
       "tanduna_task_id": "tsk_50fd1b07be9046ad47a686e0fcecbc58",
       "first_test": "Run validate from another directory with two missing files. Require both paths and unchanged project bytes.",
-      "excludes": "Media probing, relinking and writes"
+      "excludes": "Media probing, relinking and writes",
+      "review_example": "Inspect the join between two shots. Review what leaves the machine, including diagnostics on invalid input."
     },
     {
       "id": "MF-Q05",
@@ -215,7 +216,8 @@
       "status": "open",
       "tanduna_task_id": "tsk_2268731ef7c39d24b1d2dbb923ed5791",
       "first_test": "Split a clip at its end. Check rejection, the unchanged undo stack and the exact saved bytes.",
-      "excludes": "Persistent command history and CLI parsing"
+      "excludes": "Persistent command history and CLI parsing",
+      "review_example": "Preview two trims, change a cut manually and verify that accepting the earlier preview leaves the manual result intact."
     },
     {
       "id": "MF-Q06",
@@ -418,7 +420,8 @@
       "status": "open",
       "tanduna_task_id": "tsk_dd5686d9183f44e8b789e963df3181d5",
       "first_test": "Sample a spring one tick before, at and after settlement. Require the exact target from settlement onward.",
-      "excludes": "Drawing, playback clocks and graph integration"
+      "excludes": "Drawing, playback clocks and graph integration",
+      "review_example": "Read opacity and gain at the same project tick. Repeat at the next key and check the exact endpoint."
     },
     {
       "id": "MF-Q12",
@@ -2129,7 +2132,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/70",
       "first_test": "Probe a two-second clip with quotes and a leading dash in its name. Compare ticks and streams across runs.",
-      "excludes": "Project mutation and transcoding"
+      "excludes": "Project mutation and transcoding",
+      "review_example": "Move a source between two local inspections. Keep the edit readable and return a distinct missing-file result."
     },
     {
       "id": "MF-Q62",
@@ -2322,7 +2326,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/74",
       "first_test": "Place a cut at f375 and at 12.5s in separate 30 fps edits. Compare the resulting ticks.",
-      "excludes": "New timeline math, transitions and undo history"
+      "excludes": "New timeline math, transitions and undo history",
+      "review_example": "Compare an offered frame with the frame chosen by hand. The same edit in ticks must land at the identical position."
     },
     {
       "id": "MF-Q65",
@@ -2430,7 +2435,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/76",
       "first_test": "Fail the second operation of a batch and compare the project and history before and after.",
-      "excludes": "Reimplementing the timeline engine or adding edit types"
+      "excludes": "Reimplementing the timeline engine or adding edit types",
+      "review_example": "Dry-run the proposed edit, then a manual correction. Undo the correction and compare the original project bytes. Revision checks belong to the caller until separately approved."
     },
     {
       "id": "MF-Q67",
@@ -2482,7 +2488,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/77",
       "first_test": "Compare graph JSON against the compiler golden and the cut tick against the timeline report.",
-      "excludes": "Compiling a second graph or rendering pixels"
+      "excludes": "Compiling a second graph or rendering pixels",
+      "review_example": "Compare the cut in the graph with the timeline and flag the first disagreement."
     },
     {
       "id": "MF-Q68",
@@ -2602,7 +2609,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/78",
       "first_test": "Check the story at frames 884, 885, 914 and 915 and compare a second compilation byte for byte.",
-      "excludes": "Audio mixing and encoder arguments"
+      "excludes": "Audio mixing and encoder arguments",
+      "review_example": "Trace source frames on either side of a transition back to their exact ranges after reopening."
     },
     {
       "id": "MF-Q70",
@@ -2879,7 +2887,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/83",
       "first_test": "Sample both endpoints of a fade and a muted interval in decoded PCM. Compare against the planned gains.",
-      "excludes": "Loudness normalization and changing the video cut"
+      "excludes": "Loudness normalization and changing the video cut",
+      "review_example": "Listen for a beat at sample 96000 and compare both decoded channels against the plan."
     },
     {
       "id": "MF-Q75",
@@ -2939,7 +2948,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/84",
       "first_test": "Supply a stream with the wrong frame rate. Reject it before replacing an existing export.",
-      "excludes": "Plugin overlays, snapshots and new profiles beyond the brief"
+      "excludes": "Plugin overlays, snapshots and new profiles beyond the brief",
+      "review_example": "Inspect the first incoming frame after decoding a two-shot file. Keep the prior output on failure."
     },
     {
       "id": "MF-Q76",
@@ -3064,7 +3074,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/86",
       "first_test": "Render twice, change a single title parameter and compare only the affected lossless frame hashes.",
-      "excludes": "Container byte guarantees and cross-build performance claims"
+      "excludes": "Container byte guarantees and cross-build performance claims",
+      "review_example": "Seed one displaced caption and one wrong gain in separate controls. Confirm that the visual and audio oracles fail independently."
     },
     {
       "id": "MF-Q78",
@@ -3109,7 +3120,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/87",
       "first_test": "Align a beep with a flash in irregularly spaced frames. Check the exported alignment after trimming.",
-      "excludes": "Changing the project clock or adding capture software"
+      "excludes": "Changing the project clock or adding capture software",
+      "review_example": "Prove that proxy relinking preserves the intended source timestamp for a variable-rate clip."
     }
   ]
 }
