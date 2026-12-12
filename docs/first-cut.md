@@ -75,6 +75,21 @@ cargo run --quiet --locked -p mf-cli -- inspect --json --cut clip-1 clip-2 fixtu
 
 Expect a Markdown table and a `mf.cut.v1` JSON report at frame 900. The selected source ranges and transition length are visible. Paths, names, caption text and music are omitted. Review timing before sharing. A read-only report cannot authorize an edit or identify which revision is current.
 
+### Check the manual correction in the other draft
+
+From the inspection worktree, run the audition example against the same source and inspect its output. Keep the temporary JSON separate from the original.
+
+```bash
+sample=fixtures/projects/one-minute-story.valid.json
+scratch=$(mktemp -d)
+printf 'offer 899\nroll 902\nkeep 1\nshow\n' | cargo run --quiet --locked --manifest-path ../mf-audition/Cargo.toml -p mf-timeline --example audition -- "$sample" clip-1 clip-2 > "$scratch/manual.json"
+cargo run --quiet --locked -p mf-cli -- inspect --json --cut clip-1 clip-2 "$scratch/manual.json"
+printf 'offer 899\nkeep 1\nundo\nshow\n' | cargo run --quiet --locked --manifest-path ../mf-audition/Cargo.toml -p mf-timeline --example audition -- "$sample" clip-1 clip-2 > "$scratch/undo.json"
+cmp "$sample" "$scratch/undo.json"
+```
+
+Expect a stale offer warning, then `cut_ticks` of 1,804,000 (frame 902). Compare the music track with the original. It should be unchanged. The final comparison should exit successfully without printing differences.
+
 ## Check the decoded picture and mix
 
 For the four-second target above, export 16:9, 9:16 and 1:1 from the same approved timeline. Layout may change. Timing must survive. Use a distinct source-frame marker, an independently known beat and a caption reference.

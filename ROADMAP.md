@@ -94,14 +94,14 @@ M1 covers the portable contract (MF-01, merged Q01–03). M2 adds editing and th
 
 ### Points to resolve before implementation
 
-The `review_note` entries in [the queue](tanduna/quests.json) explain these differences. They do not amend published gates.
+The `review_note` entries in [the queue](tanduna/quests.json) explain these differences. Hold Q65, Q66, Q68 and Q69 for clarification of the published contracts. The proposed wording below preserves the scope and still needs approval before it can replace a conflicting instruction or check.
 
 - **MF-Q10** · Return the same aggregate summary as mf inspect --json. For keyboard navigation, include a separate ordered clip list from the same Rust load in the IPC response. Compare two edits with equal counts and different boundaries.
-- **MF-Q64** · Keep the CLI move restriction. A video asset can supply audio in the library. Isolate the media-kind failure by placing an audio-only asset in an empty range on a video track.
-- **MF-Q65** · Proposed CLI clarification for review. Pass --text explicitly to set titles[].text separately from --param entries. Rebuild the sample and compare both fields. Only clips support fades in v1. The master supports gain and mute.
-- **MF-Q66** · Diff the original JSON value against the canonical result so the patch applies to the file that was read. Preserve the exact input and saved bytes for history. The optional-nulls fixture loses explicit nulls on canonical save. Check undo and redo against the corresponding byte snapshots. Callers must reject outdated suggestions before writing.
-- **MF-Q68** · Blocked on a published criterion. The v1 master only supports volume and mute. A valid master fade-out cannot pass the frozen schema. Seek approval for a clip fade-out with a master gain setting instead. Keep the six-fixture minimum and both validation checks.
-- **MF-Q69** · Both sources cover all 60,000 transition ticks. At 30 fps the blend spans frames 885 through 914. Read outgoing [1770000, 1830000) and incoming [90000, 150000). The two 30000-tick halves describe handle requirements on either side of the edit.
+- **MF-Q64** · Resolve trim and snap together before validating adjacency. Keep the story crossfade. Trimming clip-1 to [10, 1800009) with one tick of end tolerance must give [10, 1800010) in one undo step. Keep the CLI move restriction. Test an audio-only asset on an empty video range to isolate the media-kind error.
+- **MF-Q65** · Resolve the missing title input before implementing the CLI. The proposed add-title command uses --text for titles[].text and --param for plugin settings. Compare both with the sample. Only clips support fades in v1. The master supports gain and mute.
+- **MF-Q66** · Resolve the history instructions before implementation. Diff the original JSON value against the canonical result. Apply the patch independently to the input, including explicit nulls in optional-nulls.valid.json. Save exact before and after bytes for history. Compare the original bytes after five undos and the edited bytes after five redos. The caller rejects stale suggestions.
+- **MF-Q68** · Resolve two published criteria first. The frozen master supports only volume and mute. Use a clip fade-out and separate master gain example if approved. Keep six valid fixtures and both validation checks. Cover every code with an executable example. Use JSON for project errors, a missing file for io and invalid arguments for usage.
+- **MF-Q69** · Resolve the range criterion before freezing the golden file. Both sources contribute for all 60,000 ticks from frame 885 through 914. Read outgoing [1770000, 1830000) and incoming [90000, 150000). Each 30,000-tick half describes a handle requirement.
 - **MF-Q72** · The published path list includes the root Cargo.lock. Leave it unchanged as required by the pack instructions. Check the diff after building the independent workspaces.
 - **MF-Q76** · Keep the listed CLI command. When the export crate exists, also run cargo test -p mf-export to exercise its range renderer.
 

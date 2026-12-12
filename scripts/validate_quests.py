@@ -51,10 +51,15 @@ def validate_waves(waves: object, errors: list[str]) -> list[str]:
     return order
 
 
+def valid_task_id(value: object) -> bool:
+    return isinstance(value, str) and TANDUNA_TASK_ID_RE.fullmatch(value) is not None
+
+
 def validate_planning_fields(q: dict, prefix: str, wave_order: list[str], errors: list[str]) -> None:
     """Fields that turn a quest into a schedulable, agent-sized unit of work."""
     task_id = q.get("tanduna_task_id")
-    if task_id is not None and (not isinstance(task_id, str) or not TANDUNA_TASK_ID_RE.match(task_id)):
+    planned = q.get("status") == "open" and q.get("wave") is not None
+    if (planned or task_id is not None) and not valid_task_id(task_id):
         errors.append(f"{prefix}: tanduna_task_id must match tsk_<32 hex> (got {task_id!r})")
 
     budget = q.get("max_changed_lines")
@@ -265,14 +270,20 @@ def validate_data(data: object) -> list[str]:
 
 def validate_plan(data: dict, plan: dict) -> list[str]:
     """Compare the active roster with its publication map, including duplicates."""
-    expected = sorted(
-        (q["id"], q["wave"], q["tanduna_task_id"])
+    expected = [
+        (q["id"], q.get("wave"), q.get("tanduna_task_id"))
         for q in data["quests"] if q["status"] == "open"
-    )
-    actual = sorted(
-        (q["id"], wave["id"], q["taskId"])
+    ]
+    actual = [
+        (q["id"], wave["id"], q.get("taskId"))
         for wave in plan["waves"] for q in wave["quests"]
-    )
+    ]
+    for source, rows in (("queue", expected), ("quarter plan", actual)):
+        for qid, _, task_id in rows:
+            if not valid_task_id(task_id):
+                return [f"{source}: {qid} needs a valid published task id"]
+    expected.sort()
+    actual.sort()
     if actual != expected:
         return ["Quarter plan differs from the open queue in quest id, wave or task id"]
     return []

@@ -124,6 +124,21 @@ class TestQuestWaves(unittest.TestCase):
         errors = validate_quests.validate_data(payload)
         self.assertTrue(any("duplicate tanduna_task_id" in e for e in errors), errors)
 
+    def test_matching_invalid_publication_ids_are_not_a_match(self) -> None:
+        for invalid in (None, "", "tsk_short", "tsk_" + "0" * 32 + "\n"):
+            queue = json.loads((ROOT / "tanduna/quests.json").read_text())
+            plan = json.loads((ROOT / "tanduna/quarter-plan.json").read_text())
+            item = plan["waves"][0]["quests"][0]
+            quest = next(q for q in queue["quests"] if q["id"] == item["id"])
+            item["taskId"] = quest["tanduna_task_id"] = invalid
+            with self.subTest(invalid=invalid):
+                self.assertTrue(validate_quests.validate_plan(queue, plan))
+                self.assertTrue(validate_quests.validate_data(queue))
+        del item["taskId"]
+        del quest["tanduna_task_id"]
+        self.assertTrue(validate_quests.validate_plan(queue, plan))
+        self.assertTrue(validate_quests.validate_data(queue))
+
     def test_quarter_wave_and_identity_match_the_open_queue(self) -> None:
         queue = json.loads((ROOT / "tanduna/quests.json").read_text())
         plan = json.loads((ROOT / "tanduna/quarter-plan.json").read_text())

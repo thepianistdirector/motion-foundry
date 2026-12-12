@@ -2329,7 +2329,7 @@
       "first_test": "Place a cut at f375 and at 12.5s in separate 30 fps edits. Compare the resulting ticks.",
       "excludes": "New timeline math, transitions and undo history",
       "review_example": "Compare an offered frame with the frame chosen by hand. The same edit in ticks must land at the identical position.",
-      "review_note": "Keep the CLI move restriction. A video asset can supply audio in the library. Isolate the media-kind failure by placing an audio-only asset in an empty range on a video track."
+      "review_note": "Resolve trim and snap together before validating adjacency. Keep the story crossfade. Trimming clip-1 to [10, 1800009) with one tick of end tolerance must give [10, 1800010) in one undo step. Keep the CLI move restriction. Test an audio-only asset on an empty video range to isolate the media-kind error."
     },
     {
       "id": "MF-Q65",
@@ -2379,7 +2379,7 @@
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/75",
       "first_test": "Try fades longer than the clip and assert a diagnostic with both lengths and no write.",
       "excludes": "Mixing samples or rasterizing titles",
-      "review_note": "Proposed CLI clarification for review. Pass --text explicitly to set titles[].text separately from --param entries. Rebuild the sample and compare both fields. Only clips support fades in v1. The master supports gain and mute."
+      "review_note": "Resolve the missing title input before implementing the CLI. The proposed add-title command uses --text for titles[].text and --param for plugin settings. Compare both with the sample. Only clips support fades in v1. The master supports gain and mute."
     },
     {
       "id": "MF-Q66",
@@ -2440,7 +2440,7 @@
       "first_test": "Fail the second operation of a batch and compare the project and history before and after.",
       "excludes": "Reimplementing the timeline engine or adding edit types",
       "review_example": "Dry-run the proposed edit, then a manual correction. Undo the correction and compare the original project bytes. Revision checks belong to the caller until separately approved.",
-      "review_note": "Diff the original JSON value against the canonical result so the patch applies to the file that was read. Preserve the exact input and saved bytes for history. The optional-nulls fixture loses explicit nulls on canonical save. Check undo and redo against the corresponding byte snapshots. Callers must reject outdated suggestions before writing."
+      "review_note": "Resolve the history instructions before implementation. Diff the original JSON value against the canonical result. Apply the patch independently to the input, including explicit nulls in optional-nulls.valid.json. Save exact before and after bytes for history. Compare the original bytes after five undos and the edited bytes after five redos. The caller rejects stale suggestions."
     },
     {
       "id": "MF-Q67",
@@ -2558,7 +2558,7 @@
       "issue_url": "https://github.com/thepianistdirector/motion-foundry/issues/72",
       "first_test": "Break a documented source range. Make the example test identify its field and the matching diagnostic.",
       "excludes": "Schema changes and new validation rules",
-      "review_note": "Blocked on a published criterion. The v1 master only supports volume and mute. A valid master fade-out cannot pass the frozen schema. Seek approval for a clip fade-out with a master gain setting instead. Keep the six-fixture minimum and both validation checks."
+      "review_note": "Resolve two published criteria first. The frozen master supports only volume and mute. Use a clip fade-out and separate master gain example if approved. Keep six valid fixtures and both validation checks. Cover every code with an executable example. Use JSON for project errors, a missing file for io and invalid arguments for usage."
     },
     {
       "id": "MF-Q69",
@@ -2616,7 +2616,7 @@
       "first_test": "Check the story at frames 884, 885, 914 and 915 and compare a second compilation byte for byte.",
       "excludes": "Audio mixing and encoder arguments",
       "review_example": "Trace source frames on either side of a transition back to their exact ranges after reopening.",
-      "review_note": "Both sources cover all 60,000 transition ticks. At 30 fps the blend spans frames 885 through 914. Read outgoing [1770000, 1830000) and incoming [90000, 150000). The two 30000-tick halves describe handle requirements on either side of the edit."
+      "review_note": "Resolve the range criterion before freezing the golden file. Both sources contribute for all 60,000 ticks from frame 885 through 914. Read outgoing [1770000, 1830000) and incoming [90000, 150000). Each 30,000-tick half describes a handle requirement."
     },
     {
       "id": "MF-Q70",

@@ -1,5 +1,5 @@
 {
-  "vision": "Our ambition is to build the world's best open AI-native professional video editor. A first-time storyteller and a finishing team should share one project, from manual 4K editing to color, compositing, sound and delivery. Compare several editable cuts while work continues. Keep a performance, change the music and reject stale suggestions. Every step must also work without AI.",
+  "vision": "Our ambition is to build the world's best open AI-native professional video editor. This is a long-term proposal. The approved first year pairs a local desktop studio and a headless CLI over one inspectable project and render graph for engineering teams, creators and agents. See AGENTS.md, Ratified Project Direction (owner record 2026-12-08-motion-foundry-motion-foundry-north-star-5bfbdc). A first-time storyteller and a finishing team should share one project, from manual 4K editing to color, compositing, sound and delivery. Compare several editable cuts while work continues. Keep a performance, change the music and reject stale suggestions. Every step must also work without AI.",
   "horizons": [
     {
       "label": "10 years",
