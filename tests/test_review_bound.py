@@ -25,6 +25,7 @@ def make_comment(reviewer_model: str, base_sha: str, verdict: str = "APPROVE", l
         "head_sha": HEAD_SHA,
         "base_sha": base_sha,
         "author_model": "gemini-4-neon",
+        "pr_body_sha256": rb.body_hash({"body": "Built-by: gemini-4-neon"}),
         "reviewer_model": reviewer_model,
         "effort": "high" if reviewer_model == "claude-opus-5-5" else "medium",
         "round": 1,
@@ -34,7 +35,7 @@ def make_comment(reviewer_model: str, base_sha: str, verdict: str = "APPROVE", l
         "reviewer_link": "t3-thread://example",
     }
     return {
-        "user": {"login": login},
+        "user": {"login": login, "id": 1}, "created_at": "now", "updated_at": "now",
         "body": f"<!-- review-bound v1 -->\n```json\n{json.dumps(rec)}\n```\n",
     }
 
@@ -49,11 +50,16 @@ def fake_env() -> dict[str, str]:
 
 class TestCheckReviewBound(unittest.TestCase):
     def _run_eval(self, pr: dict, comments: list[dict], merge_base: str = MERGE_BASE_SHA) -> list[dict]:
+        pr.setdefault("state", "open")
+        for i, item in enumerate(comments, 1):
+            item["id"] = i
         posted: list[dict] = []
 
         def fake_gh(url: str, token: str, method: str = "GET", payload: dict | None = None):
             if url.endswith("/pulls/2"):
                 return pr
+            if "/statuses?" in url:
+                return []
             if "/compare/" in url:
                 return {"merge_base_commit": {"sha": merge_base}}
             if "/issues/2/comments" in url:
@@ -66,7 +72,9 @@ class TestCheckReviewBound(unittest.TestCase):
 
         with (
             mock.patch.dict(os.environ, fake_env(), clear=False),
-            mock.patch.object(rb, "load_allowlist", return_value=ALLOWLIST),
+            mock.patch.object(rb, "load_policy", return_value={"models": ALLOWLIST}),
+            mock.patch.object(rb, "trusted_target", return_value=({"login": "owner", "id": 1}, BASE_SHA)),
+            mock.patch.object(rb, "only_open_head", return_value=True),
             mock.patch.object(rb, "gh_request", side_effect=fake_gh),
         ):
             rc = rb.evaluate()
@@ -134,6 +142,9 @@ class TestCheckReviewBound(unittest.TestCase):
             make_comment("claude-opus-5-5", MERGE_BASE_SHA),
             make_comment("gpt-6.2-astra", MERGE_BASE_SHA),
         ]
+        pr.setdefault("state", "open")
+        for i, item in enumerate(comments, 1):
+            item["id"] = i
         posted: list[dict] = []
 
         def fake_gh(url: str, token: str, method: str = "GET", payload: dict | None = None):
@@ -143,6 +154,8 @@ class TestCheckReviewBound(unittest.TestCase):
                 return [pr]
             if url.endswith("/pulls/42"):
                 return pr
+            if "/statuses?" in url:
+                return []
             if "/compare/" in url:
                 return {"merge_base_commit": {"sha": MERGE_BASE_SHA}}
             if "/issues/42/comments" in url:
@@ -161,7 +174,9 @@ class TestCheckReviewBound(unittest.TestCase):
         }
         with (
             mock.patch.dict(os.environ, env, clear=False),
-            mock.patch.object(rb, "load_allowlist", return_value=ALLOWLIST),
+            mock.patch.object(rb, "load_policy", return_value={"models": ALLOWLIST}),
+            mock.patch.object(rb, "trusted_target", return_value=({"login": "owner", "id": 1}, BASE_SHA)),
+            mock.patch.object(rb, "only_open_head", return_value=True),
             mock.patch.object(rb, "gh_request", side_effect=fake_gh),
         ):
             rc = rb.evaluate()

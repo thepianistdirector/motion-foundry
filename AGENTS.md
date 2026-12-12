@@ -14,6 +14,8 @@ Recorded owner decisions on 2026-12-08:
 
 ## Working Rules
 
+- Before launching reviews, run the [read-only preflight](AGENT-WORK.md#review-preflight) from the trusted default branch. Stop if the deployed consumer, exact independent models and efforts, or owner receipt path cannot be verified. A PR description never authorizes a status.
+
 - Keep status honest: never claim a feature, milestone, or release exists until merged code and passing CI verify it. Check [PROGRESS.md](PROGRESS.md) before assuming what is implemented.
 - Work from a scoped GitHub issue or Tanduna quest (`tanduna/quests.json`) with explicit acceptance criteria, writable paths, and validation commands. Claim work on the issue so director and contributor lanes do not collide.
 - Preserve roadmap milestone order and historical task IDs (`MF-01`..`MF-06`). Propose plan changes explicitly rather than silently rewriting them.
