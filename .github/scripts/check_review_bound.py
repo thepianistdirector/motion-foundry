@@ -11,6 +11,9 @@ import sys
 import urllib.error
 import urllib.request
 
+ASTRA = "gpt-6.3-astra"
+ASTRA_EFFORTS = ("high", "xhigh")
+BUILD_EFFORT_RE = re.compile(r"(?m)^Build-effort:[ \t]*([^\r\n]*)")
 MARKER = "<!-- review-bound v1 -->"
 BUILT_BY_RE = re.compile(r"(?m)^Built-by:\s*(\S+)\s*$")
 JSON_BLOCK_RE = re.compile(r"```json\s*(\{.*?\})\s*```", re.DOTALL)
@@ -149,6 +152,12 @@ def evaluate_pr(repo: str, owner: str, pr_number: int, token: str) -> int:
         post_status(repo, head_sha, token, "failure", f"Author model '{author_model}' not in allowlist")
         return 0
 
+    if author_model == ASTRA:
+        efforts = BUILD_EFFORT_RE.findall(body)
+        if len(efforts) != 1 or efforts[0].strip() not in ASTRA_EFFORTS:
+            post_status(repo, head_sha, token, "failure", "Astra requires one Build-effort: high or xhigh line")
+            return 0
+
     merge_base_sha = resolve_merge_base(repo, base_sha, head_sha, token)
     if not merge_base_sha:
         post_status(repo, head_sha, token, "failure", "Could not resolve PR merge-base commit")
@@ -185,6 +194,10 @@ def evaluate_pr(repo: str, owner: str, pr_number: int, token: str) -> int:
         if not reviewer_family or reviewer_family == author_family:
             continue
         verdict = rec.get("verdict")
+        # A later, insufficient review must not leave an older approval active.
+        if reviewer_model == ASTRA and rec.get("effort") not in ASTRA_EFFORTS:
+            latest_by_family.pop(reviewer_family, None)
+            continue
         if isinstance(verdict, str):
             latest_by_family[reviewer_family] = (verdict, reviewer_model)
 
