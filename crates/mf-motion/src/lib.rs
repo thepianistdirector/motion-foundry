@@ -123,24 +123,15 @@ impl Channel {
         let progress = match a.curve {
             Curve::Hold => return a.value,
             Curve::Linear => t,
-            Curve::Bezier {
-                x1: 1.,
-                x2: 0.,
-                y1,
-                y2,
-            } => {
-                // At the stationary midpoint x(u) = 1/2 + 4(u - 1/2)^3.
-                // Subtract before converting to f64 to retain adjacent ticks.
-                let twice_offset = i128::from(dt) - i128::from(b.tick - tick);
-                let offset = 0.5 * twice_offset as f64 + fraction;
-                cubic(0.5 + (offset / (4. * span)).cbrt(), y1, y2)
-            }
             Curve::Bezier { x1, y1, x2, y2 } => {
-                // Invert x before sampling y. Fixed bisection also works
-                // where a Newton step would encounter a zero derivative.
-                // Near a flat tail x rounds to one too soon. Solve the
-                // reflected curve from the closer endpoint instead.
-                let reverse = remaining < elapsed;
+                // Near the midpoint, subtract the integer origin before
+                // converting to f64. Keep small control offsets separate
+                // from 1/2 even when the time derivative almost vanishes.
+                let centered = (0.25..=0.75).contains(&t);
+                let twice_offset = i128::from(dt) - i128::from(b.tick - tick);
+                let mid_target = (0.5 * twice_offset as f64 + fraction) / span;
+                // Reflect only near the tail, where x can round to 1 early.
+                let reverse = !centered && remaining < elapsed;
                 let (x1, x2, target) = if reverse {
                     (1. - x2, 1. - x1, remaining / span)
                 } else {
@@ -149,13 +140,21 @@ impl Channel {
                 let (mut lo, mut hi) = (0., 1.);
                 for _ in 0..60 {
                     let u = (lo + hi) * 0.5;
-                    let x = cubic(u, x1, x2);
-                    if x == target {
+                    let residual = if centered {
+                        // x(u) - 1/2 is the cubic for controls (1,0)
+                        // plus the two Bernstein-weighted perturbations.
+                        let h = u - 0.5;
+                        let v = 1. - u;
+                        4. * h * h * h + 3. * u * v * (u * x2 - v * (1. - x1)) - mid_target
+                    } else {
+                        cubic(u, x1, x2) - target
+                    };
+                    if residual == 0. {
                         lo = u;
                         hi = u;
                         break;
                     }
-                    if x < target {
+                    if residual < 0. {
                         lo = u
                     } else {
                         hi = u

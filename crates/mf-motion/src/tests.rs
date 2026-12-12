@@ -203,3 +203,33 @@ fn spring_overshoots_without_infinite_values() {
     assert_eq!(spring(f64::MAX, -f64::MAX).at(25), -f64::MAX);
     assert!(spring(-f64::MAX, f64::MAX).at(5).is_finite());
 }
+
+#[test]
+fn almost_stationary_midpoints_preserve_small_control_offsets() {
+    // Independently bisected x(u) = 1/2 at 75 decimal digits. With
+    // y1=1/3 and y2=2/3 the expected value is the parameter itself.
+    let eps = 2.0_f64.powi(-54);
+    for (x1, x2, expected) in [
+        (1., eps, 0.4999982670607629),
+        (1. - 2. * eps, 0., 0.5000021833659674),
+        (1. - 2. * eps, eps, 0.500001732935233),
+    ] {
+        let channel = Channel::new(vec![
+            key(
+                0,
+                0.,
+                Bezier {
+                    x1,
+                    x2,
+                    y1: 1. / 3.,
+                    y2: 2. / 3.,
+                },
+            ),
+            key(100, 1., Hold),
+        ])
+        .unwrap();
+        close(channel.at(50), expected);
+        close(channel.at_sample(100, 2, 1).unwrap(), expected);
+        assert!(channel.at(49) < expected && channel.at(51) > expected);
+    }
+}
