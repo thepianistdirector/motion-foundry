@@ -42,3 +42,8 @@ Task: <issue or quest link>
 
 ## Known limitations
 ```
+
+Use exactly one `Built-by` line with the actual author. For an author running
+`gpt-6.3-astra`, add one `Build-effort` line immediately below it with the
+actual effort (`high` or `xhigh`). Check the target branch's allowlist before
+requesting review. Keep historical author declarations unchanged.

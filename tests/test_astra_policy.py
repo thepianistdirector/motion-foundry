@@ -75,3 +75,15 @@ class CurrentPolicy(unittest.TestCase):
         self.assertEqual(self.evaluate(same, ASTRA, "Build-effort: high"), "failure")
         for author in (LEGACY, "gpt-6", ASTRA + "-high"):
             self.assertEqual(self.evaluate(pair, author, "Build-effort: high"), "failure")
+
+    def test_rejects_ambiguous_authors_before_selecting_a_family(self):
+        for first, second in ((NEON, ASTRA), (ASTRA, NEON), (NEON, NEON), (ASTRA, ASTRA)):
+            other = NEON if first == ASTRA else ASTRA
+            pair = [review(OPUS, author_model=first), review(other, author_model=first)]
+            with self.subTest(first=first, second=second):
+                self.assertEqual(self.evaluate(pair, first, "Build-effort: high"), "success")
+                extra = f"Build-effort: high\nBuilt-by: {second}"
+                self.assertEqual(self.evaluate(pair, first, extra), "failure")
+        pair = [review(OPUS), review(ASTRA)]
+        self.assertEqual(self.evaluate(pair, NEON, f"Built-by: {ASTRA}"), "failure")
+        self.assertEqual(self.evaluate(pair, NEON, "Built-by: "), "failure")

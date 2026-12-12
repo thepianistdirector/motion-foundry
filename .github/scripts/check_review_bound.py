@@ -15,7 +15,7 @@ ASTRA = "gpt-6.3-astra"
 ASTRA_EFFORTS = ("high", "xhigh")
 BUILD_EFFORT_RE = re.compile(r"(?m)^Build-effort:[ \t]*([^\r\n]*)")
 MARKER = "<!-- review-bound v1 -->"
-BUILT_BY_RE = re.compile(r"(?m)^Built-by:\s*(\S+)\s*$")
+BUILT_BY_RE = re.compile(r"(?m)^Built-by:[ \t]*([^\r\n]*)")
 JSON_BLOCK_RE = re.compile(r"```json\s*(\{.*?\})\s*```", re.DOTALL)
 
 
@@ -141,12 +141,14 @@ def evaluate_pr(repo: str, owner: str, pr_number: int, token: str) -> int:
         post_status(repo, head_sha, token, "failure", "Missing .github/review-models.json on base branch")
         return 0
 
-    m = BUILT_BY_RE.search(body)
-    if not m:
-        post_status(repo, head_sha, token, "failure", "PR body missing 'Built-by: <model>' line")
+    # Count declarations before resolving the family, even when an extra
+    # line is blank, malformed or repeats the same identifier.
+    authors = BUILT_BY_RE.findall(body)
+    if len(authors) != 1 or not authors[0].strip():
+        post_status(repo, head_sha, token, "failure", "PR body needs exactly one 'Built-by: <model>' line")
         return 0
 
-    author_model = m.group(1)
+    author_model = authors[0].strip()
     author_family = allowlist.get(author_model)
     if not author_family:
         post_status(repo, head_sha, token, "failure", f"Author model '{author_model}' not in allowlist")
